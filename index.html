@@ -1,820 +1,6 @@
 <!DOCTYPE html>
-<html lang="ko"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMDczMTI1NTA4NzAzODIyMTU4NCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2U2N2FmNDY2ZmM1ODc2MTJfZWY5YmNhYjBfZmFtaWx5LWFzc2V0LWxlZGdlci5odG1sLTU0NiJ9LCJleHAiOjE3OTU3OTMwNDcsImlhdCI6MTc5NTc4OTQ0NywiYWxnIjoiUlMyNTYifQ.H2-2cDUjUS6hbHR26f5gIC1fGYtUNKiP-STXPHTOW7lN-WUqkcmhYKSaOC1_KWc4W8jFUp7fEvV1BEW_2KhyfQ9CF4fSlY3Z2jK8PXZ143NxtH-tR0-ZwnWJMtfOOt3HFogKG_3AdDSJ_Hp19u2zUcXhz_QRkdJ0hT78nZ5x2UD9pIloMaK6i5uy27ma4j2yy533r4jmN8NbJiOB0K9vlcZVpDXF_-mXHn9jTzyCj1E_k0IkHDxte6cUHAZTWAdED-cXLnuv8e23hvQV-XP8wwA_cOBkUZSnBHXBvH1D-En8vaq2NERCh60Er8DY1svS3QEfsUpBvxWFgBmgYNEwIA","c_e67af466fc587612_ef9bcab0_family-asset-ledger.html-546")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
+<html lang="ko">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0F172A">
@@ -823,9 +9,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <meta name="apple-mobile-web-app-title" content="승원유진 가계부">
   <title>승원★ · 유진☆ 자산·가계부 — My Family Asset</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
@@ -853,7 +39,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       scrollbar-width: none;
     }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.bottom-0{bottom:0px}.bottom-20{bottom:5rem}.left-1\/2{left:50%}.top-0{top:0px}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.col-span-1{grid-column:span 1 / span 1}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-3{margin-bottom:0.75rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-5{margin-top:1.25rem}.mb-1\.5{margin-bottom:0.375rem}.ml-1{margin-left:0.25rem}.mt-1\.5{margin-top:0.375rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-2{height:0.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-64{height:16rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.h-2\.5{height:0.625rem}.min-h-screen{min-height:100vh}.w-2{width:0.5rem}.w-28{width:7rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-4xl{max-width:56rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-t{border-top-width:1px}.border-b{border-bottom-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-sky-400\/30{border-color:rgb(56 189 248 / 0.3)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-500\/95{background-color:rgb(245 158 11 / 0.95)}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-sky-500\/20{background-color:rgb(14 165 233 / 0.2)}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-950\/50{background-color:rgb(2 6 23 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-sky-500{--tw-gradient-from:#0ea5e9 var(--tw-gradient-from-position);--tw-gradient-to:rgb(14 165 233 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-slate-800{--tw-gradient-to:rgb(30 41 59 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #1e293b var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-sky-950{--tw-gradient-to:#082f49 var(--tw-gradient-to-position)}.to-emerald-500{--tw-gradient-to:#10b981 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-3\.5{padding:0.875rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-24{padding-bottom:6rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pb-2\.5{padding-bottom:0.625rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-800:hover{--tw-bg-opacity:1;background-color:rgb(6 95 70 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-700:hover{--tw-bg-opacity:1;background-color:rgb(3 105 161 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:text-sky-700:hover{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-sky-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(14 165 233 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:w-52{width:13rem}.sm\:flex-initial{flex:0 1 auto}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}@media (min-width: 768px){.md\:bottom-6{bottom:1.5rem}.md\:col-span-1{grid-column:span 1 / span 1}.md\:col-span-2{grid-column:span 2 / span 2}.md\:col-span-3{grid-column:span 3 / span 3}.md\:col-span-4{grid-column:span 4 / span 4}.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.md\:p-5{padding:1.25rem}.md\:pb-10{padding-bottom:2.5rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-lg{font-size:1.125rem;line-height:1.75rem}.md\:text-sm{font-size:0.875rem;line-height:1.25rem}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.bottom-0{bottom:0px}.bottom-20{bottom:5rem}.left-1\/2{left:50%}.top-0{top:0px}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.col-span-1{grid-column:span 1 / span 1}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-3{margin-bottom:0.75rem}.ml-1{margin-left:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-64{height:16rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-2{width:0.5rem}.w-28{width:7rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-4xl{max-width:56rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-sky-400\/30{border-color:rgb(56 189 248 / 0.3)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-500\/95{background-color:rgb(245 158 11 / 0.95)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-sky-500\/20{background-color:rgb(14 165 233 / 0.2)}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-950\/50{background-color:rgb(2 6 23 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-sky-500{--tw-gradient-from:#0ea5e9 var(--tw-gradient-from-position);--tw-gradient-to:rgb(14 165 233 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-slate-800{--tw-gradient-to:rgb(30 41 59 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #1e293b var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-emerald-500{--tw-gradient-to:#10b981 var(--tw-gradient-to-position)}.to-sky-950{--tw-gradient-to:#082f49 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-24{padding-bottom:6rem}.pb-2\.5{padding-bottom:0.625rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-800:hover{--tw-bg-opacity:1;background-color:rgb(6 95 70 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-700:hover{--tw-bg-opacity:1;background-color:rgb(3 105 161 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:text-sky-700:hover{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-sky-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(14 165 233 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:w-52{width:13rem}.sm\:flex-initial{flex:0 1 auto}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}@media (min-width: 768px){.md\:bottom-6{bottom:1.5rem}.md\:col-span-1{grid-column:span 1 / span 1}.md\:col-span-2{grid-column:span 2 / span 2}.md\:col-span-3{grid-column:span 3 / span 3}.md\:col-span-4{grid-column:span 4 / span 4}.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.md\:p-5{padding:1.25rem}.md\:pb-10{padding-bottom:2.5rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-lg{font-size:1.125rem;line-height:1.75rem}.md\:text-sm{font-size:0.875rem;line-height:1.25rem}}</style></head>
+</head>
 <body class="min-h-screen pb-24 md:pb-10">
 
   <!-- Top Header -->
@@ -861,20 +47,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="wallet" class="lucide lucide-wallet w-5 h-5 text-sky-300"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+          <i data-lucide="wallet" class="w-5 h-5 text-sky-300"></i>
         </div>
         <div class="truncate">
           <h1 class="text-base md:text-lg font-bold tracking-tight truncate">승원★ · 유진☆ 자산·가계부</h1>
-          <p id="headerSubtitle" class="text-xs text-slate-300 truncate">부부 합산 포트폴리오 &amp; 알림 캡쳐·문자 스마트 장부</p>
+          <p id="headerSubtitle" class="text-xs text-slate-300 truncate">부부 계좌별 자산 추이 &amp; 알림 캡쳐·문자 스마트 장부</p>
         </div>
       </div>
 
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-1 bg-slate-800 p-1 rounded-xl">
-        <button type="button" data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">홈 대시보드</button>
-        <button type="button" data-nav="ledger" onclick="switchTab('ledger')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">가계부·송금·추출</button>
-        <button type="button" data-nav="assets" onclick="switchTab('assets')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">자산 포트폴리오</button>
-        <button type="button" data-nav="sync" onclick="switchTab('sync')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-sky-500 text-white">부부 동기화·백업</button>
+        <button type="button" data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">홈 대시보드</button>
+        <button type="button" data-nav="ledger" onclick="switchTab('ledger')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">가계부·송금·추출</button>
+        <button type="button" data-nav="assets" onclick="switchTab('assets')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">자산관리</button>
+        <button type="button" data-nav="sync" onclick="switchTab('sync')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">부부 동기화·백업</button>
       </nav>
     </div>
 
@@ -893,42 +79,42 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <main class="max-w-4xl mx-auto px-4 pt-4 space-y-5">
 
     <!-- Shared Owner Filter Bar (부부 합산 / 승원★ / 유진☆) -->
-    <section id="ownerFilterBar" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 hidden">
+    <section id="ownerFilterBar" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-owner-filter="all" onclick="setOwnerFilter('all')" class="owner-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">부부 합산</button>
-        <button type="button" data-owner-filter="승원★" onclick="setOwnerFilter('승원★')" class="owner-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">승원★</button>
-        <button type="button" data-owner-filter="유진☆" onclick="setOwnerFilter('유진☆')" class="owner-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition owner-pill-active shadow-sm">유진☆</button>
+        <button type="button" data-owner-filter="all" onclick="setOwnerFilter('all')" class="owner-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">부부 합산</button>
+        <button type="button" data-owner-filter="승원★" onclick="setOwnerFilter('승원★')" class="owner-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">승원★</button>
+        <button type="button" data-owner-filter="유진☆" onclick="setOwnerFilter('유진☆')" class="owner-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">유진☆</button>
       </div>
       <div class="flex items-center gap-2 text-xs text-slate-500">
-        <span id="cloudStatusDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span id="cloudStatusText" class="text-[11px] font-medium text-slate-500">클라우드 연결됨</span>
+        <span id="cloudStatusDot" class="inline-block w-2 h-2 rounded-full bg-slate-300"></span>
+        <span id="cloudStatusText" class="text-[11px] font-medium text-slate-500">로컬 저장됨</span>
         <span class="text-slate-300">|</span>
-        <span id="quickRateBadge" class="font-semibold text-slate-700">1 USD = 1,344.87원</span>
+        <span id="quickRateBadge" class="font-semibold text-slate-700 text-[11px] sm:text-xs">USD 1,333.5 · 100엔 835.7 · EUR 1,458.0</span>
       </div>
     </section>
 
     <!-- ========================================== -->
     <!-- TAB 1: DASHBOARD                           -->
     <!-- ========================================== -->
-    <div id="view-dashboard" class="space-y-5 hidden">
+    <div id="view-dashboard" class="space-y-5">
 
       <!-- Net Worth Hero Card -->
       <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950 text-white rounded-2xl p-5 shadow-md">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p id="kpiOwnerLabel" class="text-xs font-medium text-sky-300">유진☆ 순자산 (총자산 - 대출·부채)</p>
-            <h2 id="kpiNetWorth" class="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">60,500,000원 (6,050만원)</h2>
+            <p id="kpiOwnerLabel" class="text-xs font-medium text-sky-300">부부 합산 순자산 (승원★ + 유진☆ 총자산 - 대출·부채)</p>
+            <h2 id="kpiNetWorth" class="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">0원</h2>
           </div>
           <button type="button" onclick="switchTab('assets')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-sky-200 transition flex items-center gap-1 shrink-0">
-            <span>자산 편집</span>
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-right" class="lucide lucide-chevron-right w-3.5 h-3.5"><path d="m9 18 6-6-6-6"></path></svg>
+            <span>자산관리</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
           </button>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/10">
           <div>
             <p class="text-xs text-slate-300">총자산</p>
-            <p id="kpiTotalAssets" class="text-sm md:text-base font-bold text-emerald-300 mt-0.5">6,050만원</p>
+            <p id="kpiTotalAssets" class="text-sm md:text-base font-bold text-emerald-300 mt-0.5">0원</p>
           </div>
           <div>
             <p class="text-xs text-slate-300">대출·부채</p>
@@ -936,11 +122,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
           <div>
             <p id="kpiMonthLabel" class="text-xs text-slate-300">11월 순저축</p>
-            <p id="kpiMonthlyNet" class="text-sm md:text-base font-bold text-sky-300 mt-0.5">+341만원</p>
+            <p id="kpiMonthlyNet" class="text-sm md:text-base font-bold text-sky-300 mt-0.5">0원</p>
           </div>
           <div>
             <p id="kpiTransferLabel" class="text-xs text-slate-300">11월 송금·이체</p>
-            <p id="kpiMonthlyTransfer" class="text-sm md:text-base font-bold text-amber-300 mt-0.5">80만원</p>
+            <p id="kpiMonthlyTransfer" class="text-sm md:text-base font-bold text-amber-300 mt-0.5">0원</p>
           </div>
         </div>
       </section>
@@ -949,17 +135,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="target" class="lucide lucide-target w-4 h-4 text-sky-600 shrink-0"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+            <i data-lucide="target" class="w-4 h-4 text-sky-600 shrink-0"></i>
             <h3 class="text-sm font-bold text-slate-900 truncate">우리 부부 목표 달성 트래커 (다중 목표)</h3>
           </div>
           <button type="button" id="editGoalBtn" onclick="openGoalModal(null)" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-xs font-bold text-sky-700 shrink-0 transition">+ 새 목표 추가</button>
         </div>
-        <div id="goalsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"><div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">부부 순자산 연동</span><span class="text-[11px] text-slate-500">2027-11 목표</span></div><h4 class="text-xs md:text-sm font-bold text-slate-900 mt-1 truncate">[예시] 2027 내 집 마련 순자산 목표</h4></div><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="openGoalModal('goal_1')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-100">수정</button><button type="button" onclick="openConfirmModal('deleteGoal', 'goal_1')" class="px-2 py-1 rounded-lg bg-rose-50 text-[11px] font-semibold text-rose-600 hover:bg-rose-100">삭제</button></div></div><div class="flex items-baseline justify-between text-xs"><span class="text-slate-600">3억 2,409만원 / <strong>5억원</strong></span><span class="font-extrabold text-sky-700">64.8%</span></div><div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full transition-all duration-300" style="width:64.8%"></div></div><p class="text-[11px] text-slate-500">남은 금액: 175,912,860원</p></div><div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">개별 적립금</span><span class="text-[11px] text-slate-500">2027-06 목표</span></div><h4 class="text-xs md:text-sm font-bold text-slate-900 mt-1 truncate">[예시] 부부 해외여행 &amp; 비상금 통장</h4></div><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="openGoalModal('goal_2')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-100">수정</button><button type="button" onclick="openConfirmModal('deleteGoal', 'goal_2')" class="px-2 py-1 rounded-lg bg-rose-50 text-[11px] font-semibold text-rose-600 hover:bg-rose-100">삭제</button></div></div><div class="flex items-baseline justify-between text-xs"><span class="text-slate-600">620만원 / <strong>1,000만원</strong></span><span class="font-extrabold text-sky-700">62.0%</span></div><div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full transition-all duration-300" style="width:62.0%"></div></div><p class="text-[11px] text-slate-500">남은 금액: 3,800,000원</p></div></div>
+        <div id="goalsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
       <!-- Charts Grid -->
       <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Asset Allocation Doughnut Chart -->
         <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-bold text-slate-900">자산군별 포트폴리오 비중</h3>
@@ -969,15 +154,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <canvas id="assetDoughnutChart"></canvas>
             <div id="assetChartEmpty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-white/90">
               <p class="text-xs text-slate-500">등록된 자산이 없습니다.</p>
-              <button type="button" onclick="switchTab('assets')" class="mt-2 px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold">첫 자산 추가하기</button>
+              <button type="button" onclick="switchTab('assets')" class="mt-2 px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold">첫 계좌·자산 추가하기</button>
             </div>
           </div>
         </div>
 
-        <!-- Monthly Category Expense Bar Chart -->
         <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-3">
-            <h3 id="expenseChartTitle" class="text-sm font-bold text-slate-900">11월 카테고리별 지출</h3>
+            <h3 id="expenseChartTitle" class="text-sm font-bold text-slate-900">이번 달 카테고리별 지출</h3>
             <button type="button" onclick="switchTab('ledger')" class="text-xs font-semibold text-sky-600 hover:text-sky-700">+ 캡쳐·내역 입력</button>
           </div>
           <div class="relative h-64">
@@ -996,7 +180,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <h3 class="text-sm font-bold text-slate-900">승원★ · 유진☆ 개별 자산 &amp; 월간 현황</h3>
           <button type="button" id="restoreDemoBtn" onclick="restoreDemoData()" class="hidden text-xs font-medium text-slate-500 underline">예시 데이터 다시 불러오기</button>
         </div>
-        <div id="ownerBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80"><div class="flex items-center justify-between mb-1.5"><span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-indigo-50 text-indigo-700">승원★</span><button type="button" onclick="setOwnerFilter('승원★')" class="text-[11px] text-sky-600 font-semibold">단독 보기</button></div><p class="text-base font-extrabold text-slate-900 mt-1">순자산 2억 6,359만원</p><div class="flex flex-wrap gap-3 text-[11px] text-slate-500 mt-1.5"><span>11월 지출: <strong>264,000원</strong></span><span>송금: <strong>1,500,000원</strong></span></div></div><div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80"><div class="flex items-center justify-between mb-1.5"><span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-rose-50 text-rose-700">유진☆</span><button type="button" onclick="setOwnerFilter('유진☆')" class="text-[11px] text-sky-600 font-semibold">단독 보기</button></div><p class="text-base font-extrabold text-slate-900 mt-1">순자산 6,050만원</p><div class="flex flex-wrap gap-3 text-[11px] text-slate-500 mt-1.5"><span>11월 지출: <strong>186,400원</strong></span><span>송금: <strong>800,000원</strong></span></div></div></div>
+        <div id="ownerBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </section>
     </div>
 
@@ -1010,7 +194,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="scan-text" class="lucide lucide-scan-text w-4 h-4"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M7 8h8"></path><path d="M7 12h10"></path><path d="M7 16h6"></path></svg>
+              <i data-lucide="scan-text" class="w-4 h-4"></i>
             </div>
             <div>
               <h2 class="text-sm font-bold text-slate-900">앱 푸시 캡쳐 이미지(OCR) &amp; 문자 자동 추출</h2>
@@ -1019,22 +203,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
         </div>
 
-        <!-- Image Screenshot Upload Bar + CSV Bank Statement Upload -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
           <label for="ocrImageInput" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold cursor-pointer transition">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image-plus" class="lucide lucide-image-plus w-4 h-4"><path d="M16 5h6"></path><path d="M19 2v6"></path><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"></path><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path><circle cx="9" cy="9" r="2"></circle></svg>
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
             <span>푸시 알림·결제내역 캡쳐 사진 첨부</span>
-            <input type="file" id="ocrImageInput" accept="image/*" multiple="" onchange="handleOcrImageUpload(event)" class="hidden">
+            <input type="file" id="ocrImageInput" accept="image/*" multiple onchange="handleOcrImageUpload(event)" class="hidden">
           </label>
 
           <label for="csvBankInput" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer transition">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-spreadsheet" class="lucide lucide-file-spreadsheet w-4 h-4"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M8 13h2"></path><path d="M14 13h2"></path><path d="M8 17h2"></path><path d="M14 17h2"></path></svg>
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
             <span>은행·카드사 거래내역 CSV 파일 일괄 업로드</span>
             <input type="file" id="csvBankInput" accept=".csv,text/csv" onchange="handleBankCsvUpload(event)" class="hidden">
           </label>
         </div>
 
-        <!-- OCR Status & Progress Bar -->
         <div id="ocrStatusBox" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between text-xs">
             <span id="ocrStatusLabel" class="font-semibold text-slate-700">캡쳐 사진에서 글자를 읽는 중입니다...</span>
@@ -1045,7 +227,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
         </div>
 
-        <!-- Sample Test Buttons -->
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-xs text-slate-500 mr-1">원클릭 테스트:</span>
           <button type="button" onclick="fillSampleSms('card')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 transition">카드·페이 푸시 예시</button>
@@ -1071,7 +252,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
         </div>
 
-        <!-- Live Parsed Preview List -->
         <div id="smsPreviewContainer" class="hidden pt-3 border-t border-slate-100 space-y-2">
           <p class="text-xs font-semibold text-sky-700">추출된 내역 미리보기 (구분·카테고리 수정 가능):</p>
           <div id="smsPreviewList" class="space-y-2"></div>
@@ -1103,22 +283,22 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
           <div>
             <label for="txDate" class="block text-xs font-medium text-slate-600 mb-1">날짜</label>
-            <input type="date" id="txDate" required="" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
+            <input type="date" id="txDate" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
           </div>
           <div>
             <label for="txCategory" class="block text-xs font-medium text-slate-600 mb-1">카테고리</label>
-            <select id="txCategory" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white"><option value="식비·장보기">식비·장보기</option><option value="주거·통신·공과금">주거·통신·공과금</option><option value="교통·차량">교통·차량</option><option value="생활·육아·쇼핑">생활·육아·쇼핑</option><option value="의료·건강">의료·건강</option><option value="금융·보험">금융·보험</option><option value="여가·외식">여가·외식</option><option value="기타">기타</option></select>
+            <select id="txCategory" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
           </div>
           <div>
             <label id="txMerchantLabel" for="txMerchant" class="block text-xs font-medium text-slate-600 mb-1">사용처 / 내용</label>
-            <input type="text" id="txMerchant" required="" placeholder="예: 이마트 장보기 / 유진☆ 생활비" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="text" id="txMerchant" required placeholder="예: 이마트 장보기 / 유진☆ 생활비" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
           </div>
           <div>
             <label for="txAmount" class="block text-xs font-medium text-slate-600 mb-1">금액 (원)</label>
-            <input type="number" id="txAmount" required="" min="1" step="1" placeholder="50000" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="number" id="txAmount" required min="1" step="1" placeholder="50000" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
           </div>
           <div class="col-span-2 md:col-span-4">
-            <label id="txMethodLabel" for="txMethod" class="block text-xs font-medium text-slate-600 mb-1">결제수단 / 메모 (선택)</label>
+            <label id="txMethodLabel" for="txMethod" class="block text-xs font-medium text-slate-600 mb-1">결제수단 / 출금·입금계좌 메모 (선택)</label>
             <input type="text" id="txMethod" placeholder="예: 신한카드 / 토스뱅크 → 유진☆ 카카오뱅크" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
           </div>
           <div class="col-span-2 md:col-span-2 flex items-end">
@@ -1127,7 +307,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </form>
       </section>
 
-      <!-- Monthly Ledger Filter & Dedicated Type Tabs (전체 / 지출 / 수입 / 송금) -->
+      <!-- Monthly Ledger Filter & Dedicated Type Tabs -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -1139,60 +319,112 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
         </div>
 
-        <!-- Dedicated Sub-Tabs for 전체 / 지출 / 수입 / 송금 -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
-          <button type="button" data-tx-tab="all" onclick="setLedgerTypeTab('all')" class="tx-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition subtab-active shadow-sm">전체 내역</button>
-          <button type="button" data-tx-tab="expense" onclick="setLedgerTypeTab('expense')" class="tx-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">지출</button>
-          <button type="button" data-tx-tab="income" onclick="setLedgerTypeTab('income')" class="tx-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">수입</button>
-          <button type="button" data-tx-tab="transfer" onclick="setLedgerTypeTab('transfer')" class="tx-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">송금</button>
+          <button type="button" data-tx-tab="all" onclick="setLedgerTypeTab('all')" class="tx-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">전체 내역</button>
+          <button type="button" data-tx-tab="expense" onclick="setLedgerTypeTab('expense')" class="tx-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">지출</button>
+          <button type="button" data-tx-tab="income" onclick="setLedgerTypeTab('income')" class="tx-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">수입</button>
+          <button type="button" data-tx-tab="transfer" onclick="setLedgerTypeTab('transfer')" class="tx-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">송금</button>
         </div>
 
-        <!-- Monthly Summary Strip (4 Columns) -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-200/70 text-center">
           <div>
             <p class="text-[11px] text-slate-500">월 수입</p>
-            <p id="monthIncomeSum" class="text-xs md:text-sm font-bold text-emerald-600">3,600,000원</p>
+            <p id="monthIncomeSum" class="text-xs md:text-sm font-bold text-emerald-600">0원</p>
           </div>
           <div>
             <p class="text-[11px] text-slate-500">월 지출</p>
-            <p id="monthExpenseSum" class="text-xs md:text-sm font-bold text-rose-600">186,400원</p>
+            <p id="monthExpenseSum" class="text-xs md:text-sm font-bold text-rose-600">0원</p>
           </div>
           <div>
             <p class="text-[11px] text-slate-500">월 송금·이체</p>
-            <p id="monthTransferSum" class="text-xs md:text-sm font-bold text-amber-600">800,000원</p>
+            <p id="monthTransferSum" class="text-xs md:text-sm font-bold text-amber-600">0원</p>
           </div>
           <div>
             <p class="text-[11px] text-slate-500">월 순저축(수입-지출)</p>
-            <p id="monthBalanceSum" class="text-xs md:text-sm font-bold text-sky-700">+3,413,600원</p>
+            <p id="monthBalanceSum" class="text-xs md:text-sm font-bold text-sky-700">0원</p>
           </div>
         </div>
 
-        <div id="ledgerListContainer" class="divide-y divide-slate-100"><div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700">유진☆</span><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">지출</span><span class="text-xs font-bold text-slate-900 truncate">[예시] 이마트 주말 장보기</span></div><p class="text-[11px] text-slate-500 mt-0.5">2026-11-26 · 식비·장보기 · 신한카드</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs md:text-sm font-extrabold text-slate-900">-118,500원</span><button type="button" onclick="editTx('demo_t4')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">수정</button><button type="button" onclick="openConfirmModal('deleteTx', 'demo_t4')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button></div></div><div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700">유진☆</span><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700">수입</span><span class="text-xs font-bold text-slate-900 truncate">[예시] 11월 급여 입금</span></div><p class="text-[11px] text-slate-500 mt-0.5">2026-11-25 · 급여·상여 · 급여통장</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs md:text-sm font-extrabold text-emerald-600">+3,600,000원</span><button type="button" onclick="editTx('demo_t2')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">수정</button><button type="button" onclick="openConfirmModal('deleteTx', 'demo_t2')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button></div></div><div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700">유진☆</span><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">지출</span><span class="text-xs font-bold text-slate-900 truncate">[예시] 쿠팡 생활용품 구매</span></div><p class="text-[11px] text-slate-500 mt-0.5">2026-11-22 · 생활·육아·쇼핑 · 현대카드</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs md:text-sm font-extrabold text-slate-900">-67,900원</span><button type="button" onclick="editTx('demo_t6')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">수정</button><button type="button" onclick="openConfirmModal('deleteTx', 'demo_t6')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button></div></div><div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700">유진☆</span><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700">송금</span><span class="text-xs font-bold text-slate-900 truncate">[예시] 적금·ETF 계좌 정기이체</span></div><p class="text-[11px] text-slate-500 mt-0.5">2026-11-21 · 저축·투자계좌 이체 · 주거래은행</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs md:text-sm font-extrabold text-amber-700">⇄ 800,000원</span><button type="button" onclick="editTx('demo_t7')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">수정</button><button type="button" onclick="openConfirmModal('deleteTx', 'demo_t7')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button></div></div></div>
+        <div id="ledgerListContainer" class="divide-y divide-slate-100"></div>
       </section>
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 3: ASSET PORTFOLIO                     -->
+    <!-- TAB 3: ASSET MANAGEMENT (계좌별 & 월별 추이) -->
     <!-- ========================================== -->
-    <div id="view-assets" class="space-y-5 hidden">
+    <div id="view-assets" class="hidden space-y-5">
 
-      <!-- Exchange Rate Bar -->
-      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold text-slate-900">해외주식·달러 자산 원화 환산 환율</h2>
-          <p class="text-xs text-slate-500">기본값은 2026-11-27 기준 시장 환율(1,344.87원)이며 원하는 기준 환율로 직접 수정할 수 있습니다.</p>
+      <!-- 3-Currency Live Exchange Rate Bar (No explanatory paragraph) -->
+      <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-900">외화 자산 원화 환산 환율</h2>
+            <span id="fxSyncStatusBadge" class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[11px] font-semibold">기준일: 2026-11-27</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer">
+              <input type="checkbox" id="fxAutoSyncToggle" onchange="toggleFxAutoSync()" class="rounded border-slate-300 text-sky-600">
+              <span>접속 시 자동 동기화</span>
+            </label>
+            <button type="button" id="fxRefreshBtn" onclick="fetchLatestExchangeRates(true)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              <span>최신 환율 동기화</span>
+            </button>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-semibold text-slate-600">1 USD =</span>
-          <input type="number" id="usdRateInput" step="0.01" min="100" onchange="updateUsdRate()" class="w-28 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-right">
-          <span class="text-xs font-semibold text-slate-600">원</span>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700">미국 달러 (1 USD)</span>
+            <div class="flex items-center gap-1">
+              <input type="number" id="usdRateInput" step="0.01" min="100" onchange="updateExchangeRatesFromInputs()" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold text-right bg-white">
+              <span class="text-xs font-semibold text-slate-600">원</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700">일본 엔화 (100 JPY)</span>
+            <div class="flex items-center gap-1">
+              <input type="number" id="jpyRateInput" step="0.01" min="100" onchange="updateExchangeRatesFromInputs()" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold text-right bg-white">
+              <span class="text-xs font-semibold text-slate-600">원</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700">유럽 유로화 (1 EUR)</span>
+            <div class="flex items-center gap-1">
+              <input type="number" id="eurRateInput" step="0.01" min="100" onchange="updateExchangeRatesFromInputs()" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold text-right bg-white">
+              <span class="text-xs font-semibold text-slate-600">원</span>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- Add / Edit Asset Form -->
+      <!-- Year-Month Asset Valuation & Increase/Decrease Chart -->
+      <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">년·월별 자산 평가금액 및 증감 추이 (월 1회 기록)</h3>
+            <p id="assetTrendSummaryText" class="text-xs text-slate-500 mt-0.5">월 1회 평가금액을 입력하면 전월 대비 증가·감소금액(막대)과 총액 흐름(꺾은선)이 자동 계산됩니다.</p>
+          </div>
+          <select id="assetTrendTargetSelect" onchange="renderAssetTrendSection()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold bg-white max-w-full sm:max-w-xs"></select>
+        </div>
+
+        <div class="relative h-72">
+          <canvas id="assetHistoryChart"></canvas>
+          <div id="assetHistoryEmpty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-white/95">
+            <p class="text-xs text-slate-500">아직 월별 평가금액 기록이 없습니다. 아래에서 계좌 평가금액을 기준 년월과 함께 입력해 보세요.</p>
+          </div>
+        </div>
+
+        <!-- Monthly Delta Chips -->
+        <div id="assetHistoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
+      </section>
+
+      <!-- Add / Edit Asset & Loan Form -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-3">
-          <h3 id="assetFormHeading" class="text-sm font-bold text-slate-900">맞춤 자산·부채 항목 추가</h3>
+          <h3 id="assetFormHeading" class="text-sm font-bold text-slate-900">자산 및 대출 항목 추가</h3>
           <button type="button" id="cancelAssetEditBtn" onclick="resetAssetForm()" class="hidden text-xs font-semibold text-rose-600">수정 취소</button>
         </div>
         <form id="assetForm" onsubmit="handleAssetSubmit(event)" class="grid grid-cols-2 md:grid-cols-6 gap-2.5">
@@ -1207,59 +439,69 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div class="col-span-1 md:col-span-2">
             <label for="assetCategory" class="block text-xs font-medium text-slate-600 mb-1">자산 분류</label>
             <select id="assetCategory" onchange="handleAssetCategoryChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
-              <option value="부동산·전세보증금">부동산·전세보증금</option>
-              <option value="미국주식·ETF">미국주식·ETF</option>
-              <option value="국내주식">국내주식</option>
-              <option value="암호화폐·스테이킹">암호화폐·스테이킹</option>
-              <option value="예적금·퇴직연금">예적금·퇴직연금 (DB/DC·IRP)</option>
+              <option value="부동산">부동산</option>
+              <option value="미국 개별주식">미국 개별주식</option>
+              <option value="미국 ETF">미국 ETF</option>
+              <option value="국내 개별주식">국내 개별주식</option>
+              <option value="국내 ETF">국내 ETF</option>
+              <option value="암호화폐(거래소)">암호화폐(거래소)</option>
+              <option value="암호화폐(스테이킹)">암호화폐(스테이킹)</option>
+              <option value="예금&적금">예금&amp;적금</option>
+              <option value="연금저축">연금저축</option>
               <option value="대출·부채">대출·부채 (순자산 차감)</option>
               <option value="기타자산">기타자산</option>
             </select>
           </div>
           <div class="col-span-2 md:col-span-3">
-            <label for="assetName" class="block text-xs font-medium text-slate-600 mb-1">종목 / 자산명</label>
-            <input type="text" id="assetName" required="" placeholder="예: SCHD, 비트코인, 전세보증금, 네이버페이 총예적금" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            <label for="assetName" class="block text-xs font-medium text-slate-600 mb-1">자산명/계좌</label>
+            <input type="text" id="assetName" required placeholder="예: OO은행 입출금계좌, OO증권 CMA, OO증권 연금저축계좌" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+          </div>
+          <div>
+            <label for="assetRecordMonth" class="block text-xs font-medium text-slate-600 mb-1">기록 년·월</label>
+            <input type="month" id="assetRecordMonth" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
           </div>
           <div>
             <label for="assetCurrency" class="block text-xs font-medium text-slate-600 mb-1">통화</label>
             <select id="assetCurrency" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
               <option value="KRW">KRW (원)</option>
-              <option value="USD">USD ($)</option>
+              <option value="USD">USD ($ 달러)</option>
+              <option value="JPY">JPY (¥ 엔)</option>
+              <option value="EUR">EUR (€ 유로)</option>
             </select>
           </div>
-          <div class="col-span-1 md:col-span-2">
-            <label for="assetAmount" class="block text-xs font-medium text-slate-600 mb-1">현재 평가금액</label>
-            <input type="number" id="assetAmount" required="" min="0" step="0.01" placeholder="예: 15000000 또는 12500" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+          <div class="col-span-2 md:col-span-2">
+            <label for="assetAmount" class="block text-xs font-medium text-slate-600 mb-1">현재 평가금액 (월 1회 입력)</label>
+            <input type="number" id="assetAmount" required min="0" step="0.01" placeholder="예: 15000000 또는 12500" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
           </div>
           <div class="col-span-2 md:col-span-2">
-            <label for="assetLocation" class="block text-xs font-medium text-slate-600 mb-1">보관처 / 메모 (콜드월렛, 스테이킹, 금리 등)</label>
-            <input type="text" id="assetLocation" placeholder="예: 키움증권 / 콜드월렛 스테이킹 / DC형" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            <label for="assetLocation" class="block text-xs font-medium text-slate-600 mb-1">메모</label>
+            <input type="text" id="assetLocation" placeholder="예: DC형, 장기보유, 단기보유, 급여일 등" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
           </div>
-          <div class="col-span-2 md:col-span-1 flex items-end">
-            <button type="submit" id="assetSubmitBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">자산 저장</button>
+          <div class="col-span-2 md:col-span-6 flex justify-end pt-1">
+            <button type="submit" id="assetSubmitBtn" class="w-full md:w-48 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">자산 및 월별 기록 저장</button>
           </div>
         </form>
       </section>
 
       <!-- Categorized Asset Portfolio List -->
-      <section id="assetCategoriesContainer" class="space-y-4"><div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80"><div class="flex items-center justify-between pb-2.5 border-b border-slate-100"><h4 class="text-sm font-bold text-slate-900">국내주식</h4><span class="text-xs md:text-sm font-extrabold text-sky-700">1,850만원</span></div><div class="divide-y divide-slate-100"><div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700">유진☆</span><span class="text-xs md:text-sm font-bold text-slate-900">[예시] 국내 우량·배당주 포트폴리오</span></div><p class="text-[11px] text-slate-500 mt-0.5">국내 증권 계좌</p></div><div class="flex items-center gap-2 shrink-0"><div class="text-right"><p class="text-xs md:text-sm font-extrabold text-slate-900">18,500,000원</p></div><button type="button" onclick="editAsset('demo_a3')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">수정</button><button type="button" onclick="openConfirmModal('deleteAsset', 'demo_a3')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button></div></div></div></div><div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80"><div class="flex items-center justify-between pb-2.5 border-b border-slate-100"><h4 class="text-sm font-bold text-slate-900">예적금·퇴직연금</h4><span class="text-xs md:text-sm font-extrabold text-sky-700">4,200만원</span></div><div class="divide-y divide-slate-100"><div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700">유진☆</span><span class="text-xs md:text-sm font-bold text-slate-900">[예시] 청약저축·퇴직연금(DC/IRP)</span></div><p class="text-[11px] text-slate-500 mt-0.5">주거래은행·퇴직연금</p></div><div class="flex items-center gap-2 shrink-0"><div class="text-right"><p class="text-xs md:text-sm font-extrabold text-slate-900">42,000,000원</p></div><button type="button" onclick="editAsset('demo_a5')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">수정</button><button type="button" onclick="openConfirmModal('deleteAsset', 'demo_a5')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button></div></div></div></div></section>
+      <section id="assetCategoriesContainer" class="space-y-4"></section>
     </div>
 
     <!-- ========================================== -->
     <!-- TAB 4: COUPLE SYNC & DATA BACKUP           -->
     <!-- ========================================== -->
-    <div id="view-sync" class="space-y-5">
+    <div id="view-sync" class="hidden space-y-5">
 
       <!-- Real-Time Cloud Sync (Galaxy + iPhone Shared DB) -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-sky-200 space-y-4">
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-start gap-3">
             <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud" class="lucide lucide-cloud w-5 h-5"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+              <i data-lucide="cloud" class="w-5 h-5"></i>
             </div>
             <div>
               <h2 class="text-sm md:text-base font-bold text-slate-900">승원★(갤럭시) ↔ 유진☆(아이폰) 실시간 클라우드 동기화</h2>
-              <p class="text-xs text-slate-600 mt-0.5">무료 Firebase 데이터베이스 주소만 한 번 입력해 두면, 두 분 휴대폰에서 입력한 내역이 버튼 하나로 실시간 공유됩니다.</p>
+              <p class="text-xs text-slate-600 mt-0.5">Firebase 데이터베이스 주소와 부부 전용 방 이름을 저장해 두면 두 분 휴대폰에서 입력한 자산·월별 추이·가계부가 공유됩니다.</p>
             </div>
           </div>
         </div>
@@ -1271,7 +513,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
           <div>
             <label for="firebaseRoomInput" class="block text-xs font-semibold text-slate-700 mb-1">부부 전용 방 이름 (암호키 역할)</label>
-            <input type="text" id="firebaseRoomInput" placeholder="예: sw_yj_secret_2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
+            <input type="text" id="firebaseRoomInput" placeholder="예: sw_yj_9812" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
           </div>
         </div>
 
@@ -1279,25 +521,22 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <button type="button" onclick="saveCloudSettings()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">연결 주소 저장</button>
           <button type="button" onclick="pullFromCloud()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">클라우드에서 최신 장부 불러오기</button>
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">내 장부를 클라우드에 올리기</button>
-          <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">실제 브라우저·배포용 앱 파일(index.html) 내려받기</button>
+          <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
-          <strong>중요 안내:</strong> 지금 보시는 미리보기 화면에서는 보안상 외부 개인 서버 전송이 차단됩니다. 위 칸에 주소와 방 이름을 입력한 뒤 <strong>[실제 브라우저·배포용 앱 파일(index.html) 내려받기]</strong>를 눌러 저장된 파일을 크롬·엣지 새 창에서 열면 클라우드 업로드가 즉시 작동합니다!
-        </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">연결 설정 저장 완료 (https://sw-yj-asset-default-rtdb.asia-southeast1.firebasedatabase.app / 방 이름: sw-yj-family-0213)</p>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 업데이트 시 위 보라색 버튼으로 새 index.html을 내려받아 깃허브 저장소에 덮어쓰기 업로드하면 두 분 휴대폰에 새 기능이 즉시 반영됩니다.</p>
       </section>
 
       <!-- Manual File / KakaoTalk Code Sync & Excel Export -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-4">
         <div>
           <h3 class="text-sm font-bold text-slate-900">수동 데이터 백업 · 카카오톡 병합 · 엑셀 내보내기</h3>
-          <p class="text-xs text-slate-600 mt-0.5">클라우드 연결 전에도 카카오톡 코드나 파일로 두 분의 데이터를 중복 없이 합치거나 엑셀(CSV)로 내려받을 수 있습니다.</p>
+          <p class="text-xs text-slate-600 mt-0.5">백업 파일 저장 및 가계부 엑셀(CSV) 내려받기를 지원합니다.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
             <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-json" class="lucide lucide-file-json w-4 h-4 text-sky-600"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"></path><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"></path></svg>
+              <i data-lucide="file-json" class="w-4 h-4 text-sky-600"></i>
               <span>백업 파일(.json) 및 엑셀(.csv) 관리</span>
             </h4>
             <div class="flex flex-wrap gap-2 pt-1">
@@ -1310,7 +549,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
             <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="share-2" class="lucide lucide-share-2 w-4 h-4 text-emerald-600"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"></line><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"></line></svg>
+              <i data-lucide="share-2" class="w-4 h-4 text-emerald-600"></i>
               <span>카카오톡 동기화 코드 복사·붙여넣기</span>
             </h4>
             <p class="text-xs text-slate-500">코드 복사 후 카카오톡으로 보내고 아래 칸에 붙여넣으면 두 사람 내역이 합쳐집니다.</p>
@@ -1335,23 +574,52 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
   <!-- Mobile Bottom Navigation Bar -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 shadow-lg">
-    <button type="button" data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] transition font-medium text-slate-500">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pie-chart" class="lucide lucide-pie-chart w-4 h-4 mb-0.5"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"></path><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path></svg>
+    <button type="button" data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium text-slate-500">
+      <i data-lucide="pie-chart" class="w-4 h-4 mb-0.5"></i>
       <span>대시보드</span>
     </button>
-    <button type="button" data-nav="ledger" onclick="switchTab('ledger')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] transition font-medium text-slate-500">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="receipt" class="lucide lucide-receipt w-4 h-4 mb-0.5"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 17.5v-11"></path></svg>
+    <button type="button" data-nav="ledger" onclick="switchTab('ledger')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium text-slate-500">
+      <i data-lucide="receipt" class="w-4 h-4 mb-0.5"></i>
       <span>가계부·송금</span>
     </button>
-    <button type="button" data-nav="assets" onclick="switchTab('assets')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] transition font-medium text-slate-500">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="landmark" class="lucide lucide-landmark w-4 h-4 mb-0.5"><line x1="3" x2="21" y1="22" y2="22"></line><line x1="6" x2="6" y1="18" y2="11"></line><line x1="10" x2="10" y1="18" y2="11"></line><line x1="14" x2="14" y1="18" y2="11"></line><line x1="18" x2="18" y1="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
+    <button type="button" data-nav="assets" onclick="switchTab('assets')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium text-slate-500">
+      <i data-lucide="landmark" class="w-4 h-4 mb-0.5"></i>
       <span>자산관리</span>
     </button>
-    <button type="button" data-nav="sync" onclick="switchTab('sync')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] transition tab-active bg-sky-50">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="refresh-cw" class="lucide lucide-refresh-cw w-4 h-4 mb-0.5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+    <button type="button" data-nav="sync" onclick="switchTab('sync')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium text-slate-500">
+      <i data-lucide="refresh-cw" class="w-4 h-4 mb-0.5"></i>
       <span>동기화</span>
     </button>
   </nav>
+
+  <!-- Quick Monthly Valuation Record Modal -->
+  <div id="monthlyRecordModal" class="hidden fixed inset-0 z-40 bg-slate-950/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="monthlyModalTitle" class="text-base font-bold text-slate-900">월별 계좌 평가금액 기록</h3>
+        <button type="button" onclick="closeMonthlyRecordModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">닫기</button>
+      </div>
+      <form id="monthlyRecordForm" onsubmit="saveMonthlyRecordModal(event)" class="space-y-3">
+        <input type="hidden" id="monthlyRecordAssetId" value="">
+        <p id="monthlyModalAccountLabel" class="text-xs font-semibold text-sky-700"></p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="monthlyModalMonth" class="block text-xs font-semibold text-slate-700 mb-1">기록 년·월</label>
+            <input type="month" id="monthlyModalMonth" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label id="monthlyModalCurrencyLabel" for="monthlyModalAmount" class="block text-xs font-semibold text-slate-700 mb-1">해당 월 평가금액</label>
+            <input type="number" id="monthlyModalAmount" required min="0" step="0.01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          </div>
+        </div>
+        <div id="monthlyModalHistoryList" class="max-h-36 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl px-3 py-1 bg-slate-50 text-xs"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeMonthlyRecordModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">월별 금액 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Multi-Goal Add / Edit Modal -->
   <div id="goalModal" class="hidden fixed inset-0 z-40 bg-slate-950/50 flex items-center justify-center p-4">
@@ -1364,12 +632,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <input type="hidden" id="goalEditId" value="">
         <div>
           <label for="goalTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">목표 이름</label>
-          <input type="text" id="goalTitleInput" required="" placeholder="예: 2027 내 집 마련 / 여름 휴가 적립금" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <input type="text" id="goalTitleInput" required placeholder="예: 2027 내 집 마련 / 여름 휴가 적립금" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="goalDateInput" class="block text-xs font-semibold text-slate-700 mb-1">목표 시기 (연-월)</label>
-            <input type="month" id="goalDateInput" required="" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            <input type="month" id="goalDateInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
           </div>
           <div>
             <label for="goalModeInput" class="block text-xs font-semibold text-slate-700 mb-1">달성 금액 기준</label>
@@ -1381,7 +649,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
         <div>
           <label for="goalAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">목표 금액 (원)</label>
-          <input type="number" id="goalAmountInput" required="" min="10000" step="10000" placeholder="예: 500000000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <input type="number" id="goalAmountInput" required min="10000" step="10000" placeholder="예: 500000000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
         </div>
         <div id="goalSavedWrapper" class="hidden">
           <label for="goalSavedInput" class="block text-xs font-semibold text-slate-700 mb-1">현재까지 모은 금액 (원)</label>
@@ -1408,17 +676,56 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   </div>
 
   <!-- Toast Notification -->
-  <div id="toastBox" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold hidden">동기화 연결 설정이 저장되었습니다.</div>
+  <div id="toastBox" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold"></div>
 
   <script>
     const STORAGE_KEY = 'family_asset_ledger_v2';
-    const PRECONFIGURED_DB_URL = 'https://sw-yj-asset-default-rtdb.asia-southeast1.firebasedatabase.app';
-    const VERIFIED_USD_KRW = 1344.87; // Verified 2026-11-27 market exchange rate
+    const PRECONFIGURED_DB_URL = '';
+    const FX_API_URL = 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/krw.json';
+
+    // Verified 2026-11-27 market exchange rates
+    const DEFAULT_FX_RATES = {
+      USD: 1333.50,
+      JPY100: 835.74,
+      EUR: 1458.00,
+      updatedDate: '2026-11-27'
+    };
 
     const EXPENSE_CATEGORIES = ['식비·장보기', '주거·통신·공과금', '교통·차량', '생활·육아·쇼핑', '의료·건강', '금융·보험', '여가·외식', '기타'];
     const INCOME_CATEGORIES = ['급여·상여', '배당·이자·스테이킹', '부수입·용돈', '정산·환급', '기타'];
     const TRANSFER_CATEGORIES = ['부부·생활비 송금', '저축·투자계좌 이체', '모임통장·회비', '경조사·용돈 송금', '더치페이·정산', '기타'];
-    const ASSET_CATEGORIES = ['부동산·전세보증금', '미국주식·ETF', '국내주식', '암호화폐·스테이킹', '예적금·퇴직연금', '기타자산', '대출·부채'];
+    const ASSET_CATEGORIES = [
+      '부동산',
+      '미국 개별주식',
+      '미국 ETF',
+      '국내 개별주식',
+      '국내 ETF',
+      '암호화폐(거래소)',
+      '암호화폐(스테이킹)',
+      '예금&적금',
+      '연금저축',
+      '기타자산',
+      '대출·부채'
+    ];
+
+    function mapLegacyAssetCategory(cat) {
+      if (cat === '부동산·전세보증금') return '부동산';
+      if (cat === '미국주식·ETF') return '미국 ETF';
+      if (cat === '국내주식') return '국내 개별주식';
+      if (cat === '암호화폐·스테이킹') return '암호화폐(스테이킹)';
+      if (cat === '예적금·퇴직연금') return '연금저축';
+      if (ASSET_CATEGORIES.indexOf(cat) !== -1) return cat;
+      return '기타자산';
+    }
+
+    function convertCurrencyToKrw(amount, currency, ratesObj) {
+      const amt = Number(amount) || 0;
+      const r = ratesObj || DEFAULT_FX_RATES;
+      if (currency === 'USD') return amt * (Number(r.USD) || DEFAULT_FX_RATES.USD);
+      if (currency === 'JPY') return (amt / 100) * (Number(r.JPY100) || DEFAULT_FX_RATES.JPY100);
+      if (currency === 'EUR') return amt * (Number(r.EUR) || DEFAULT_FX_RATES.EUR);
+      return amt;
+    }
 
     function createDemoState() {
       return {
@@ -1427,7 +734,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         ownerFilter: 'all',
         ledgerTypeTab: 'all',
         selectedMonth: '2026-11',
-        usdKrwRate: VERIFIED_USD_KRW,
+        fxAutoSync: true,
+        exchangeRates: Object.assign({}, DEFAULT_FX_RATES),
         cloudConfig: {
           url: PRECONFIGURED_DB_URL || '',
           room: 'sw_yj_family'
@@ -1451,16 +759,115 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           }
         ],
         assets: [
-          { id: 'demo_a1', owner: '승원★', category: '부동산·전세보증금', name: '[예시] 현재 아파트 전세보증금', currency: 'KRW', amount: 280000000, location: '전세 계약 보증금' },
-          { id: 'demo_a2', owner: '승원★', category: '미국주식·ETF', name: '[예시] 미국 배당·지수 ETF (SCHD 외)', currency: 'USD', amount: 22000, location: '해외주식 계좌 장기적립' },
-          { id: 'demo_a3', owner: '유진☆', category: '국내주식', name: '[예시] 국내 우량·배당주 포트폴리오', currency: 'KRW', amount: 18500000, location: '국내 증권 계좌' },
-          { id: 'demo_a4', owner: '승원★', category: '암호화폐·스테이킹', name: '[예시] 주요 코인 및 스테이킹 자산', currency: 'KRW', amount: 14000000, location: '콜드월렛 보관 및 스테이킹' },
-          { id: 'demo_a5', owner: '유진☆', category: '예적금·퇴직연금', name: '[예시] 청약저축·퇴직연금(DC/IRP)', currency: 'KRW', amount: 42000000, location: '주거래은행·퇴직연금' },
-          { id: 'demo_a6', owner: '승원★', category: '대출·부채', name: '[예시] 전세자금대출 잔액', currency: 'KRW', amount: 60000000, location: '은행 전세대출' }
+          {
+            id: 'demo_a1',
+            owner: '승원★',
+            category: '부동산',
+            name: '[예시] 아파트 임차보증금 계좌',
+            currency: 'KRW',
+            amount: 280000000,
+            location: '장기보유 · 2027년 만기',
+            history: {
+              '2026-08': { amount: 280000000, currency: 'KRW', krw: 280000000 },
+              '2026-09': { amount: 280000000, currency: 'KRW', krw: 280000000 },
+              '2026-10': { amount: 280000000, currency: 'KRW', krw: 280000000 },
+              '2026-11': { amount: 280000000, currency: 'KRW', krw: 280000000 }
+            }
+          },
+          {
+            id: 'demo_a2',
+            owner: '승원★',
+            category: '미국 ETF',
+            name: '[예시] OO증권 해외주식 적립계좌',
+            currency: 'USD',
+            amount: 22500,
+            location: '장기보유 · 매월 25일 적립',
+            history: {
+              '2026-08': { amount: 19800, currency: 'USD', krw: 26403300 },
+              '2026-09': { amount: 20600, currency: 'USD', krw: 27470100 },
+              '2026-10': { amount: 21400, currency: 'USD', krw: 28536900 },
+              '2026-11': { amount: 22500, currency: 'USD', krw: 30003750 }
+            }
+          },
+          {
+            id: 'demo_a3',
+            owner: '유진☆',
+            category: '국내 ETF',
+            name: '[예시] OO증권 CMA·ISA 계좌',
+            currency: 'KRW',
+            amount: 19200000,
+            location: '중기보유 · 배당재투자',
+            history: {
+              '2026-08': { amount: 16800000, currency: 'KRW', krw: 16800000 },
+              '2026-09': { amount: 17500000, currency: 'KRW', krw: 17500000 },
+              '2026-10': { amount: 18100000, currency: 'KRW', krw: 18100000 },
+              '2026-11': { amount: 19200000, currency: 'KRW', krw: 19200000 }
+            }
+          },
+          {
+            id: 'demo_a4',
+            owner: '승원★',
+            category: '암호화폐(스테이킹)',
+            name: '[예시] 개인지갑 스테이킹 계좌',
+            currency: 'KRW',
+            amount: 14500000,
+            location: '장기보유 · 스테이킹 운용',
+            history: {
+              '2026-08': { amount: 13200000, currency: 'KRW', krw: 13200000 },
+              '2026-09': { amount: 12800000, currency: 'KRW', krw: 12800000 },
+              '2026-10': { amount: 13900000, currency: 'KRW', krw: 13900000 },
+              '2026-11': { amount: 14500000, currency: 'KRW', krw: 14500000 }
+            }
+          },
+          {
+            id: 'demo_a5',
+            owner: '유진☆',
+            category: '예금&적금',
+            name: '[예시] OO은행 입출금·정기적금계좌',
+            currency: 'KRW',
+            amount: 24000000,
+            location: '단기보유 · 급여일 25일 자동이체',
+            history: {
+              '2026-08': { amount: 21000000, currency: 'KRW', krw: 21000000 },
+              '2026-09': { amount: 22000000, currency: 'KRW', krw: 22000000 },
+              '2026-10': { amount: 23000000, currency: 'KRW', krw: 23000000 },
+              '2026-11': { amount: 24000000, currency: 'KRW', krw: 24000000 }
+            }
+          },
+          {
+            id: 'demo_a6',
+            owner: '유진☆',
+            category: '연금저축',
+            name: '[예시] OO증권 연금저축·퇴직연금계좌',
+            currency: 'KRW',
+            amount: 18500000,
+            location: 'DC형 · 세액공제 장기보유',
+            history: {
+              '2026-08': { amount: 17000000, currency: 'KRW', krw: 17000000 },
+              '2026-09': { amount: 17500000, currency: 'KRW', krw: 17500000 },
+              '2026-10': { amount: 18000000, currency: 'KRW', krw: 18000000 },
+              '2026-11': { amount: 18500000, currency: 'KRW', krw: 18500000 }
+            }
+          },
+          {
+            id: 'demo_a7',
+            owner: '승원★',
+            category: '대출·부채',
+            name: '[예시] OO은행 전세자금대출 계좌',
+            currency: 'KRW',
+            amount: 60000000,
+            location: '매월 15일 이자 출금',
+            history: {
+              '2026-08': { amount: 62000000, currency: 'KRW', krw: 62000000 },
+              '2026-09': { amount: 61500000, currency: 'KRW', krw: 61500000 },
+              '2026-10': { amount: 60500000, currency: 'KRW', krw: 60500000 },
+              '2026-11': { amount: 60000000, currency: 'KRW', krw: 60000000 }
+            }
+          }
         ],
         transactions: [
-          { id: 'demo_t1', type: 'income', owner: '승원★', date: '2026-11-25', category: '급여·상여', merchant: '[예시] 11월 급여 입금', method: '급여통장', amount: 4200000 },
-          { id: 'demo_t2', type: 'income', owner: '유진☆', date: '2026-11-25', category: '급여·상여', merchant: '[예시] 11월 급여 입금', method: '급여통장', amount: 3600000 },
+          { id: 'demo_t1', type: 'income', owner: '승원★', date: '2026-11-25', category: '급여·상여', merchant: '[예시] 11월 급여 입금', method: 'OO은행 급여통장', amount: 4200000 },
+          { id: 'demo_t2', type: 'income', owner: '유진☆', date: '2026-11-25', category: '급여·상여', merchant: '[예시] 11월 급여 입금', method: 'OO은행 급여통장', amount: 3600000 },
           { id: 'demo_t3', type: 'transfer', owner: '승원★', date: '2026-11-25', category: '부부·생활비 송금', merchant: '[예시] 유진☆ 생활비 계좌 송금', method: '토스뱅크 → 카카오뱅크', amount: 1500000 },
           { id: 'demo_t4', type: 'expense', owner: '유진☆', date: '2026-11-26', category: '식비·장보기', merchant: '[예시] 이마트 주말 장보기', method: '신한카드', amount: 118500 },
           { id: 'demo_t5', type: 'expense', owner: '승원★', date: '2026-11-24', category: '주거·통신·공과금', merchant: '[예시] 아파트 관리비·도시가스', method: '자동이체', amount: 264000 },
@@ -1475,28 +882,55 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       return '승원★';
     }
 
+    function ensureAssetHistory(asset, ratesObj, fallbackMonth) {
+      const cat = mapLegacyAssetCategory(asset.category);
+      const curr = asset.currency || 'KRW';
+      const amt = Number(asset.amount) || 0;
+      const m = fallbackMonth || '2026-11';
+      let hist = (asset.history && typeof asset.history === 'object') ? Object.assign({}, asset.history) : {};
+      if (!Object.keys(hist).length) {
+        hist[m] = {
+          amount: amt,
+          currency: curr,
+          krw: Math.round(convertCurrencyToKrw(amt, curr, ratesObj))
+        };
+      }
+      // Sync latest month amount to top-level
+      const sortedMonths = Object.keys(hist).sort();
+      const latestMonth = sortedMonths[sortedMonths.length - 1];
+      const latestEntry = hist[latestMonth];
+      return Object.assign({}, asset, {
+        owner: normalizeOwnerName(asset.owner),
+        category: cat,
+        currency: latestEntry ? (latestEntry.currency || curr) : curr,
+        amount: latestEntry ? Number(latestEntry.amount) : amt,
+        history: hist
+      });
+    }
+
     function migrateLoadedState(parsed) {
       const base = createDemoState();
       const merged = Object.assign(base, parsed);
       if (merged.ownerFilter !== 'all' && merged.ownerFilter !== '승원★' && merged.ownerFilter !== '유진☆') {
         merged.ownerFilter = 'all';
       }
+      if (!merged.exchangeRates || typeof merged.exchangeRates !== 'object') {
+        merged.exchangeRates = {
+          USD: Number(parsed.usdKrwRate) || DEFAULT_FX_RATES.USD,
+          JPY100: DEFAULT_FX_RATES.JPY100,
+          EUR: DEFAULT_FX_RATES.EUR,
+          updatedDate: DEFAULT_FX_RATES.updatedDate
+        };
+      } else {
+        merged.exchangeRates = Object.assign({}, DEFAULT_FX_RATES, merged.exchangeRates);
+      }
+      if (typeof merged.fxAutoSync !== 'boolean') merged.fxAutoSync = true;
+
       if (!Array.isArray(merged.goals) || !merged.goals.length) {
-        if (parsed.goal && parsed.goal.title) {
-          merged.goals = [{
-            id: 'goal_migrated',
-            title: parsed.goal.title,
-            targetDate: parsed.goal.targetDate || '2027-11',
-            mode: 'networth',
-            targetAmount: Number(parsed.goal.targetAmount) || 500000000,
-            savedAmount: 0
-          }];
-        } else {
-          merged.goals = base.goals;
-        }
+        merged.goals = base.goals;
       }
       merged.assets = (merged.assets || []).map(function (a) {
-        return Object.assign({}, a, { owner: normalizeOwnerName(a.owner) });
+        return ensureAssetHistory(a, merged.exchangeRates, merged.selectedMonth || '2026-11');
       });
       merged.transactions = (merged.transactions || []).map(function (t) {
         return Object.assign({}, t, { owner: normalizeOwnerName(t.owner) });
@@ -1514,6 +948,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     let pendingConfirm = null;
     let doughnutChartInstance = null;
     let barChartInstance = null;
+    let assetHistoryChartInstance = null;
     let toastTimer = null;
 
     function loadState() {
@@ -1529,7 +964,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           if (parsedV1 && Array.isArray(parsedV1.assets)) return migrateLoadedState(parsedV1);
         }
       } catch (e) {
-        // Ignore storage read restrictions
+        // Ignore storage restrictions
       }
       return createDemoState();
     }
@@ -1538,7 +973,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        // Ignore storage write restrictions
+        // Ignore storage restrictions
       }
     }
 
@@ -1557,6 +992,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       return n.toLocaleString('ko-KR') + '원';
     }
 
+    function formatSignedKrw(num) {
+      const n = Math.round(Number(num) || 0);
+      const prefix = n > 0 ? '+' : '';
+      return prefix + n.toLocaleString('ko-KR') + '원';
+    }
+
     function formatCompactKrw(num) {
       const n = Math.round(Number(num) || 0);
       const abs = Math.abs(n);
@@ -1572,18 +1013,86 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       return n.toLocaleString('ko-KR') + '원';
     }
 
+    function formatForeignBadge(amount, currency) {
+      const amt = Number(amount) || 0;
+      if (currency === 'USD') return '$' + amt.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      if (currency === 'JPY') return '¥' + amt.toLocaleString('ja-JP', { maximumFractionDigits: 0 });
+      if (currency === 'EUR') return '€' + amt.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+      return '';
+    }
+
     function assetToKrw(item) {
-      const amt = Number(item.amount) || 0;
-      if (item.currency === 'USD') {
-        return amt * (Number(state.usdKrwRate) || VERIFIED_USD_KRW);
-      }
-      return amt;
+      return convertCurrencyToKrw(item.amount, item.currency, state.exchangeRates);
     }
 
     function getCategoriesByType(type) {
       if (type === 'income') return INCOME_CATEGORIES;
       if (type === 'transfer') return TRANSFER_CATEGORIES;
       return EXPENSE_CATEGORIES;
+    }
+
+    // ==========================================
+    // LIVE DAILY EXCHANGE RATE AUTO-SYNC
+    // ==========================================
+    async function fetchLatestExchangeRates(showFeedback) {
+      try {
+        const res = await fetch(FX_API_URL);
+        if (!res.ok) throw new Error('FX_HTTP_' + res.status);
+        const data = await res.json();
+        if (!data || !data.krw) throw new Error('FX_INVALID');
+
+        const usdPerKrw = Number(data.krw.usd);
+        const jpyPerKrw = Number(data.krw.jpy);
+        const eurPerKrw = Number(data.krw.eur);
+
+        if (usdPerKrw > 0 && jpyPerKrw > 0 && eurPerKrw > 0) {
+          const usdRate = Math.round((1 / usdPerKrw) * 100) / 100;
+          const jpy100Rate = Math.round((100 / jpyPerKrw) * 100) / 100;
+          const eurRate = Math.round((1 / eurPerKrw) * 100) / 100;
+
+          if (usdRate > 500 && usdRate < 3000) {
+            state.exchangeRates = {
+              USD: usdRate,
+              JPY100: jpy100Rate,
+              EUR: eurRate,
+              updatedDate: data.date || new Date().toISOString().slice(0, 10)
+            };
+            saveState();
+            renderAll();
+            if (showFeedback) {
+              showToast('최신 환율 동기화 완료 (' + state.exchangeRates.updatedDate + ')');
+            }
+          }
+        }
+      } catch (err) {
+        if (showFeedback) {
+          showToast('현재 오프라인이거나 환율 서버 연결이 지연되어 저장된 환율을 유지합니다.');
+        }
+      }
+    }
+
+    function toggleFxAutoSync() {
+      const checked = document.getElementById('fxAutoSyncToggle').checked;
+      state.fxAutoSync = checked;
+      saveState();
+      if (checked) {
+        fetchLatestExchangeRates(true);
+      } else {
+        showToast('환율 수동 고정 모드로 전환되었습니다.');
+      }
+    }
+
+    function updateExchangeRatesFromInputs() {
+      const u = parseFloat(document.getElementById('usdRateInput').value);
+      const j = parseFloat(document.getElementById('jpyRateInput').value);
+      const e = parseFloat(document.getElementById('eurRateInput').value);
+      if (u > 0) state.exchangeRates.USD = u;
+      if (j > 0) state.exchangeRates.JPY100 = j;
+      if (e > 0) state.exchangeRates.EUR = e;
+      state.exchangeRates.updatedDate = '직접 입력';
+      saveState();
+      renderAll();
+      showToast('외화 환산 환율이 업데이트되었습니다.');
     }
 
     function switchTab(tab) {
@@ -1663,19 +1172,27 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           (active ? 'owner-pill-active shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
       });
 
-      const rateVal = Number(state.usdKrwRate) || VERIFIED_USD_KRW;
-      document.getElementById('quickRateBadge').textContent = '1 USD = ' + rateVal.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '원';
-      const rateInput = document.getElementById('usdRateInput');
-      if (document.activeElement !== rateInput) {
-        rateInput.value = rateVal;
-      }
+      const fx = state.exchangeRates || DEFAULT_FX_RATES;
+      document.getElementById('quickRateBadge').textContent =
+        'USD ' + Number(fx.USD).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) +
+        ' · 100엔 ' + Number(fx.JPY100).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) +
+        ' · EUR ' + Number(fx.EUR).toLocaleString('ko-KR', { maximumFractionDigits: 1 });
+
+      document.getElementById('fxSyncStatusBadge').textContent = '기준: ' + (fx.updatedDate || '2026-11-27');
+      document.getElementById('fxAutoSyncToggle').checked = state.fxAutoSync !== false;
+
+      const uIn = document.getElementById('usdRateInput');
+      const jIn = document.getElementById('jpyRateInput');
+      const eIn = document.getElementById('eurRateInput');
+      if (document.activeElement !== uIn) uIn.value = fx.USD;
+      if (document.activeElement !== jIn) jIn.value = fx.JPY100;
+      if (document.activeElement !== eIn) eIn.value = fx.EUR;
 
       const monthInput = document.getElementById('ledgerMonthInput');
       if (monthInput.value !== state.selectedMonth) {
         monthInput.value = state.selectedMonth;
       }
 
-      // Sync cloud badge
       const cloudDot = document.getElementById('cloudStatusDot');
       const cloudText = document.getElementById('cloudStatusText');
       if (state.cloudConfig && state.cloudConfig.url) {
@@ -1694,6 +1211,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       renderDashboard();
       renderLedger();
       renderAssets();
+      populateAssetTrendSelect();
+      if (state.activeTab === 'assets') {
+        renderAssetTrendSection();
+      }
 
       if (window.lucide) {
         window.lucide.createIcons();
@@ -1754,7 +1275,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
       document.getElementById('expenseChartTitle').textContent = Number(mNum) + '월 카테고리별 지출';
 
-      // Owner breakdown cards (승원★ & 유진☆ only)
       const owners = ['승원★', '유진☆'];
       const breakdownGrid = document.getElementById('ownerBreakdownGrid');
       breakdownGrid.innerHTML = owners.map(function (ow) {
@@ -1858,7 +1378,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           labels: assetLabels.length ? assetLabels : ['없음'],
           datasets: [{
             data: assetValues.length ? assetValues : [1],
-            backgroundColor: ['#0284C7', '#0D9488', '#6366F1', '#F59E0B', '#10B981', '#8B5CF6', '#64748B'],
+            backgroundColor: ['#0284C7', '#0D9488', '#6366F1', '#F59E0B', '#10B981', '#8B5CF6', '#EC4899', '#14B8A6', '#F97316', '#64748B'],
             borderWidth: 2,
             borderColor: '#FFFFFF'
           }]
@@ -1868,7 +1388,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           maintainAspectRatio: false,
           cutout: '62%',
           plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 11 } } },
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
             tooltip: {
               callbacks: {
                 label: function (ctx) {
@@ -1923,6 +1443,196 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     // ==========================================
+    // YEAR-MONTH ASSET VALUATION & DELTA CHART
+    // ==========================================
+    function populateAssetTrendSelect() {
+      const sel = document.getElementById('assetTrendTargetSelect');
+      if (!sel) return;
+      const prevVal = sel.value || 'ALL_NET';
+      const filteredAssets = state.assets.filter(function (a) { return matchesOwner(a.owner); });
+
+      let html = '<option value="ALL_NET">순자산 합계 (총자산 - 대출·부채)</option>' +
+        '<option value="ALL_GROSS">총자산 합계 (대출 제외)</option>';
+
+      filteredAssets.forEach(function (a) {
+        html += '<option value="' + a.id + '">[' + escapeHtml(a.owner) + '] ' + escapeHtml(a.name) + '</option>';
+      });
+      sel.innerHTML = html;
+
+      const exists = Array.from(sel.options).some(function (opt) { return opt.value === prevVal; });
+      sel.value = exists ? prevVal : 'ALL_NET';
+    }
+
+    function computeMonthlySeries(targetKey) {
+      const filteredAssets = state.assets.filter(function (a) { return matchesOwner(a.owner); });
+      const targetAssets = (targetKey === 'ALL_NET' || targetKey === 'ALL_GROSS')
+        ? filteredAssets
+        : filteredAssets.filter(function (a) { return a.id === targetKey; });
+
+      const monthSet = {};
+      targetAssets.forEach(function (a) {
+        if (targetKey === 'ALL_GROSS' && a.category === '대출·부채') return;
+        const h = a.history || {};
+        Object.keys(h).forEach(function (m) { monthSet[m] = true; });
+      });
+
+      const months = Object.keys(monthSet).sort();
+      if (!months.length) return { months: [], totals: [], deltas: [] };
+
+      // Carry forward an account's latest known monthly valuation up to month m so portfolio totals stay continuous
+      const totals = months.map(function (m) {
+        let sum = 0;
+        targetAssets.forEach(function (a) {
+          if (targetKey === 'ALL_GROSS' && a.category === '대출·부채') return;
+          const h = a.history || {};
+          const aMonths = Object.keys(h).sort().filter(function (hm) { return hm <= m; });
+          if (!aMonths.length) return;
+          const chosen = h[aMonths[aMonths.length - 1]];
+          const valKrw = convertCurrencyToKrw(chosen.amount, chosen.currency || a.currency, state.exchangeRates);
+          if (targetKey === 'ALL_NET' && a.category === '대출·부채') {
+            sum -= valKrw;
+          } else {
+            sum += valKrw;
+          }
+        });
+        return Math.round(sum);
+      });
+
+      const deltas = totals.map(function (val, idx) {
+        if (idx === 0) return 0;
+        return val - totals[idx - 1];
+      });
+
+      return { months: months, totals: totals, deltas: deltas };
+    }
+
+    function renderAssetTrendSection() {
+      const sel = document.getElementById('assetTrendTargetSelect');
+      const targetKey = (sel && sel.value) || 'ALL_NET';
+      const series = computeMonthlySeries(targetKey);
+      const emptyEl = document.getElementById('assetHistoryEmpty');
+      const summaryEl = document.getElementById('assetTrendSummaryText');
+      const chipsEl = document.getElementById('assetHistoryChips');
+
+      if (!series.months.length) {
+        emptyEl.classList.remove('hidden');
+        summaryEl.textContent = '월 1회 평가금액을 입력하면 년·월별 증감 추이 그래프가 이곳에 표시됩니다.';
+        chipsEl.innerHTML = '';
+        if (assetHistoryChartInstance) {
+          assetHistoryChartInstance.destroy();
+          assetHistoryChartInstance = null;
+        }
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      const lastIdx = series.months.length - 1;
+      const lastMonth = series.months[lastIdx];
+      const lastTotal = series.totals[lastIdx];
+      const lastDelta = series.deltas[lastIdx];
+
+      if (series.months.length >= 2) {
+        summaryEl.textContent = lastMonth + ' 기준 평가액 ' + formatCompactKrw(lastTotal) +
+          ' · 직전 기록월 대비 ' + formatSignedKrw(lastDelta);
+      } else {
+        summaryEl.textContent = lastMonth + ' 첫 기록 평가액 ' + formatCompactKrw(lastTotal) +
+          ' (다음 달 금액을 입력하면 월별 증감 막대가 함께 표시됩니다)';
+      }
+
+      chipsEl.innerHTML = series.months.map(function (m, idx) {
+        const d = series.deltas[idx];
+        const dText = idx === 0 ? '첫 기록' : (d >= 0 ? '+' + formatCompactKrw(d) : formatCompactKrw(d));
+        const dClass = idx === 0 ? 'text-slate-500' : (d >= 0 ? 'text-emerald-600' : 'text-rose-600');
+        return '<div class="shrink-0 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">' +
+          '<p class="font-mono font-bold text-slate-700">' + m + '</p>' +
+          '<p class="font-extrabold text-slate-900 mt-0.5">' + formatCompactKrw(series.totals[idx]) + '</p>' +
+          '<p class="text-[11px] font-bold ' + dClass + '">' + dText + '</p>' +
+        '</div>';
+      }).join('');
+
+      if (!window.Chart) return;
+      const ctx = document.getElementById('assetHistoryChart').getContext('2d');
+      if (assetHistoryChartInstance) assetHistoryChartInstance.destroy();
+
+      const barColors = series.deltas.map(function (d, idx) {
+        if (idx === 0) return 'rgba(148, 163, 184, 0.35)';
+        return d >= 0 ? 'rgba(16, 185, 129, 0.78)' : 'rgba(244, 63, 94, 0.78)';
+      });
+
+      assetHistoryChartInstance = new Chart(ctx, {
+        data: {
+          labels: series.months,
+          datasets: [
+            {
+              type: 'bar',
+              label: '전월 대비 증감금액(원)',
+              data: series.deltas,
+              backgroundColor: barColors,
+              borderRadius: 6,
+              yAxisID: 'yDelta',
+              order: 2
+            },
+            {
+              type: 'line',
+              label: '월별 평가금액(원)',
+              data: series.totals,
+              borderColor: '#0284C7',
+              backgroundColor: 'rgba(2, 132, 199, 0.12)',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              pointBackgroundColor: '#0284C7',
+              tension: 0.25,
+              yAxisID: 'yTotal',
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  const val = ctx.parsed.y || 0;
+                  if (ctx.dataset.yAxisID === 'yDelta') {
+                    return ' 전월 대비 증감: ' + formatSignedKrw(val);
+                  }
+                  return ' 평가금액: ' + formatKrw(val);
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: '기준 년·월', font: { size: 11 } },
+              ticks: { font: { size: 11 } }
+            },
+            yTotal: {
+              type: 'linear',
+              position: 'left',
+              ticks: {
+                font: { size: 10 },
+                callback: function (v) { return formatCompactKrw(v); }
+              }
+            },
+            yDelta: {
+              type: 'linear',
+              position: 'right',
+              grid: { drawOnChartArea: false },
+              ticks: {
+                font: { size: 10 },
+                callback: function (v) { return (v > 0 ? '+' : '') + formatCompactKrw(v); }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // ==========================================
     // OCR SCREENSHOT EXTRACTOR + PUSH/SMS PARSER + BANK CSV
     // ==========================================
     async function handleOcrImageUpload(e) {
@@ -1969,10 +1679,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           parseSmsPreview();
           showToast('캡쳐 이미지에서 텍스트를 추출했습니다! 아래 미리보기를 확인해 주세요.');
         } else {
-          showToast('이미지에서 금액·글자를 찾지 못했습니다. 글자가 선명한 영역으로 다시 시도해 주세요.');
+          showToast('이미지에서 금액·글자를 찾지 못했습니다.');
         }
       } catch (err) {
-        showToast('브라우저 보안 환경으로 이미지 직접 인식이 제한되었습니다. 휴대폰 기본 사진 텍스트 복사 후 붙여넣어 주세요.');
+        showToast('휴대폰 기본 사진 텍스트 복사 후 붙여넣어 주세요.');
       } finally {
         setTimeout(function () {
           statusBox.classList.add('hidden');
@@ -1998,7 +1708,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           let importedCount = 0;
 
           lines.slice(1).forEach(function (line) {
-            // Parse quoted CSV fields safely
             const cols = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || line.split(',');
             const cleanedCols = cols.map(function (c) { return c.replace(/^"|"$/g, '').trim(); });
             const joined = cleanedCols.join(' ');
@@ -2007,7 +1716,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             if (!dateMatch) return;
             const dateStr = dateMatch[1] + '-' + String(dateMatch[2]).padStart(2, '0') + '-' + String(dateMatch[3]).padStart(2, '0');
 
-            // Find numeric column > 0 (ignoring huge account numbers > 10 digits or balances at very end if multiple numbers exist)
             const numbers = [];
             cleanedCols.forEach(function (col) {
               if (/^20\d{2}[./-]/.test(col) || col.includes(':')) return;
@@ -2018,11 +1726,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               }
             });
             if (!numbers.length) return;
-            const rawAmt = numbers[0];
-            const absAmt = Math.abs(rawAmt);
+            const absAmt = Math.abs(numbers[0]);
             if (absAmt <= 0) return;
 
-            let txType = rawAmt < 0 ? 'expense' : 'expense';
+            let txType = 'expense';
             if (/(입금|급여|이자|배당)/.test(joined)) txType = 'income';
             else if (/(송금|이체|보냈|모임통장)/.test(joined)) txType = 'transfer';
 
@@ -2051,7 +1758,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             renderAll();
             showToast('CSV 파일에서 총 ' + importedCount + '건의 내역을 불러왔습니다!');
           } else {
-            showToast('날짜(YYYY-MM-DD)와 금액 열을 인식하지 못했습니다. 기본 CSV 형식인지 확인해 주세요.');
+            showToast('날짜(YYYY-MM-DD)와 금액 열을 인식하지 못했습니다.');
           }
         } catch (err) {
           showToast('CSV 파일을 읽는 중 오류가 발생했습니다.');
@@ -2083,7 +1790,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const amount = parseInt(amountMatch[1].replace(/,/g, ''), 10);
       if (!amount || amount <= 0) return null;
 
-      let dateStr = '2026-11-27';
+      let dateStr = '2026-11-28';
       const fullDateMatch = clean.match(/(20\d{2})[./-](\d{1,2})[./-](\d{1,2})/);
       const shortDateMatch = clean.match(/(?:^|\s)(\d{1,2})[./](\d{1,2})(?:\s|$)/);
       const korDateMatch = clean.match(/(\d{1,2})월\s*(\d{1,2})일/);
@@ -2328,7 +2035,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       document.getElementById('txEditId').value = '';
       document.getElementById('txType').value = 'expense';
       syncTxCategoryOptions();
-      document.getElementById('txDate').value = '2026-11-27';
+      document.getElementById('txDate').value = '2026-11-28';
       document.getElementById('txMerchant').value = '';
       document.getElementById('txAmount').value = '';
       document.getElementById('txMethod').value = '';
@@ -2429,45 +2136,66 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     // ==========================================
-    // ASSET PORTFOLIO CRUD
+    // ASSET PORTFOLIO CRUD & MONTHLY HISTORY
     // ==========================================
-    function updateUsdRate() {
-      const val = parseFloat(document.getElementById('usdRateInput').value);
-      if (val && val > 0) {
-        state.usdKrwRate = val;
-        saveState();
-        renderAll();
-        showToast('원화 환산 환율이 1 USD = ' + val + '원으로 반영되었습니다.');
-      }
-    }
-
     function handleAssetCategoryChange() {
       const cat = document.getElementById('assetCategory').value;
       const curr = document.getElementById('assetCurrency');
-      if (cat === '미국주식·ETF') curr.value = 'USD';
+      if (cat === '미국 개별주식' || cat === '미국 ETF') curr.value = 'USD';
       else curr.value = 'KRW';
     }
 
     function handleAssetSubmit(e) {
       e.preventDefault();
       const editId = document.getElementById('assetEditId').value;
-      const obj = {
-        id: editId || ('ast_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-        owner: document.getElementById('assetOwner').value,
-        category: document.getElementById('assetCategory').value,
-        name: document.getElementById('assetName').value.trim(),
-        currency: document.getElementById('assetCurrency').value,
-        amount: Number(document.getElementById('assetAmount').value) || 0,
-        location: document.getElementById('assetLocation').value.trim()
-      };
-      if (!obj.name) return;
+      const recMonth = document.getElementById('assetRecordMonth').value || '2026-11';
+      const currency = document.getElementById('assetCurrency').value;
+      const amount = Number(document.getElementById('assetAmount').value) || 0;
+      const name = document.getElementById('assetName').value.trim();
+      if (!name) return;
 
       if (editId) {
-        state.assets = state.assets.map(function (a) { return a.id === editId ? obj : a; });
-        showToast('자산 항목이 수정되었습니다.');
+        state.assets = state.assets.map(function (a) {
+          if (a.id !== editId) return a;
+          const nextHist = Object.assign({}, a.history || {});
+          nextHist[recMonth] = {
+            amount: amount,
+            currency: currency,
+            krw: Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates))
+          };
+          const sortedM = Object.keys(nextHist).sort();
+          const latestM = sortedM[sortedM.length - 1];
+          const latestRec = nextHist[latestM];
+          return {
+            id: a.id,
+            owner: document.getElementById('assetOwner').value,
+            category: document.getElementById('assetCategory').value,
+            name: name,
+            currency: latestRec.currency,
+            amount: latestRec.amount,
+            location: document.getElementById('assetLocation').value.trim(),
+            history: nextHist
+          };
+        });
+        showToast(recMonth + ' 기준 자산·계좌 기록이 저장되었습니다.');
       } else {
-        state.assets.push(obj);
-        showToast('새 자산 항목이 등록되었습니다.');
+        const hist = {};
+        hist[recMonth] = {
+          amount: amount,
+          currency: currency,
+          krw: Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates))
+        };
+        state.assets.push({
+          id: 'ast_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          owner: document.getElementById('assetOwner').value,
+          category: document.getElementById('assetCategory').value,
+          name: name,
+          currency: currency,
+          amount: amount,
+          location: document.getElementById('assetLocation').value.trim(),
+          history: hist
+        });
+        showToast('새 계좌·자산 항목이 등록되었습니다.');
       }
       resetAssetForm();
       saveState();
@@ -2477,15 +2205,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     function editAsset(id) {
       const item = state.assets.find(function (a) { return a.id === id; });
       if (!item) return;
+      const sortedM = Object.keys(item.history || {}).sort();
+      const latestM = sortedM.length ? sortedM[sortedM.length - 1] : '2026-11';
       document.getElementById('assetEditId').value = item.id;
       document.getElementById('assetOwner').value = item.owner;
       document.getElementById('assetCategory').value = item.category;
       document.getElementById('assetName').value = item.name;
+      document.getElementById('assetRecordMonth').value = latestM;
       document.getElementById('assetCurrency').value = item.currency;
       document.getElementById('assetAmount').value = item.amount;
       document.getElementById('assetLocation').value = item.location || '';
-      document.getElementById('assetFormHeading').textContent = '자산 항목 수정 중';
-      document.getElementById('assetSubmitBtn').textContent = '수정 저장';
+      document.getElementById('assetFormHeading').textContent = '자산 및 대출 항목 수정 / 월별 금액 입력';
+      document.getElementById('assetSubmitBtn').textContent = '수정 및 월별 기록 저장';
       document.getElementById('cancelAssetEditBtn').classList.remove('hidden');
       document.getElementById('assetForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -2493,11 +2224,112 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     function resetAssetForm() {
       document.getElementById('assetEditId').value = '';
       document.getElementById('assetName').value = '';
+      document.getElementById('assetRecordMonth').value = state.selectedMonth || '2026-11';
       document.getElementById('assetAmount').value = '';
       document.getElementById('assetLocation').value = '';
-      document.getElementById('assetFormHeading').textContent = '맞춤 자산·부채 항목 추가';
-      document.getElementById('assetSubmitBtn').textContent = '자산 저장';
+      document.getElementById('assetFormHeading').textContent = '자산 및 대출 항목 추가';
+      document.getElementById('assetSubmitBtn').textContent = '자산 및 월별 기록 저장';
       document.getElementById('cancelAssetEditBtn').classList.add('hidden');
+    }
+
+    function openMonthlyRecordModal(assetId) {
+      const item = state.assets.find(function (a) { return a.id === assetId; });
+      if (!item) return;
+      document.getElementById('monthlyRecordAssetId').value = item.id;
+      document.getElementById('monthlyModalAccountLabel').textContent = '[' + item.owner + '] ' + item.name + ' (' + item.category + ')';
+      document.getElementById('monthlyModalCurrencyLabel').textContent = '해당 월 평가금액 (' + item.currency + ')';
+
+      const sortedM = Object.keys(item.history || {}).sort();
+      let nextDefaultMonth = '2026-12';
+      if (sortedM.length) {
+        const last = sortedM[sortedM.length - 1].split('-');
+        let y = parseInt(last[0], 10);
+        let m = parseInt(last[1], 10) + 1;
+        if (m > 12) { y += 1; m = 1; }
+        nextDefaultMonth = y + '-' + String(m).padStart(2, '0');
+      }
+      document.getElementById('monthlyModalMonth').value = nextDefaultMonth;
+      document.getElementById('monthlyModalAmount').value = item.amount;
+
+      renderMonthlyModalHistory(item);
+      document.getElementById('monthlyRecordModal').classList.remove('hidden');
+    }
+
+    function renderMonthlyModalHistory(item) {
+      const box = document.getElementById('monthlyModalHistoryList');
+      const hist = item.history || {};
+      const months = Object.keys(hist).sort();
+      if (!months.length) {
+        box.innerHTML = '<p class="py-2 text-slate-400">저장된 월별 기록이 없습니다.</p>';
+        return;
+      }
+      box.innerHTML = months.map(function (m, idx) {
+        const rec = hist[m];
+        const krwVal = convertCurrencyToKrw(rec.amount, rec.currency || item.currency, state.exchangeRates);
+        let deltaHtml = '';
+        if (idx > 0) {
+          const prevRec = hist[months[idx - 1]];
+          const prevKrw = convertCurrencyToKrw(prevRec.amount, prevRec.currency || item.currency, state.exchangeRates);
+          const diff = Math.round(krwVal - prevKrw);
+          const tone = diff >= 0 ? 'text-emerald-600' : 'text-rose-600';
+          deltaHtml = '<span class="ml-1.5 font-bold ' + tone + '">(' + formatSignedKrw(diff) + ')</span>';
+        }
+        return '<div class="py-1.5 flex items-center justify-between">' +
+          '<span class="font-mono font-semibold text-slate-700">' + m + '</span>' +
+          '<div>' +
+            '<span class="font-bold text-slate-900">' + formatKrw(krwVal) + '</span>' +
+            deltaHtml +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function closeMonthlyRecordModal() {
+      document.getElementById('monthlyRecordModal').classList.add('hidden');
+    }
+
+    function saveMonthlyRecordModal(e) {
+      e.preventDefault();
+      const assetId = document.getElementById('monthlyRecordAssetId').value;
+      const m = document.getElementById('monthlyModalMonth').value;
+      const amt = Number(document.getElementById('monthlyModalAmount').value) || 0;
+      if (!assetId || !m) return;
+
+      state.assets = state.assets.map(function (a) {
+        if (a.id !== assetId) return a;
+        const nextHist = Object.assign({}, a.history || {});
+        nextHist[m] = {
+          amount: amt,
+          currency: a.currency,
+          krw: Math.round(convertCurrencyToKrw(amt, a.currency, state.exchangeRates))
+        };
+        const sortedM = Object.keys(nextHist).sort();
+        const latestRec = nextHist[sortedM[sortedM.length - 1]];
+        return Object.assign({}, a, {
+          amount: latestRec.amount,
+          history: nextHist
+        });
+      });
+
+      closeMonthlyRecordModal();
+      saveState();
+      document.getElementById('assetTrendTargetSelect').value = assetId;
+      renderAll();
+      showToast(m + ' 월별 평가금액이 기록되어 추이 그래프에 반영되었습니다!');
+    }
+
+    function getLatestAssetDelta(item) {
+      const h = item.history || {};
+      const months = Object.keys(h).sort();
+      if (months.length < 2) return null;
+      const lastRec = h[months[months.length - 1]];
+      const prevRec = h[months[months.length - 2]];
+      const lastKrw = convertCurrencyToKrw(lastRec.amount, lastRec.currency || item.currency, state.exchangeRates);
+      const prevKrw = convertCurrencyToKrw(prevRec.amount, prevRec.currency || item.currency, state.exchangeRates);
+      return {
+        month: months[months.length - 1],
+        diff: Math.round(lastKrw - prevKrw)
+      };
     }
 
     function renderAssets() {
@@ -2505,7 +2337,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const filtered = state.assets.filter(function (a) { return matchesOwner(a.owner); });
 
       if (!filtered.length) {
-        container.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200/80">등록된 자산 항목이 없습니다. 위 입력창에서 승원★·유진☆의 주식, 코인, 보증금, 연금 항목을 추가해 보세요.</div>';
+        container.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200/80">등록된 계좌·자산 항목이 없습니다. 위 [자산 및 대출 항목 추가]에서 계좌를 등록해 보세요.</div>';
         return;
       }
 
@@ -2517,23 +2349,35 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         const rows = items.map(function (i) {
           const krw = assetToKrw(i);
-          const usdSub = i.currency === 'USD'
-            ? '<span class="text-[11px] text-sky-600 font-semibold ml-1">($' + Number(i.amount).toLocaleString('en-US') + ')</span>'
+          const fBadgeText = formatForeignBadge(i.amount, i.currency);
+          const fSub = fBadgeText
+            ? '<span class="text-[11px] text-sky-600 font-semibold ml-1">(' + escapeHtml(fBadgeText) + ')</span>'
             : '';
+          const deltaObj = getLatestAssetDelta(i);
+          let deltaBadge = '';
+          if (deltaObj) {
+            const goodTone = isDebt
+              ? (deltaObj.diff <= 0 ? 'text-emerald-600' : 'text-rose-600')
+              : (deltaObj.diff >= 0 ? 'text-emerald-600' : 'text-rose-600');
+            deltaBadge = '<p class="text-[11px] font-bold ' + goodTone + '">전월비 ' + formatSignedKrw(deltaObj.diff) + '</p>';
+          }
+
           const badgeTone = i.owner === '승원★' ? 'bg-indigo-50 text-indigo-700' : 'bg-rose-50 text-rose-700';
-          return '<div class="py-3 flex items-center justify-between gap-3">' +
-            '<div class="min-w-0">' +
+          return '<div class="py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">' +
+            '<div class="min-w-0 flex-1">' +
               '<div class="flex flex-wrap items-center gap-1.5">' +
                 '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ' + badgeTone + '">' + escapeHtml(i.owner) + '</span>' +
                 '<span class="text-xs md:text-sm font-bold text-slate-900">' + escapeHtml(i.name) + '</span>' +
               '</div>' +
-              (i.location ? '<p class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(i.location) + '</p>' : '') +
+              (i.location ? '<p class="text-[11px] text-slate-500 mt-0.5">메모: ' + escapeHtml(i.location) + '</p>' : '') +
             '</div>' +
-            '<div class="flex items-center gap-2 shrink-0">' +
-              '<div class="text-right">' +
+            '<div class="flex items-center gap-1.5 shrink-0 ml-auto">' +
+              '<div class="text-right mr-1">' +
                 '<p class="text-xs md:text-sm font-extrabold ' + (isDebt ? 'text-rose-600' : 'text-slate-900') + '">' + (isDebt ? '-' : '') + formatKrw(krw) + '</p>' +
-                usdSub +
+                fSub +
+                deltaBadge +
               '</div>' +
+              '<button type="button" onclick="openMonthlyRecordModal(\'' + i.id + '\')" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-[11px] font-bold text-sky-700">월별기록</button>' +
               '<button type="button" onclick="editAsset(\'' + i.id + '\')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">수정</button>' +
               '<button type="button" onclick="openConfirmModal(\'deleteAsset\', \'' + i.id + '\')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button>' +
             '</div>' +
@@ -2620,13 +2464,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const descEl = document.getElementById('confirmModalDesc');
       if (actionType === 'clearDemo') {
         titleEl.textContent = '예시 데이터를 비우고 시작할까요?';
-        descEl.textContent = '화면의 [예시] 자산과 가계부 내역이 비워지고 승원★·유진☆의 깨끗한 실제 장부로 전환됩니다.';
+        descEl.textContent = '화면의 [예시] 계좌·자산과 가계부 내역이 비워지고 승원★·유진☆의 깨끗한 실제 장부로 전환됩니다.';
       } else if (actionType === 'deleteTx') {
         titleEl.textContent = '내역 삭제';
         descEl.textContent = '선택한 지출·수입·송금 내역을 삭제하시겠습니까?';
       } else if (actionType === 'deleteAsset') {
-        titleEl.textContent = '자산 항목 삭제';
-        descEl.textContent = '선택한 자산·부채 항목을 포트폴리오에서 삭제하시겠습니까?';
+        titleEl.textContent = '자산·계좌 항목 삭제';
+        descEl.textContent = '선택한 계좌 항목과 월별 기록을 포트폴리오에서 삭제하시겠습니까?';
       } else if (actionType === 'deleteGoal') {
         titleEl.textContent = '목표 항목 삭제';
         descEl.textContent = '선택한 목표 카드를 삭제하시겠습니까?';
@@ -2659,7 +2503,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         showToast('내역이 삭제되었습니다.');
       } else if (pendingConfirm.actionType === 'deleteAsset') {
         state.assets = state.assets.filter(function (a) { return a.id !== pendingConfirm.targetId; });
-        showToast('자산 항목이 삭제되었습니다.');
+        showToast('계좌 항목이 삭제되었습니다.');
       } else if (pendingConfirm.actionType === 'deleteGoal') {
         state.goals = state.goals.filter(function (g) { return g.id !== pendingConfirm.targetId; });
         showToast('목표 항목이 삭제되었습니다.');
@@ -2670,7 +2514,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     function restoreDemoData() {
+      const savedCloud = state.cloudConfig;
       state = createDemoState();
+      if (savedCloud) state.cloudConfig = savedCloud;
       saveState();
       renderAll();
       showToast('예시 미리보기 데이터를 다시 불러왔습니다.');
@@ -2679,7 +2525,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     // ==========================================
     // CLOUD REALTIME DB SYNC & EXPORT / IMPORT
     // ==========================================
-
     function sanitizeFirebaseBaseUrl(raw) {
       const trimmed = String(raw || '').trim();
       if (!trimmed) return '';
@@ -2709,7 +2554,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const msgEl = document.getElementById('cloudSyncMessage');
 
       if (cleaned === 'CONSOLE_URL_ERROR') {
-        msgEl.textContent = '브라우저 맨 위 콘솔 주소가 아닌, [데이터] 표 위쪽 사슬 아이콘 옆의 https://...firebasedatabase.app (또는 firebaseio.com) 주소를 넣어 주세요.';
+        msgEl.textContent = '브라우저 맨 위 콘솔 주소가 아닌, [데이터] 표 위쪽 사슬 아이콘 옆의 https://...firebasedatabase.app 주소를 넣어 주세요.';
         showToast('데이터베이스 전용 주소를 복사해 주세요.');
         return false;
       }
@@ -2746,7 +2591,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           body: encodeSyncPayload()
         });
         if (res.status === 401 || res.status === 403) {
-          msgEl.textContent = '권한 거부(401): Firebase [규칙] 탭의 암호 이름과 앱에 입력한 방 이름(' + state.cloudConfig.room + ')이 글자까지 완전히 같은지, 그리고 우측 상단 [게시]를 눌렀는지 확인해 주세요.';
+          msgEl.textContent = '권한 거부(401): Firebase [규칙] 탭의 암호 이름과 앱에 입력한 방 이름(' + state.cloudConfig.room + ')이 일치하는지 확인해 주세요.';
           showToast('보안 규칙의 방 이름 일치 여부를 확인해 주세요.');
           return;
         }
@@ -2760,8 +2605,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         msgEl.textContent = '업로드 성공 (' + nowStr + ')! 이제 유진☆ 아이폰이나 다른 기기에서 [클라우드에서 최신 장부 불러오기]를 누르면 똑같이 반영됩니다.';
         showToast('클라우드에 최신 장부를 올렸습니다!');
       } catch (err) {
-        msgEl.textContent = '현재 미리보기 화면에서는 외부 개인 서버 전송이 제한되어 있습니다. 바로 위의 보라색 [실제 브라우저·배포용 앱 파일(index.html) 내려받기] 버튼을 눌러 크롬 새 창에서 열면 바로 업로드됩니다!';
-        showToast('파일을 내려받아 크롬 창에서 열어 테스트해 주세요!');
+        msgEl.textContent = '현재 미리보기 화면에서는 외부 개인 서버 전송이 제한되어 있습니다. 위의 [깃허브 배포용 앱 파일(index.html) 내려받기]로 파일을 받아 배포 주소에서 실행해 주세요!';
+        showToast('배포용 index.html 파일을 내려받아 반영해 주세요!');
       }
     }
 
@@ -2777,7 +2622,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       try {
         const res = await fetch(endpoint);
         if (res.status === 401 || res.status === 403) {
-          msgEl.textContent = '권한 거부(401): Firebase [규칙] 탭의 암호 이름과 앱의 방 이름(' + state.cloudConfig.room + ')이 정확히 일치하는지 확인해 주세요.';
+          msgEl.textContent = '권한 거부(401): 방 이름(' + state.cloudConfig.room + ') 일치 여부를 확인해 주세요.';
           showToast('방 이름 일치 여부를 확인해 주세요.');
           return;
         }
@@ -2792,8 +2637,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const nowStr = new Date().toLocaleTimeString('ko-KR');
         msgEl.textContent = '클라우드 동기화 완료 (' + nowStr + ') — 승원★·유진☆ 내역이 최신 상태로 합쳐졌습니다.';
       } catch (err) {
-        msgEl.textContent = '현재 미리보기 화면에서는 외부 개인 서버 연결이 제한됩니다. 위의 [실제 브라우저·배포용 앱 파일(index.html) 내려받기]로 파일을 받아 크롬에서 실행해 주세요!';
-        showToast('파일을 내려받아 실제 브라우저에서 열어 주세요!');
+        msgEl.textContent = '현재 미리보기 화면에서는 외부 개인 서버 연결이 제한됩니다.';
+        showToast('실제 배포 주소에서 실행해 주세요!');
       }
     }
 
@@ -2828,14 +2673,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('index.html 파일이 저장되었습니다! 더블클릭해 크롬에서 열어보세요.');
+      showToast('새 index.html 파일이 저장되었습니다! 깃허브 저장소에 덮어쓰기 업로드해 주세요.');
     }
 
     function encodeSyncPayload() {
       const payload = {
-        v: 2,
+        v: 3,
         exportedAt: new Date().toISOString(),
-        usdKrwRate: state.usdKrwRate,
+        exchangeRates: state.exchangeRates,
         goals: state.goals,
         assets: state.assets,
         transactions: state.transactions
@@ -2884,16 +2729,29 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       showToast('엑셀(CSV) 파일이 저장되었습니다!');
     }
 
+    function mergeAssetHistories(existingAsset, incomingAsset) {
+      const mergedHist = Object.assign({}, (existingAsset && existingAsset.history) || {}, (incomingAsset && incomingAsset.history) || {});
+      return ensureAssetHistory(Object.assign({}, existingAsset || {}, incomingAsset, { history: mergedHist }), state.exchangeRates, state.selectedMonth);
+    }
+
     function mergeOrReplacePayload(incoming, mode) {
       if (!incoming || !Array.isArray(incoming.assets) || !Array.isArray(incoming.transactions)) {
         showToast('올바른 자산·가계부 데이터 형식이 아닙니다.');
         return;
       }
       state.isDemoMode = false;
-      if (incoming.usdKrwRate) state.usdKrwRate = Number(incoming.usdKrwRate) || VERIFIED_USD_KRW;
+      if (incoming.exchangeRates && typeof incoming.exchangeRates === 'object') {
+        state.exchangeRates = Object.assign({}, DEFAULT_FX_RATES, incoming.exchangeRates);
+      } else if (incoming.usdKrwRate) {
+        state.exchangeRates.USD = Number(incoming.usdKrwRate) || DEFAULT_FX_RATES.USD;
+      }
 
-      const normAssets = incoming.assets.map(function (a) { return Object.assign({}, a, { owner: normalizeOwnerName(a.owner) }); });
-      const normTx = incoming.transactions.map(function (t) { return Object.assign({}, t, { owner: normalizeOwnerName(t.owner) }); });
+      const normAssets = incoming.assets.map(function (a) {
+        return ensureAssetHistory(a, state.exchangeRates, state.selectedMonth);
+      });
+      const normTx = incoming.transactions.map(function (t) {
+        return Object.assign({}, t, { owner: normalizeOwnerName(t.owner) });
+      });
       const normGoals = Array.isArray(incoming.goals) ? incoming.goals : state.goals;
 
       if (mode === 'replace') {
@@ -2904,7 +2762,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       } else {
         const assetMap = {};
         state.assets.forEach(function (a) { assetMap[a.id] = a; });
-        normAssets.forEach(function (a) { assetMap[a.id] = a; });
+        normAssets.forEach(function (a) {
+          assetMap[a.id] = mergeAssetHistories(assetMap[a.id], a);
+        });
         state.assets = Object.values(assetMap);
 
         const txMap = {};
@@ -2917,7 +2777,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         normGoals.forEach(function (g) { goalMap[g.id] = g; });
         state.goals = Object.values(goalMap);
 
-        showToast('승원★·유진☆ 내역이 중복 없이 병합되었습니다!');
+        showToast('승원★·유진☆ 내역과 월별 자산 기록이 중복 없이 병합되었습니다!');
       }
       saveState();
       renderAll();
@@ -2989,9 +2849,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     window.addEventListener('DOMContentLoaded', function () {
       syncTxCategoryOptions();
-      document.getElementById('txDate').value = '2026-11-27';
+      document.getElementById('txDate').value = '2026-11-28';
+      document.getElementById('assetRecordMonth').value = state.selectedMonth || '2026-11';
       switchTab(state.activeTab || 'dashboard');
+      if (state.fxAutoSync !== false) {
+        fetchLatestExchangeRates(false);
+      }
     });
   </script>
-
-</body></html>
+</body>
+</html>
