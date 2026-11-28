@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="승원유진 가계부">
-  <title>승원★ · 유진☆ 자산·가계부 — My Family Asset</title>
+  <title>승원, 유진 자산·가계부 — 우리 부부 스마트 장부</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -50,8 +50,12 @@
           <i data-lucide="wallet" class="w-5 h-5 text-sky-300"></i>
         </div>
         <div class="truncate">
-          <h1 class="text-base md:text-lg font-bold tracking-tight truncate">승원★ · 유진☆ 자산·가계부</h1>
-          <p id="headerSubtitle" class="text-xs text-slate-300 truncate">부부 계좌별 자산 추이 &amp; 알림 캡쳐·문자 스마트 장부</p>
+          <h1 class="text-base md:text-lg font-bold tracking-tight truncate">승원, 유진 자산·가계부</h1>
+          <p id="headerSubtitle" class="text-xs text-slate-300 truncate">우리 부부 스마트 장부</p>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="cloudStatusDot" class="inline-block w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="cloudStatusText" class="text-[11px] font-medium text-slate-400">로컬 저장됨</span>
+          </div>
         </div>
       </div>
 
@@ -78,20 +82,7 @@
   <!-- Main Container -->
   <main class="max-w-4xl mx-auto px-4 pt-4 space-y-5">
 
-    <!-- Shared Owner Filter Bar (부부 합산 / 승원★ / 유진☆) -->
-    <section id="ownerFilterBar" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-owner-filter="all" onclick="setOwnerFilter('all')" class="owner-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">부부 합산</button>
-        <button type="button" data-owner-filter="승원★" onclick="setOwnerFilter('승원★')" class="owner-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">승원★</button>
-        <button type="button" data-owner-filter="유진☆" onclick="setOwnerFilter('유진☆')" class="owner-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">유진☆</button>
-      </div>
-      <div class="flex items-center gap-2 text-xs text-slate-500">
-        <span id="cloudStatusDot" class="inline-block w-2 h-2 rounded-full bg-slate-300"></span>
-        <span id="cloudStatusText" class="text-[11px] font-medium text-slate-500">로컬 저장됨</span>
-        <span class="text-slate-300">|</span>
-        <span id="quickRateBadge" class="font-semibold text-slate-700 text-[11px] sm:text-xs">USD 1,333.5 · 100엔 835.7 · EUR 1,458.0</span>
-      </div>
-    </section>
+
 
     <!-- ========================================== -->
     <!-- TAB 1: DASHBOARD                           -->
@@ -102,8 +93,9 @@
       <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950 text-white rounded-2xl p-5 shadow-md">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p id="kpiOwnerLabel" class="text-xs font-medium text-sky-300">부부 합산 순자산 (승원★ + 유진☆ 총자산 - 대출·부채)</p>
+            <p id="kpiOwnerLabel" class="text-xs font-semibold text-sky-300">부부 합산 순자산</p>
             <h2 id="kpiNetWorth" class="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">0원</h2>
+            <p id="kpiNetWorthCompact" class="text-sm md:text-base font-medium text-slate-300 mt-0.5">(0원)</p>
           </div>
           <button type="button" onclick="switchTab('assets')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-sky-200 transition flex items-center gap-1 shrink-0">
             <span>자산관리</span>
@@ -111,22 +103,18 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/10">
+        <div class="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/10">
           <div>
-            <p class="text-xs text-slate-300">총자산</p>
-            <p id="kpiTotalAssets" class="text-sm md:text-base font-bold text-emerald-300 mt-0.5">0원</p>
-          </div>
-          <div>
-            <p class="text-xs text-slate-300">대출·부채</p>
+            <p class="text-xs text-slate-300">총 대출금액</p>
             <p id="kpiTotalDebt" class="text-sm md:text-base font-bold text-rose-300 mt-0.5">0원</p>
           </div>
           <div>
-            <p id="kpiMonthLabel" class="text-xs text-slate-300">11월 순저축</p>
-            <p id="kpiMonthlyNet" class="text-sm md:text-base font-bold text-sky-300 mt-0.5">0원</p>
+            <p id="kpiMonthLabel" class="text-xs text-slate-300">이번 달 저축액</p>
+            <p id="kpiMonthlyNet" class="text-sm md:text-base font-bold text-emerald-300 mt-0.5">0원</p>
           </div>
           <div>
-            <p id="kpiTransferLabel" class="text-xs text-slate-300">11월 송금·이체</p>
-            <p id="kpiMonthlyTransfer" class="text-sm md:text-base font-bold text-amber-300 mt-0.5">0원</p>
+            <p id="kpiExpenseLabel" class="text-xs text-slate-300">이번 달 지출액</p>
+            <p id="kpiMonthlyExpense" class="text-sm md:text-base font-bold text-amber-300 mt-0.5">0원</p>
           </div>
         </div>
       </section>
@@ -136,7 +124,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <i data-lucide="target" class="w-4 h-4 text-sky-600 shrink-0"></i>
-            <h3 class="text-sm font-bold text-slate-900 truncate">우리 부부 목표 달성 트래커 (다중 목표)</h3>
+            <h3 class="text-sm font-bold text-slate-900 truncate">우리 부부 목표 관리</h3>
           </div>
           <button type="button" id="editGoalBtn" onclick="openGoalModal(null)" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-xs font-bold text-sky-700 shrink-0 transition">+ 새 목표 추가</button>
         </div>
@@ -174,14 +162,7 @@
         </div>
       </section>
 
-      <!-- Quick Summary Cards: 승원★ vs 유진☆ -->
-      <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold text-slate-900">승원★ · 유진☆ 개별 자산 &amp; 월간 현황</h3>
-          <button type="button" id="restoreDemoBtn" onclick="restoreDemoData()" class="hidden text-xs font-medium text-slate-500 underline">예시 데이터 다시 불러오기</button>
-        </div>
-        <div id="ownerBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-      </section>
+
     </div>
 
     <!-- ========================================== -->
@@ -528,9 +509,12 @@
 
       <!-- Manual File / KakaoTalk Code Sync & Excel Export -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-4">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">수동 데이터 백업 · 카카오톡 병합 · 엑셀 내보내기</h3>
-          <p class="text-xs text-slate-600 mt-0.5">백업 파일 저장 및 가계부 엑셀(CSV) 내려받기를 지원합니다.</p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">수동 데이터 백업 · 카카오톡 병합 · 엑셀 내보내기</h3>
+            <p class="text-xs text-slate-600 mt-0.5">백업 파일 저장 및 가계부 엑셀(CSV) 내려받기를 지원합니다.</p>
+          </div>
+          <button type="button" id="restoreDemoBtn" onclick="restoreDemoData()" class="hidden text-xs font-medium text-slate-500 underline">예시 데이터 다시 불러오기</button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1107,9 +1091,7 @@
         }
       });
 
-      const filterBar = document.getElementById('ownerFilterBar');
-      if (tab === 'sync') filterBar.classList.add('hidden');
-      else filterBar.classList.remove('hidden');
+
 
       document.querySelectorAll('.nav-btn').forEach(function (btn) {
         const isMatch = btn.getAttribute('data-nav') === tab;
@@ -1138,8 +1120,7 @@
     }
 
     function matchesOwner(itemOwner) {
-      if (state.ownerFilter === 'all') return true;
-      return itemOwner === state.ownerFilter;
+      return Boolean(itemOwner || true);
     }
 
     function computeCoupleNetWorth() {
@@ -1166,18 +1147,7 @@
         restoreBtn.classList.remove('hidden');
       }
 
-      document.querySelectorAll('.owner-filter-btn').forEach(function (btn) {
-        const active = btn.getAttribute('data-owner-filter') === state.ownerFilter;
-        btn.className = 'owner-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ' +
-          (active ? 'owner-pill-active shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
-      });
-
       const fx = state.exchangeRates || DEFAULT_FX_RATES;
-      document.getElementById('quickRateBadge').textContent =
-        'USD ' + Number(fx.USD).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) +
-        ' · 100엔 ' + Number(fx.JPY100).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) +
-        ' · EUR ' + Number(fx.EUR).toLocaleString('ko-KR', { maximumFractionDigits: 1 });
-
       document.getElementById('fxSyncStatusBadge').textContent = '기준: ' + (fx.updatedDate || '2026-11-27');
       document.getElementById('fxAutoSyncToggle').checked = state.fxAutoSync !== false;
 
@@ -1196,10 +1166,12 @@
       const cloudDot = document.getElementById('cloudStatusDot');
       const cloudText = document.getElementById('cloudStatusText');
       if (state.cloudConfig && state.cloudConfig.url) {
-        cloudDot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500';
+        cloudDot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
+        cloudText.className = 'text-[11px] font-medium text-emerald-300';
         cloudText.textContent = '클라우드 연결됨';
       } else {
-        cloudDot.className = 'inline-block w-2 h-2 rounded-full bg-slate-300';
+        cloudDot.className = 'inline-block w-2 h-2 rounded-full bg-slate-400';
+        cloudText.className = 'text-[11px] font-medium text-slate-400';
         cloudText.textContent = '로컬 저장됨';
       }
 
@@ -1258,54 +1230,21 @@
         }
       });
 
-      const ownerTitle = state.ownerFilter === 'all' ? '부부 합산 (승원★ + 유진☆)' : state.ownerFilter;
-      document.getElementById('kpiOwnerLabel').textContent = ownerTitle + ' 순자산 (총자산 - 대출·부채)';
-      document.getElementById('kpiNetWorth').textContent = formatKrw(netWorth) + ' (' + formatCompactKrw(netWorth) + ')';
-      document.getElementById('kpiTotalAssets').textContent = formatCompactKrw(totalAssets);
+      document.getElementById('kpiOwnerLabel').textContent = '부부 합산 순자산';
+      document.getElementById('kpiNetWorth').textContent = formatKrw(netWorth);
+      document.getElementById('kpiNetWorthCompact').textContent = '(' + formatCompactKrw(netWorth) + ')';
       document.getElementById('kpiTotalDebt').textContent = formatCompactKrw(totalDebt);
 
       const mNum = state.selectedMonth.split('-')[1] || '11';
-      document.getElementById('kpiMonthLabel').textContent = Number(mNum) + '월 순저축';
+      document.getElementById('kpiMonthLabel').textContent = '이번 달 저축액';
       const mNet = mIncome - mExpense;
       document.getElementById('kpiMonthlyNet').textContent = (mNet >= 0 ? '+' : '') + formatCompactKrw(mNet);
-      document.getElementById('kpiTransferLabel').textContent = Number(mNum) + '월 송금·이체';
-      document.getElementById('kpiMonthlyTransfer').textContent = formatCompactKrw(mTransfer);
+      document.getElementById('kpiExpenseLabel').textContent = '이번 달 지출액';
+      document.getElementById('kpiMonthlyExpense').textContent = formatCompactKrw(mExpense);
 
       renderGoalsList();
 
       document.getElementById('expenseChartTitle').textContent = Number(mNum) + '월 카테고리별 지출';
-
-      const owners = ['승원★', '유진☆'];
-      const breakdownGrid = document.getElementById('ownerBreakdownGrid');
-      breakdownGrid.innerHTML = owners.map(function (ow) {
-        let owAsset = 0;
-        let owDebt = 0;
-        state.assets.filter(function (a) { return a.owner === ow; }).forEach(function (a) {
-          if (a.category === '대출·부채') owDebt += assetToKrw(a);
-          else owAsset += assetToKrw(a);
-        });
-        let owExp = 0;
-        let owTrf = 0;
-        state.transactions.filter(function (t) {
-          return t.owner === ow && t.date && t.date.slice(0, 7) === state.selectedMonth;
-        }).forEach(function (t) {
-          if (t.type === 'expense') owExp += Number(t.amount) || 0;
-          if (t.type === 'transfer') owTrf += Number(t.amount) || 0;
-        });
-
-        const badgeTone = ow === '승원★' ? 'bg-indigo-50 text-indigo-700' : 'bg-rose-50 text-rose-700';
-        return '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">' +
-          '<div class="flex items-center justify-between mb-1.5">' +
-            '<span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ' + badgeTone + '">' + escapeHtml(ow) + '</span>' +
-            '<button type="button" onclick="setOwnerFilter(\'' + ow + '\')" class="text-[11px] text-sky-600 font-semibold">단독 보기</button>' +
-          '</div>' +
-          '<p class="text-base font-extrabold text-slate-900 mt-1">순자산 ' + formatCompactKrw(owAsset - owDebt) + '</p>' +
-          '<div class="flex flex-wrap gap-3 text-[11px] text-slate-500 mt-1.5">' +
-            '<span>' + Number(mNum) + '월 지출: <strong>' + formatKrw(owExp) + '</strong></span>' +
-            '<span>송금: <strong>' + formatKrw(owTrf) + '</strong></span>' +
-          '</div>' +
-        '</div>';
-      }).join('');
 
       if (state.activeTab === 'dashboard') {
         renderCharts(catTotals, totalAssets, expCatTotals, mExpense);
