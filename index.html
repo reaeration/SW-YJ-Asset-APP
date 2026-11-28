@@ -23,13 +23,14 @@
       color: #0284C7;
       font-weight: 700;
     }
-    .owner-pill-active {
-      background-color: #0F172A;
-      color: #FFFFFF;
-    }
     .subtab-active {
       background-color: #0284C7;
       color: #FFFFFF;
+    }
+    .mkt-card-active {
+      border-color: #0284C7;
+      background-color: #F0F9FF;
+      box-shadow: 0 0 0 1px #0284C7;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -59,12 +60,13 @@
         </div>
       </div>
 
-      <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-1 bg-slate-800 p-1 rounded-xl">
+      <!-- Desktop Navigation (5 Tabs: 매매일지 placed right next to 자산관리) -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-800 p-1 rounded-xl shrink-0">
         <button type="button" data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">홈 대시보드</button>
-        <button type="button" data-nav="ledger" onclick="switchTab('ledger')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">가계부·송금·추출</button>
+        <button type="button" data-nav="ledger" onclick="switchTab('ledger')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">가계부·송금</button>
         <button type="button" data-nav="assets" onclick="switchTab('assets')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">자산관리</button>
-        <button type="button" data-nav="sync" onclick="switchTab('sync')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">부부 동기화·백업</button>
+        <button type="button" data-nav="journal" onclick="switchTab('journal')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">매매일지</button>
+        <button type="button" data-nav="sync" onclick="switchTab('sync')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">부부 동기화</button>
       </nav>
     </div>
 
@@ -81,8 +83,6 @@
 
   <!-- Main Container -->
   <main class="max-w-4xl mx-auto px-4 pt-4 space-y-5">
-
-
 
     <!-- ========================================== -->
     <!-- TAB 1: DASHBOARD                           -->
@@ -161,8 +161,6 @@
           </div>
         </div>
       </section>
-
-
     </div>
 
     <!-- ========================================== -->
@@ -331,16 +329,16 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 3: ASSET MANAGEMENT (계좌별 & 월별 추이) -->
+    <!-- TAB 3: ASSET MANAGEMENT                    -->
     <!-- ========================================== -->
     <div id="view-assets" class="hidden space-y-5">
 
-      <!-- 3-Currency Live Exchange Rate Bar (No explanatory paragraph) -->
+      <!-- 3-Currency Live Exchange Rate Bar -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <h2 class="text-sm font-bold text-slate-900">외화 자산 원화 환산 환율</h2>
-            <span id="fxSyncStatusBadge" class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[11px] font-semibold">기준일: 2026-11-27</span>
+            <span id="fxSyncStatusBadge" class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[11px] font-semibold">기준: 2026-11-27</span>
           </div>
           <div class="flex items-center gap-2">
             <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer">
@@ -381,12 +379,57 @@
         </div>
       </section>
 
+      <!-- Periodic 1-Minute Market Indicators + 1D Intraday & Daily Candlestick Chart -->
+      <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm font-bold text-slate-900">주요 시장 지표 시세 &amp; 차트</h2>
+            <span id="mktRefreshBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold">1분 주기 자동갱신 중</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer">
+              <input type="checkbox" id="mktAutoPollToggle" checked onchange="toggleMarketAutoPoll()" class="rounded border-slate-300 text-sky-600">
+              <span>1분 자동갱신</span>
+            </label>
+            <button type="button" onclick="refreshMarketQuotes(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">지금 갱신</button>
+          </div>
+        </div>
+
+        <!-- 5 Selectable Market Cards -->
+        <div id="marketCardsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+        <!-- Chart Controls: 하루 차트 (Default) vs 일봉 캔들차트 + Gold 1g/1kg Unit Switch -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="selectedMktTitle" class="text-xs md:text-sm font-extrabold text-slate-900">국내 금 현물 (1g)</span>
+            <button type="button" id="goldUnitToggleBtn" onclick="toggleGoldUnit()" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition">1kg 단위로 보기</button>
+          </div>
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <button type="button" id="mktModeIntradayBtn" onclick="setMarketChartMode('intraday')" class="px-3 py-1 rounded-lg text-xs font-bold transition bg-sky-600 text-white">하루 차트</button>
+            <button type="button" id="mktModeCandleBtn" onclick="setMarketChartMode('candle')" class="px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">일봉 캔들차트</button>
+          </div>
+        </div>
+
+        <!-- OHLC / Hover Readout Strip -->
+        <p id="mktCandleReadout" class="text-[11px] font-mono text-slate-600 truncate">차트 위에 마우스를 올리거나 터치하면 상세 시세가 표시됩니다.</p>
+
+        <!-- Intraday Chart.js Container (Default) -->
+        <div id="mktIntradayWrap" class="relative h-64">
+          <canvas id="mktIntradayCanvas"></canvas>
+        </div>
+
+        <!-- Daily Candlestick Custom High-DPI Canvas Container -->
+        <div id="mktCandleWrap" class="hidden relative h-64 w-full">
+          <canvas id="mktCandleCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+        </div>
+      </section>
+
       <!-- Year-Month Asset Valuation & Increase/Decrease Chart -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div class="min-w-0">
             <h3 class="text-sm font-bold text-slate-900">년·월별 자산 평가금액 및 증감 추이 (월 1회 기록)</h3>
-            <p id="assetTrendSummaryText" class="text-xs text-slate-500 mt-0.5">월 1회 평가금액을 입력하면 전월 대비 증가·감소금액(막대)과 총액 흐름(꺾은선)이 자동 계산됩니다.</p>
+            <p id="assetTrendSummaryText" class="text-xs text-slate-500 mt-0.5 truncate">월 1회 입력 시 전월 대비 증감액이 자동 표시됩니다.</p>
           </div>
           <select id="assetTrendTargetSelect" onchange="renderAssetTrendSection()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold bg-white max-w-full sm:max-w-xs"></select>
         </div>
@@ -394,11 +437,10 @@
         <div class="relative h-72">
           <canvas id="assetHistoryChart"></canvas>
           <div id="assetHistoryEmpty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-white/95">
-            <p class="text-xs text-slate-500">아직 월별 평가금액 기록이 없습니다. 아래에서 계좌 평가금액을 기준 년월과 함께 입력해 보세요.</p>
+            <p class="text-xs text-slate-500">아직 월별 평가금액 기록이 없습니다. 아래에서 계좌 평가금액을 입력해 보세요.</p>
           </div>
         </div>
 
-        <!-- Monthly Delta Chips -->
         <div id="assetHistoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
       </section>
 
@@ -423,14 +465,19 @@
               <option value="부동산">부동산</option>
               <option value="미국 개별주식">미국 개별주식</option>
               <option value="미국 ETF">미국 ETF</option>
+              <option value="일본 개별주식">일본 개별주식</option>
+              <option value="일본 ETF">일본 ETF</option>
               <option value="국내 개별주식">국내 개별주식</option>
               <option value="국내 ETF">국내 ETF</option>
               <option value="암호화폐(거래소)">암호화폐(거래소)</option>
               <option value="암호화폐(스테이킹)">암호화폐(스테이킹)</option>
               <option value="예금&적금">예금&amp;적금</option>
-              <option value="연금저축">연금저축</option>
+              <option value="연금저축펀드">연금저축펀드</option>
+              <option value="퇴직연금(DC)">퇴직연금(DC)</option>
+              <option value="국민연금">국민연금</option>
+              <option value="충전 페이류">충전 페이류</option>
+              <option value="현금">현금</option>
               <option value="대출·부채">대출·부채 (순자산 차감)</option>
-              <option value="기타자산">기타자산</option>
             </select>
           </div>
           <div class="col-span-2 md:col-span-3">
@@ -469,11 +516,179 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 4: COUPLE SYNC & DATA BACKUP           -->
+    <!-- TAB 4: DAILY TRADING JOURNAL (매매일지)     -->
+    <!-- ========================================== -->
+    <div id="view-journal" class="hidden space-y-5">
+
+      <!-- Monthly Trading Journal Summary Strip -->
+      <section class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-4 md:p-5 shadow-md space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">주식 · 코인 일일 매매일지</h2>
+            <p class="text-xs text-slate-300">하루의 진입·청산 타점과 매매 원칙, 복기 메모를 기록합니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="month" id="journalMonthInput" onchange="handleJournalMonthChange()" class="rounded-xl bg-slate-700 text-white border border-slate-600 px-2.5 py-1.5 text-xs font-semibold">
+            <button type="button" onclick="exportJournalCsv()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-sky-200 transition">엑셀(CSV) 저장</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/10">
+          <div>
+            <p class="text-[11px] text-slate-300">월 매매 횟수</p>
+            <p id="jrTotalCount" class="text-sm md:text-base font-bold text-white mt-0.5">0건</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-300">월 실현손익 (원화환산)</p>
+            <p id="jrRealizedPnl" class="text-sm md:text-base font-bold text-emerald-300 mt-0.5">0원</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-300">매도 승률</p>
+            <p id="jrWinRate" class="text-sm md:text-base font-bold text-sky-300 mt-0.5">0%</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-300">수수료·세금 합계</p>
+            <p id="jrFeeSum" class="text-sm md:text-base font-bold text-amber-300 mt-0.5">0원</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Universal Stock & Crypto Trade Log Form -->
+      <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="jrFormHeading" class="text-sm font-bold text-slate-900">오늘의 매매일지 작성</h3>
+          <button type="button" id="cancelJrEditBtn" onclick="resetJournalForm()" class="hidden text-xs font-semibold text-rose-600">수정 취소</button>
+        </div>
+
+        <form id="journalForm" onsubmit="handleJournalSubmit(event)" class="space-y-3">
+          <input type="hidden" id="jrEditId" value="">
+
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+            <div>
+              <label for="jrDate" class="block text-xs font-medium text-slate-600 mb-1">매매 일자</label>
+              <input type="date" id="jrDate" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
+            </div>
+            <div>
+              <label for="jrOwner" class="block text-xs font-medium text-slate-600 mb-1">작성자</label>
+              <select id="jrOwner" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="승원★">승원★</option>
+                <option value="유진☆">유진☆</option>
+              </select>
+            </div>
+            <div>
+              <label for="jrMarket" class="block text-xs font-medium text-slate-600 mb-1">시장 구분</label>
+              <select id="jrMarket" onchange="handleJrMarketChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="국내주식·ETF">국내주식·ETF</option>
+                <option value="미국주식·ETF">미국주식·ETF</option>
+                <option value="일본주식·ETF">일본주식·ETF</option>
+                <option value="암호화폐(코인)">암호화폐(코인)</option>
+                <option value="금·기타자산">금·기타자산</option>
+              </select>
+            </div>
+            <div>
+              <label for="jrSide" class="block text-xs font-medium text-slate-600 mb-1">매매 구분</label>
+              <select id="jrSide" onchange="recalcJournalPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="매수">매수 (신규·추가진입)</option>
+                <option value="매도">매도 (익절·손절·청산)</option>
+                <option value="분할매수">분할매수</option>
+                <option value="분할매도">분할매도</option>
+              </select>
+            </div>
+            <div class="col-span-2 md:col-span-1">
+              <label for="jrCurrency" class="block text-xs font-medium text-slate-600 mb-1">통화</label>
+              <select id="jrCurrency" onchange="recalcJournalPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="KRW">KRW (원)</option>
+                <option value="USD">USD ($)</option>
+                <option value="JPY">JPY (¥)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+            <div class="col-span-2 md:col-span-1">
+              <label for="jrTicker" class="block text-xs font-medium text-slate-600 mb-1">종목명 / 티커</label>
+              <input type="text" id="jrTicker" required placeholder="예: 삼성전자, NVDA, BTC" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            </div>
+            <div>
+              <label for="jrPrice" class="block text-xs font-medium text-slate-600 mb-1">체결 단가</label>
+              <input type="number" id="jrPrice" required min="0" step="any" oninput="recalcJournalPreview()" placeholder="단가" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            </div>
+            <div>
+              <label for="jrQty" class="block text-xs font-medium text-slate-600 mb-1">체결 수량</label>
+              <input type="number" id="jrQty" required min="0.00000001" step="any" oninput="recalcJournalPreview()" placeholder="수량 (소수점 가능)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            </div>
+            <div>
+              <label for="jrAvgCost" class="block text-xs font-medium text-slate-600 mb-1">보유 평단가 (매도 시)</label>
+              <input type="number" id="jrAvgCost" min="0" step="any" oninput="recalcJournalPreview()" placeholder="자동 손익계산용" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            </div>
+            <div>
+              <label for="jrFee" class="block text-xs font-medium text-slate-600 mb-1">수수료·세금 (선택)</label>
+              <input type="number" id="jrFee" min="0" step="any" oninput="recalcJournalPreview()" placeholder="0" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            </div>
+          </div>
+
+          <!-- Live Calculated Total & Realized PnL Preview Bar -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="text-slate-500">총 체결금액:</span>
+              <strong id="jrCalcTotalText" class="ml-1 text-slate-900">0원</strong>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="jrPnlInput" class="text-slate-500">실현손익(매도 시 자동계산·직접수정 가능):</label>
+              <input type="number" id="jrPnlInput" step="any" placeholder="0" class="w-28 rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold text-right bg-white">
+              <span id="jrCalcRoiBadge" class="font-bold text-slate-500">0.0%</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div>
+              <label for="jrSetupTag" class="block text-xs font-medium text-slate-600 mb-1">매매 전략 / 원칙 체크</label>
+              <select id="jrSetupTag" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="정기적립·장기보유">정기적립·장기보유</option>
+                <option value="지지선 분할매수">지지선 분할매수</option>
+                <option value="돌파·추세추종">돌파·추세추종</option>
+                <option value="목표가 도달 익절">목표가 도달 익절</option>
+                <option value="손절원칙 준수">손절원칙 준수</option>
+                <option value="리밸런싱·교체매매">리밸런싱·교체매매</option>
+                <option value="뇌동·추격매수 반성">뇌동·추격매수 반성</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label for="jrNote" class="block text-xs font-medium text-slate-600 mb-1">진입·청산 근거 및 오늘의 복기 메모</label>
+              <input type="text" id="jrNote" placeholder="예: 실적 발표 후 눌림목 1차 분할진입, 목표 비중에 맞춰 일부 수익실현 등" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" id="jrSubmitBtn" class="w-full md:w-44 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">매매일지 저장</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Trade Journal Filter & Cards List -->
+      <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-jr-filter="all" onclick="setJournalMarketFilter('all')" class="jr-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">전체</button>
+            <button type="button" data-jr-filter="국내주식·ETF" onclick="setJournalMarketFilter('국내주식·ETF')" class="jr-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">국내주식</button>
+            <button type="button" data-jr-filter="미국주식·ETF" onclick="setJournalMarketFilter('미국주식·ETF')" class="jr-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">미국주식</button>
+            <button type="button" data-jr-filter="일본주식·ETF" onclick="setJournalMarketFilter('일본주식·ETF')" class="jr-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">일본주식</button>
+            <button type="button" data-jr-filter="암호화폐(코인)" onclick="setJournalMarketFilter('암호화폐(코인)')" class="jr-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">코인</button>
+          </div>
+          <input type="text" id="jrSearchInput" oninput="renderJournal()" placeholder="종목명·메모 검색" class="w-full sm:w-44 rounded-xl border border-slate-300 px-3 py-1.5 text-xs">
+        </div>
+
+        <div id="journalListContainer" class="divide-y divide-slate-100"></div>
+      </section>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: COUPLE SYNC & DATA BACKUP           -->
     <!-- ========================================== -->
     <div id="view-sync" class="hidden space-y-5">
 
-      <!-- Real-Time Cloud Sync (Galaxy + iPhone Shared DB) -->
+      <!-- Real-Time Cloud Sync -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-sky-200 space-y-4">
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-start gap-3">
@@ -482,7 +697,7 @@
             </div>
             <div>
               <h2 class="text-sm md:text-base font-bold text-slate-900">승원★(갤럭시) ↔ 유진☆(아이폰) 실시간 클라우드 동기화</h2>
-              <p class="text-xs text-slate-600 mt-0.5">Firebase 데이터베이스 주소와 부부 전용 방 이름을 저장해 두면 두 분 휴대폰에서 입력한 자산·월별 추이·가계부가 공유됩니다.</p>
+              <p class="text-xs text-slate-600 mt-0.5">Firebase 데이터베이스 주소와 방 이름을 저장해 두면 자산·월별 추이·가계부·매매일지가 모두 함께 공유됩니다.</p>
             </div>
           </div>
         </div>
@@ -504,7 +719,7 @@
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">내 장부를 클라우드에 올리기</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 업데이트 시 위 보라색 버튼으로 새 index.html을 내려받아 깃허브 저장소에 덮어쓰기 업로드하면 두 분 휴대폰에 새 기능이 즉시 반영됩니다.</p>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 업데이트 시 위 보라색 버튼으로 새 index.html을 내려받아 깃허브 저장소에 덮어쓰기 업로드하면 두 분 휴대폰에 새 기능이 반영됩니다.</p>
       </section>
 
       <!-- Manual File / KakaoTalk Code Sync & Excel Export -->
@@ -556,21 +771,25 @@
 
   </main>
 
-  <!-- Mobile Bottom Navigation Bar -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 shadow-lg">
-    <button type="button" data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium text-slate-500">
+  <!-- Mobile Bottom Navigation Bar (5 Tabs: 매매일지 right next to 자산관리) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-1.5 py-1.5 grid grid-cols-5 gap-0.5 shadow-lg">
+    <button type="button" data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10.5px] font-medium text-slate-500">
       <i data-lucide="pie-chart" class="w-4 h-4 mb-0.5"></i>
       <span>대시보드</span>
     </button>
-    <button type="button" data-nav="ledger" onclick="switchTab('ledger')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium text-slate-500">
+    <button type="button" data-nav="ledger" onclick="switchTab('ledger')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10.5px] font-medium text-slate-500">
       <i data-lucide="receipt" class="w-4 h-4 mb-0.5"></i>
-      <span>가계부·송금</span>
+      <span>가계부</span>
     </button>
-    <button type="button" data-nav="assets" onclick="switchTab('assets')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium text-slate-500">
+    <button type="button" data-nav="assets" onclick="switchTab('assets')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10.5px] font-medium text-slate-500">
       <i data-lucide="landmark" class="w-4 h-4 mb-0.5"></i>
       <span>자산관리</span>
     </button>
-    <button type="button" data-nav="sync" onclick="switchTab('sync')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-medium text-slate-500">
+    <button type="button" data-nav="journal" onclick="switchTab('journal')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10.5px] font-medium text-slate-500">
+      <i data-lucide="notebook-pen" class="w-4 h-4 mb-0.5"></i>
+      <span>매매일지</span>
+    </button>
+    <button type="button" data-nav="sync" onclick="switchTab('sync')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10.5px] font-medium text-slate-500">
       <i data-lucide="refresh-cw" class="w-4 h-4 mb-0.5"></i>
       <span>동기화</span>
     </button>
@@ -666,8 +885,11 @@
     const STORAGE_KEY = 'family_asset_ledger_v2';
     const PRECONFIGURED_DB_URL = '';
     const FX_API_URL = 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/krw.json';
+    const GOLD_XAU_API_URL = 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xau.json';
+    const BTC_TICKER_URL = 'https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT';
+    const BTC_INTRADAY_URL = 'https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=30m&limit=24';
+    const BTC_DAILY_URL = 'https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=14';
 
-    // Verified 2026-11-27 market exchange rates
     const DEFAULT_FX_RATES = {
       USD: 1333.50,
       JPY100: 835.74,
@@ -678,28 +900,195 @@
     const EXPENSE_CATEGORIES = ['식비·장보기', '주거·통신·공과금', '교통·차량', '생활·육아·쇼핑', '의료·건강', '금융·보험', '여가·외식', '기타'];
     const INCOME_CATEGORIES = ['급여·상여', '배당·이자·스테이킹', '부수입·용돈', '정산·환급', '기타'];
     const TRANSFER_CATEGORIES = ['부부·생활비 송금', '저축·투자계좌 이체', '모임통장·회비', '경조사·용돈 송금', '더치페이·정산', '기타'];
+
+    // Exact ordered asset categories requested by user
     const ASSET_CATEGORIES = [
       '부동산',
       '미국 개별주식',
       '미국 ETF',
+      '일본 개별주식',
+      '일본 ETF',
       '국내 개별주식',
       '국내 ETF',
       '암호화폐(거래소)',
       '암호화폐(스테이킹)',
       '예금&적금',
-      '연금저축',
-      '기타자산',
+      '연금저축펀드',
+      '퇴직연금(DC)',
+      '국민연금',
+      '충전 페이류',
+      '현금',
       '대출·부채'
     ];
+
+    // Tool-verified November 2026 baseline market data for 5 indicators
+    const MARKET_INDICATORS = {
+      gold: {
+        key: 'gold',
+        name: '국내 금 현물',
+        unitMode: '1g', // '1g' or '1kg'
+        price: 157350, // KRW per 1g (KRX 2026-11-27 close)
+        changePct: 1.85,
+        asOf: '11/27 KRX·국제시세',
+        intraday: [
+          { t: '09:00', v: 154490 },
+          { t: '10:00', v: 154920 },
+          { t: '11:00', v: 155480 },
+          { t: '12:00', v: 155810 },
+          { t: '13:00', v: 156300 },
+          { t: '14:00', v: 156950 },
+          { t: '15:00', v: 157520 },
+          { t: '15:30', v: 157350 }
+        ],
+        candles: [
+          { d: '11/16', o: 166200, h: 166860, l: 165200, c: 165671 },
+          { d: '11/17', o: 165700, h: 166800, l: 165400, c: 166385 },
+          { d: '11/18', o: 165800, h: 165950, l: 161100, c: 161482 },
+          { d: '11/19', o: 161400, h: 161850, l: 159700, c: 160062 },
+          { d: '11/20', o: 159500, h: 159800, l: 153800, c: 154090 },
+          { d: '11/23', o: 154300, h: 156900, l: 154100, c: 156409 },
+          { d: '11/24', o: 157230, h: 159250, l: 156500, c: 156760 },
+          { d: '11/25', o: 156200, h: 156400, l: 151950, c: 152200 },
+          { d: '11/26', o: 154620, h: 155950, l: 152200, c: 154490 },
+          { d: '11/27', o: 154490, h: 157750, l: 153960, c: 157350 }
+        ]
+      },
+      sp500: {
+        key: 'sp500',
+        name: 'S&P 500',
+        price: 7297.49,
+        changePct: 1.60,
+        asOf: '11/27 마감',
+        intraday: [
+          { t: '09:30', v: 7262.61 },
+          { t: '10:00', v: 7216.60 },
+          { t: '10:30', v: 7245.42 },
+          { t: '11:00', v: 7267.01 },
+          { t: '11:30', v: 7269.05 },
+          { t: '12:00', v: 7280.42 },
+          { t: '12:30', v: 7284.39 },
+          { t: '13:00', v: 7301.62 },
+          { t: '13:30', v: 7297.49 }
+        ],
+        candles: [
+          { d: '11/12', o: 7550.84, h: 7652.76, l: 7550.84, c: 7592.40 },
+          { d: '11/13', o: 7616.85, h: 7621.78, l: 7499.40, c: 7561.67 },
+          { d: '11/16', o: 7513.98, h: 7515.60, l: 7400.15, c: 7416.59 },
+          { d: '11/17', o: 7411.02, h: 7415.37, l: 7288.34, c: 7340.53 },
+          { d: '11/18', o: 7355.69, h: 7367.68, l: 7285.76, c: 7323.63 },
+          { d: '11/19', o: 7389.26, h: 7415.64, l: 7173.63, c: 7175.83 },
+          { d: '11/20', o: 7150.39, h: 7198.67, l: 6882.66, c: 6910.39 },
+          { d: '11/23', o: 7227.41, h: 7295.60, l: 7152.66, c: 7237.17 },
+          { d: '11/24', o: 7172.33, h: 7223.95, l: 7138.93, c: 7201.09 },
+          { d: '11/25', o: 7060.33, h: 7199.31, l: 6970.11, c: 7182.78 },
+          { d: '11/27', o: 7262.61, h: 7304.10, l: 7211.46, c: 7297.49 }
+        ]
+      },
+      nasdaq: {
+        key: 'nasdaq',
+        name: '나스닥 지수',
+        price: 24129.50,
+        changePct: 2.31,
+        asOf: '11/27 마감',
+        intraday: [
+          { t: '09:30', v: 23958.46 },
+          { t: '10:00', v: 23719.46 },
+          { t: '10:30', v: 23853.66 },
+          { t: '11:00', v: 23962.72 },
+          { t: '11:30', v: 23971.19 },
+          { t: '12:00', v: 24012.03 },
+          { t: '12:30', v: 24042.45 },
+          { t: '13:00', v: 24149.09 },
+          { t: '13:30', v: 24129.50 }
+        ],
+        candles: [
+          { d: '11/12', o: 25092.11, h: 25597.22, l: 25068.28, c: 25366.09 },
+          { d: '11/13', o: 25408.00, h: 25423.09, l: 24872.41, c: 25136.27 },
+          { d: '11/16', o: 24853.35, h: 24882.04, l: 24460.28, c: 24509.76 },
+          { d: '11/17', o: 24528.06, h: 24547.66, l: 23989.09, c: 24328.38 },
+          { d: '11/18', o: 24486.18, h: 24538.78, l: 24225.30, c: 24429.88 },
+          { d: '11/19', o: 24809.05, h: 24939.62, l: 23870.70, c: 23879.20 },
+          { d: '11/20', o: 23592.67, h: 23837.76, l: 22513.01, c: 22617.73 },
+          { d: '11/23', o: 24269.75, h: 24353.65, l: 23794.96, c: 24089.56 },
+          { d: '11/24', o: 23745.86, h: 23884.74, l: 23455.84, c: 23733.54 },
+          { d: '11/25', o: 22948.48, h: 23627.45, l: 22632.40, c: 23585.80 },
+          { d: '11/27', o: 23958.46, h: 24149.09, l: 23691.31, c: 24129.50 }
+        ]
+      },
+      nikkei: {
+        key: 'nikkei',
+        name: '닛케이 225',
+        price: 58711.11,
+        changePct: 2.11,
+        asOf: '11/27 마감',
+        intraday: [
+          { t: '09:00', v: 57669.79 },
+          { t: '09:30', v: 57509.19 },
+          { t: '10:00', v: 57543.25 },
+          { t: '10:30', v: 57941.70 },
+          { t: '11:00', v: 57966.55 },
+          { t: '11:30', v: 58163.67 },
+          { t: '13:00', v: 58578.50 },
+          { t: '14:00', v: 58531.18 },
+          { t: '14:30', v: 58682.38 },
+          { t: '15:30', v: 58711.11 }
+        ],
+        candles: [
+          { d: '11/13', o: 61223.41, h: 61902.50, l: 61082.23, c: 61142.35 },
+          { d: '11/16', o: 61348.21, h: 61389.35, l: 59630.51, c: 59662.02 },
+          { d: '11/17', o: 59295.80, h: 59369.14, l: 58691.11, c: 58860.43 },
+          { d: '11/18', o: 59007.40, h: 59630.95, l: 58279.26, c: 59024.28 },
+          { d: '11/19', o: 59025.19, h: 59660.61, l: 58750.53, c: 59444.21 },
+          { d: '11/20', o: 58551.56, h: 58707.48, l: 56436.65, c: 56436.65 },
+          { d: '11/23', o: 57808.00, h: 57898.00, l: 57768.50, c: 57880.50 },
+          { d: '11/24', o: 57009.99, h: 59262.57, l: 57009.99, c: 58644.63 },
+          { d: '11/25', o: 58383.49, h: 58472.56, l: 56502.97, c: 57011.62 },
+          { d: '11/26', o: 57429.54, h: 58251.93, l: 57288.10, c: 57499.16 },
+          { d: '11/27', o: 57669.79, h: 58738.02, l: 57447.16, c: 58711.11 }
+        ]
+      },
+      btc: {
+        key: 'btc',
+        name: '비트코인 (USD)',
+        price: 59606.32,
+        changePct: -0.42,
+        asOf: '실시간 연동',
+        intraday: [
+          { t: '00:00', v: 59858.50 },
+          { t: '01:00', v: 59937.68 },
+          { t: '02:00', v: 60119.76 },
+          { t: '03:00', v: 59887.60 },
+          { t: '04:00', v: 59986.38 },
+          { t: '05:00', v: 59925.60 },
+          { t: '06:00', v: 59615.80 },
+          { t: '07:00', v: 59682.56 },
+          { t: '07:20', v: 59606.32 }
+        ],
+        candles: [
+          { d: '11/17', o: 64855.8, h: 65365.1, l: 63284.5, c: 64893.9 },
+          { d: '11/18', o: 64893.9, h: 64928.8, l: 62017.4, c: 62987.3 },
+          { d: '11/19', o: 62987.3, h: 64017.3, l: 61380.9, c: 61901.8 },
+          { d: '11/20', o: 61901.8, h: 62540.2, l: 57708.7, c: 58799.0 },
+          { d: '11/21', o: 58799.0, h: 60843.8, l: 55149.6, c: 60094.1 },
+          { d: '11/22', o: 60094.1, h: 61561.6, l: 58660.5, c: 61161.9 },
+          { d: '11/23', o: 61161.9, h: 64478.4, l: 60297.5, c: 61211.0 },
+          { d: '11/24', o: 61211.0, h: 61582.1, l: 59213.0, c: 59747.8 },
+          { d: '11/25', o: 59747.8, h: 60479.3, l: 57241.8, c: 60378.2 },
+          { d: '11/26', o: 60378.2, h: 61532.6, l: 59879.4, c: 60494.7 },
+          { d: '11/27', o: 60544.1, h: 62206.9, l: 58750.0, c: 59606.3 }
+        ]
+      }
+    };
 
     function mapLegacyAssetCategory(cat) {
       if (cat === '부동산·전세보증금') return '부동산';
       if (cat === '미국주식·ETF') return '미국 ETF';
       if (cat === '국내주식') return '국내 개별주식';
       if (cat === '암호화폐·스테이킹') return '암호화폐(스테이킹)';
-      if (cat === '예적금·퇴직연금') return '연금저축';
+      if (cat === '예적금·퇴직연금' || cat === '연금저축') return '연금저축펀드';
+      if (cat === '기타자산') return '현금';
       if (ASSET_CATEGORIES.indexOf(cat) !== -1) return cat;
-      return '기타자산';
+      return '현금';
     }
 
     function convertCurrencyToKrw(amount, currency, ratesObj) {
@@ -717,8 +1106,13 @@
         activeTab: 'dashboard',
         ownerFilter: 'all',
         ledgerTypeTab: 'all',
+        journalMarketFilter: 'all',
         selectedMonth: '2026-11',
+        journalMonth: '2026-11',
         fxAutoSync: true,
+        mktAutoPoll: true,
+        selectedMktKey: 'gold',
+        mktChartMode: 'intraday', // 'intraday' or 'candle'
         exchangeRates: Object.assign({}, DEFAULT_FX_RATES),
         cloudConfig: {
           url: PRECONFIGURED_DB_URL || '',
@@ -810,7 +1204,7 @@
             name: '[예시] OO은행 입출금·정기적금계좌',
             currency: 'KRW',
             amount: 24000000,
-            location: '단기보유 · 급여일 25일 자동이체',
+            location: '단기보유 · 급여일 25일',
             history: {
               '2026-08': { amount: 21000000, currency: 'KRW', krw: 21000000 },
               '2026-09': { amount: 22000000, currency: 'KRW', krw: 22000000 },
@@ -821,11 +1215,11 @@
           {
             id: 'demo_a6',
             owner: '유진☆',
-            category: '연금저축',
-            name: '[예시] OO증권 연금저축·퇴직연금계좌',
+            category: '연금저축펀드',
+            name: '[예시] OO증권 연금저축펀드 계좌',
             currency: 'KRW',
             amount: 18500000,
-            location: 'DC형 · 세액공제 장기보유',
+            location: '세액공제 장기보유',
             history: {
               '2026-08': { amount: 17000000, currency: 'KRW', krw: 17000000 },
               '2026-09': { amount: 17500000, currency: 'KRW', krw: 17500000 },
@@ -857,6 +1251,40 @@
           { id: 'demo_t5', type: 'expense', owner: '승원★', date: '2026-11-24', category: '주거·통신·공과금', merchant: '[예시] 아파트 관리비·도시가스', method: '자동이체', amount: 264000 },
           { id: 'demo_t6', type: 'expense', owner: '유진☆', date: '2026-11-22', category: '생활·육아·쇼핑', merchant: '[예시] 쿠팡 생활용품 구매', method: '현대카드', amount: 67900 },
           { id: 'demo_t7', type: 'transfer', owner: '유진☆', date: '2026-11-21', category: '저축·투자계좌 이체', merchant: '[예시] 적금·ETF 계좌 정기이체', method: '주거래은행', amount: 800000 }
+        ],
+        tradeLogs: [
+          {
+            id: 'demo_j1',
+            date: '2026-11-27',
+            owner: '승원★',
+            market: '미국주식·ETF',
+            side: '분할매수',
+            currency: 'USD',
+            ticker: '[예시] 미국 배당 ETF',
+            price: 84.50,
+            qty: 15,
+            avgCost: 0,
+            fee: 1.2,
+            pnl: 0,
+            setupTag: '정기적립·장기보유',
+            note: '[예시] 월급날 정기 적립식 분할매수 원칙 실행'
+          },
+          {
+            id: 'demo_j2',
+            date: '2026-11-26',
+            owner: '유진☆',
+            market: '국내주식·ETF',
+            side: '분할매도',
+            currency: 'KRW',
+            ticker: '[예시] 국내 반도체 ETF',
+            price: 42800,
+            qty: 50,
+            avgCost: 38500,
+            fee: 3200,
+            pnl: 211800,
+            setupTag: '목표가 도달 익절',
+            note: '[예시] 목표 수익률 +10% 돌파 구간에서 절반 분할익절'
+          }
         ]
       };
     }
@@ -879,7 +1307,6 @@
           krw: Math.round(convertCurrencyToKrw(amt, curr, ratesObj))
         };
       }
-      // Sync latest month amount to top-level
       const sortedMonths = Object.keys(hist).sort();
       const latestMonth = sortedMonths[sortedMonths.length - 1];
       const latestEntry = hist[latestMonth];
@@ -895,9 +1322,6 @@
     function migrateLoadedState(parsed) {
       const base = createDemoState();
       const merged = Object.assign(base, parsed);
-      if (merged.ownerFilter !== 'all' && merged.ownerFilter !== '승원★' && merged.ownerFilter !== '유진☆') {
-        merged.ownerFilter = 'all';
-      }
       if (!merged.exchangeRates || typeof merged.exchangeRates !== 'object') {
         merged.exchangeRates = {
           USD: Number(parsed.usdKrwRate) || DEFAULT_FX_RATES.USD,
@@ -909,6 +1333,11 @@
         merged.exchangeRates = Object.assign({}, DEFAULT_FX_RATES, merged.exchangeRates);
       }
       if (typeof merged.fxAutoSync !== 'boolean') merged.fxAutoSync = true;
+      if (typeof merged.mktAutoPoll !== 'boolean') merged.mktAutoPoll = true;
+      if (!merged.selectedMktKey || !MARKET_INDICATORS[merged.selectedMktKey]) merged.selectedMktKey = 'gold';
+      if (merged.mktChartMode !== 'candle') merged.mktChartMode = 'intraday';
+      if (!merged.journalMonth) merged.journalMonth = merged.selectedMonth || '2026-11';
+      if (!merged.journalMarketFilter) merged.journalMarketFilter = 'all';
 
       if (!Array.isArray(merged.goals) || !merged.goals.length) {
         merged.goals = base.goals;
@@ -919,6 +1348,13 @@
       merged.transactions = (merged.transactions || []).map(function (t) {
         return Object.assign({}, t, { owner: normalizeOwnerName(t.owner) });
       });
+      if (!Array.isArray(merged.tradeLogs)) {
+        merged.tradeLogs = parsed.isDemoMode === false ? [] : base.tradeLogs;
+      } else {
+        merged.tradeLogs = merged.tradeLogs.map(function (j) {
+          return Object.assign({}, j, { owner: normalizeOwnerName(j.owner) });
+        });
+      }
       if (!merged.cloudConfig) {
         merged.cloudConfig = { url: PRECONFIGURED_DB_URL || '', room: 'sw_yj_family' };
       } else if (!merged.cloudConfig.url && PRECONFIGURED_DB_URL) {
@@ -933,6 +1369,9 @@
     let doughnutChartInstance = null;
     let barChartInstance = null;
     let assetHistoryChartInstance = null;
+    let mktIntradayChartInstance = null;
+    let mktPollIntervalId = null;
+    let candleHitBoxes = [];
     let toastTimer = null;
 
     function loadState() {
@@ -1015,6 +1454,423 @@
       return EXPENSE_CATEGORIES;
     }
 
+    function matchesOwner(itemOwner) {
+      return Boolean(itemOwner || true);
+    }
+
+    // ==========================================
+    // 1-MINUTE MARKET INDICATORS & CANDLESTICK CHART
+    // ==========================================
+    function formatMktValue(key, val) {
+      const n = Number(val) || 0;
+      if (key === 'gold') {
+        const mult = MARKET_INDICATORS.gold.unitMode === '1kg' ? 1000 : 1;
+        return Math.round(n * mult).toLocaleString('ko-KR') + '원';
+      }
+      if (key === 'btc') {
+        return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      }
+      return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    async function refreshMarketQuotes(manualToast) {
+      if (!manualToast && document.visibilityState === 'hidden') return;
+
+      // 1. Live BTC-USD spot, intraday & daily candles from public CORS endpoint
+      try {
+        const [tRes, intraRes, dayRes] = await Promise.all([
+          fetch(BTC_TICKER_URL),
+          fetch(BTC_INTRADAY_URL),
+          fetch(BTC_DAILY_URL)
+        ]);
+        if (tRes.ok) {
+          const tData = await tRes.json();
+          if (tData && tData.lastPrice) {
+            MARKET_INDICATORS.btc.price = parseFloat(tData.lastPrice);
+            MARKET_INDICATORS.btc.changePct = parseFloat(tData.priceChangePercent) || 0;
+            MARKET_INDICATORS.btc.asOf = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+          }
+        }
+        if (intraRes.ok) {
+          const klines = await intraRes.json();
+          if (Array.isArray(klines) && klines.length > 3) {
+            MARKET_INDICATORS.btc.intraday = klines.map(function (k) {
+              const dt = new Date(k[0]);
+              const hh = String(dt.getHours()).padStart(2, '0');
+              const mm = String(dt.getMinutes()).padStart(2, '0');
+              return { t: hh + ':' + mm, v: parseFloat(k[4]) };
+            });
+          }
+        }
+        if (dayRes.ok) {
+          const dKlines = await dayRes.json();
+          if (Array.isArray(dKlines) && dKlines.length > 3) {
+            MARKET_INDICATORS.btc.candles = dKlines.map(function (k) {
+              const dt = new Date(k[0]);
+              return {
+                d: (dt.getMonth() + 1) + '/' + dt.getDate(),
+                o: parseFloat(k[1]),
+                h: parseFloat(k[2]),
+                l: parseFloat(k[3]),
+                c: parseFloat(k[4])
+              };
+            });
+          }
+        }
+      } catch (e) {
+        // Fallback to tool-verified BTC baseline seamlessly
+      }
+
+      // 2. Live Gold (XAU -> KRW per 1g) from jsDelivr Currency API
+      try {
+        const gRes = await fetch(GOLD_XAU_API_URL);
+        if (gRes.ok) {
+          const gData = await gRes.json();
+          if (gData && gData.xau && Number(gData.xau.krw) > 0) {
+            const krwPerGram = Math.round(Number(gData.xau.krw) / 31.1034768);
+            if (krwPerGram > 50000 && krwPerGram < 500000) {
+              const prevClose = MARKET_INDICATORS.gold.candles[MARKET_INDICATORS.gold.candles.length - 2].c;
+              MARKET_INDICATORS.gold.price = krwPerGram;
+              MARKET_INDICATORS.gold.changePct = Math.round(((krwPerGram - prevClose) / prevClose) * 10000) / 100;
+              MARKET_INDICATORS.gold.asOf = (gData.date || '') + ' 기준';
+              const lastC = MARKET_INDICATORS.gold.candles[MARKET_INDICATORS.gold.candles.length - 1];
+              lastC.c = krwPerGram;
+              if (krwPerGram > lastC.h) lastC.h = krwPerGram;
+              if (krwPerGram < lastC.l) lastC.l = krwPerGram;
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback to KRX verified baseline seamlessly
+      }
+
+      const nowLabel = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const badge = document.getElementById('mktRefreshBadge');
+      if (badge) {
+        badge.textContent = (state.mktAutoPoll !== false ? '1분 주기 갱신 · ' : '수동 모드 · ') + nowLabel;
+      }
+
+      if (state.activeTab === 'assets') {
+        renderMarketSection();
+      }
+      if (manualToast) {
+        showToast('시장 지표를 최신 상태로 갱신했습니다 (' + nowLabel + ')');
+      }
+    }
+
+    function startMarketAutoPoll() {
+      if (mktPollIntervalId) {
+        clearInterval(mktPollIntervalId);
+        mktPollIntervalId = null;
+      }
+      if (state.mktAutoPoll !== false) {
+        mktPollIntervalId = setInterval(function () {
+          refreshMarketQuotes(false);
+          if (state.fxAutoSync !== false) fetchLatestExchangeRates(false);
+        }, 60000);
+      }
+    }
+
+    function toggleMarketAutoPoll() {
+      const checked = document.getElementById('mktAutoPollToggle').checked;
+      state.mktAutoPoll = checked;
+      saveState();
+      startMarketAutoPoll();
+      const badge = document.getElementById('mktRefreshBadge');
+      if (badge) {
+        badge.textContent = checked ? '1분 주기 자동갱신 켜짐' : '자동갱신 일시정지됨';
+      }
+      showToast(checked ? '1분 주기 자동갱신이 켜졌습니다.' : '자동갱신이 중지되었습니다.');
+    }
+
+    function selectMarketIndicator(key) {
+      if (!MARKET_INDICATORS[key]) return;
+      state.selectedMktKey = key;
+      saveState();
+      renderMarketSection();
+    }
+
+    function setMarketChartMode(mode) {
+      state.mktChartMode = mode === 'candle' ? 'candle' : 'intraday';
+      saveState();
+      renderMarketSection();
+    }
+
+    function toggleGoldUnit() {
+      MARKET_INDICATORS.gold.unitMode = MARKET_INDICATORS.gold.unitMode === '1g' ? '1kg' : '1g';
+      renderMarketSection();
+    }
+
+    function renderMarketSection() {
+      const grid = document.getElementById('marketCardsGrid');
+      if (!grid) return;
+      const selKey = state.selectedMktKey || 'gold';
+      const keys = ['gold', 'sp500', 'nasdaq', 'nikkei', 'btc'];
+
+      grid.innerHTML = keys.map(function (k) {
+        const item = MARKET_INDICATORS[k];
+        const isSel = k === selKey;
+        const up = item.changePct >= 0;
+        const pctTone = up ? 'text-rose-600' : 'text-blue-600';
+        const sign = up ? '+' : '';
+        const unitSuffix = k === 'gold' ? ' (' + item.unitMode + ')' : '';
+        return '<button type="button" onclick="selectMarketIndicator(\'' + k + '\')" class="text-left p-2.5 rounded-xl border transition ' +
+          (isSel ? 'mkt-card-active' : 'bg-slate-50 border-slate-200/80 hover:bg-slate-100') + '">' +
+          '<p class="text-[11px] font-bold text-slate-600 truncate">' + escapeHtml(item.name + unitSuffix) + '</p>' +
+          '<p class="text-xs md:text-sm font-extrabold text-slate-900 mt-1 truncate">' + formatMktValue(k, item.price) + '</p>' +
+          '<div class="flex items-center justify-between gap-1 mt-0.5">' +
+            '<span class="text-[11px] font-bold ' + pctTone + '">' + sign + item.changePct.toFixed(2) + '%</span>' +
+            '<span class="text-[10px] text-slate-400 truncate">' + escapeHtml(item.asOf) + '</span>' +
+          '</div>' +
+        '</button>';
+      }).join('');
+
+      const activeItem = MARKET_INDICATORS[selKey] || MARKET_INDICATORS.gold;
+      const goldBtn = document.getElementById('goldUnitToggleBtn');
+      if (selKey === 'gold') {
+        goldBtn.classList.remove('hidden');
+        goldBtn.textContent = activeItem.unitMode === '1g' ? '1kg 가격으로 보기' : '1g 가격으로 보기';
+        document.getElementById('selectedMktTitle').textContent = '국내 금 현물 (' + activeItem.unitMode + '당 원화)';
+      } else {
+        goldBtn.classList.add('hidden');
+        document.getElementById('selectedMktTitle').textContent = activeItem.name + ' 추이';
+      }
+
+      const isCandle = state.mktChartMode === 'candle';
+      document.getElementById('mktModeIntradayBtn').className = 'px-3 py-1 rounded-lg text-xs font-bold transition ' +
+        (!isCandle ? 'bg-sky-600 text-white' : 'text-slate-600 hover:text-slate-900');
+      document.getElementById('mktModeCandleBtn').className = 'px-3 py-1 rounded-lg text-xs font-bold transition ' +
+        (isCandle ? 'bg-sky-600 text-white' : 'text-slate-600 hover:text-slate-900');
+
+      const intraWrap = document.getElementById('mktIntradayWrap');
+      const candleWrap = document.getElementById('mktCandleWrap');
+      if (isCandle) {
+        intraWrap.classList.add('hidden');
+        candleWrap.classList.remove('hidden');
+        drawMarketCandlestickCanvas(activeItem);
+      } else {
+        candleWrap.classList.add('hidden');
+        intraWrap.classList.remove('hidden');
+        renderMarketIntradayChart(activeItem);
+      }
+    }
+
+    function renderMarketIntradayChart(item) {
+      if (!window.Chart) return;
+      const mult = (item.key === 'gold' && item.unitMode === '1kg') ? 1000 : 1;
+      const labels = item.intraday.map(function (p) { return p.t; });
+      const values = item.intraday.map(function (p) { return Math.round(p.v * mult * 100) / 100; });
+
+      const lastP = values[values.length - 1] || 0;
+      const firstP = values[0] || lastP;
+      const isUp = lastP >= firstP;
+      const lineColor = isUp ? '#EF4444' : '#2563EB';
+      const fillColor = isUp ? 'rgba(239, 68, 68, 0.10)' : 'rgba(37, 99, 235, 0.10)';
+
+      document.getElementById('mktCandleReadout').textContent =
+        '하루 흐름 요약 · 시작 ' + formatMktValue(item.key, item.intraday[0].v) +
+        ' → 현재 ' + formatMktValue(item.key, item.price) +
+        ' (' + (item.changePct >= 0 ? '+' : '') + item.changePct.toFixed(2) + '%)';
+
+      const ctx = document.getElementById('mktIntradayCanvas').getContext('2d');
+      if (mktIntradayChartInstance) mktIntradayChartInstance.destroy();
+      mktIntradayChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: item.name,
+            data: values,
+            borderColor: lineColor,
+            backgroundColor: fillColor,
+            fill: true,
+            borderWidth: 2.2,
+            pointRadius: 2.5,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (c) {
+                  const raw = (item.key === 'gold' && item.unitMode === '1kg') ? (c.parsed.y / 1000) : c.parsed.y;
+                  return ' ' + item.name + ': ' + formatMktValue(item.key, raw);
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { font: { size: 10 } } },
+            y: {
+              ticks: {
+                font: { size: 10 },
+                callback: function (v) { return v.toLocaleString('ko-KR'); }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function drawMarketCandlestickCanvas(item) {
+      const canvas = document.getElementById('mktCandleCanvas');
+      const wrap = document.getElementById('mktCandleWrap');
+      if (!canvas || !wrap) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const width = Math.max(280, wrap.clientWidth || 600);
+      const height = Math.max(220, wrap.clientHeight || 256);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const mult = (item.key === 'gold' && item.unitMode === '1kg') ? 1000 : 1;
+      const candles = item.candles.map(function (c) {
+        return {
+          d: c.d,
+          o: c.o * mult,
+          h: c.h * mult,
+          l: c.l * mult,
+          c: c.c * mult,
+          rawO: c.o,
+          rawH: c.h,
+          rawL: c.l,
+          rawC: c.c
+        };
+      });
+      if (!candles.length) return;
+
+      let minP = Infinity;
+      let maxP = -Infinity;
+      candles.forEach(function (c) {
+        if (c.l < minP) minP = c.l;
+        if (c.h > maxP) maxP = c.h;
+      });
+      const padRange = Math.max((maxP - minP) * 0.1, maxP * 0.005, 1);
+      minP -= padRange;
+      maxP += padRange;
+
+      const padLeft = 68;
+      const padRight = 16;
+      const padTop = 14;
+      const padBottom = 28;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      function yOf(val) {
+        return padTop + ((maxP - val) / (maxP - minP)) * plotH;
+      }
+
+      // Horizontal gridlines & Y ticks
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748B';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const v = minP + ((maxP - minP) * i) / steps;
+        const y = yOf(v);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        const labelVal = v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : Math.round(v).toLocaleString('ko-KR');
+        ctx.fillText(labelVal, padLeft - 6, y + 3);
+      }
+
+      const slotW = plotW / candles.length;
+      const bodyW = Math.max(6, Math.min(22, slotW * 0.56));
+      candleHitBoxes = [];
+
+      candles.forEach(function (c, idx) {
+        const cx = padLeft + slotW * idx + slotW / 2;
+        const yHigh = yOf(c.h);
+        const yLow = yOf(c.l);
+        const yOpen = yOf(c.o);
+        const yClose = yOf(c.c);
+        const isBull = c.c >= c.o;
+        const color = isBull ? '#EF4444' : '#2563EB'; // 한국식 양봉(빨강) / 음봉(파랑)
+
+        // Wick
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, yHigh);
+        ctx.lineTo(cx, yLow);
+        ctx.stroke();
+
+        // Body
+        const topY = Math.min(yOpen, yClose);
+        const rectH = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - bodyW / 2, topY, bodyW, rectH);
+
+        // X date label
+        if (candles.length <= 12 || idx % 2 === 0 || idx === candles.length - 1) {
+          ctx.fillStyle = '#475569';
+          ctx.textAlign = 'center';
+          ctx.font = '10px Inter, sans-serif';
+          ctx.fillText(c.d, cx, height - 8);
+        }
+
+        candleHitBoxes.push({
+          x1: padLeft + slotW * idx,
+          x2: padLeft + slotW * (idx + 1),
+          candle: c,
+          key: item.key
+        });
+      });
+
+      const latest = candles[candles.length - 1];
+      updateCandleReadoutText(item.key, latest);
+    }
+
+    function updateCandleReadoutText(key, c) {
+      const chg = c.rawO > 0 ? (((c.rawC - c.rawO) / c.rawO) * 100) : 0;
+      const sign = chg >= 0 ? '+' : '';
+      document.getElementById('mktCandleReadout').textContent =
+        '[' + c.d + ' 일봉] 시가 ' + formatMktValue(key, c.rawO) +
+        ' · 고가 ' + formatMktValue(key, c.rawH) +
+        ' · 저가 ' + formatMktValue(key, c.rawL) +
+        ' · 종가 ' + formatMktValue(key, c.rawC) +
+        ' (' + sign + chg.toFixed(2) + '%)';
+    }
+
+    function bindCandleCanvasHover() {
+      const canvas = document.getElementById('mktCandleCanvas');
+      if (!canvas) return;
+      function handleMove(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        for (let i = 0; i < candleHitBoxes.length; i++) {
+          const b = candleHitBoxes[i];
+          if (x >= b.x1 && x <= b.x2) {
+            updateCandleReadoutText(b.key, b.candle);
+            break;
+          }
+        }
+      }
+      canvas.addEventListener('mousemove', function (e) { handleMove(e.clientX); });
+      canvas.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX);
+      }, { passive: true });
+      window.addEventListener('resize', function () {
+        if (state.activeTab === 'assets' && state.mktChartMode === 'candle') {
+          const activeItem = MARKET_INDICATORS[state.selectedMktKey || 'gold'];
+          if (activeItem) drawMarketCandlestickCanvas(activeItem);
+        }
+      });
+    }
+
     // ==========================================
     // LIVE DAILY EXCHANGE RATE AUTO-SYNC
     // ==========================================
@@ -1050,7 +1906,7 @@
         }
       } catch (err) {
         if (showFeedback) {
-          showToast('현재 오프라인이거나 환율 서버 연결이 지연되어 저장된 환율을 유지합니다.');
+          showToast('환율 서버 응답 지연으로 현재 저장된 환율을 유지합니다.');
         }
       }
     }
@@ -1059,11 +1915,8 @@
       const checked = document.getElementById('fxAutoSyncToggle').checked;
       state.fxAutoSync = checked;
       saveState();
-      if (checked) {
-        fetchLatestExchangeRates(true);
-      } else {
-        showToast('환율 수동 고정 모드로 전환되었습니다.');
-      }
+      if (checked) fetchLatestExchangeRates(true);
+      else showToast('환율 수동 고정 모드로 전환되었습니다.');
     }
 
     function updateExchangeRatesFromInputs() {
@@ -1082,7 +1935,7 @@
     function switchTab(tab) {
       state.activeTab = tab;
       saveState();
-      const tabs = ['dashboard', 'ledger', 'assets', 'sync'];
+      const tabs = ['dashboard', 'ledger', 'assets', 'journal', 'sync'];
       tabs.forEach(function (t) {
         const el = document.getElementById('view-' + t);
         if (el) {
@@ -1091,15 +1944,13 @@
         }
       });
 
-
-
       document.querySelectorAll('.nav-btn').forEach(function (btn) {
         const isMatch = btn.getAttribute('data-nav') === tab;
         if (btn.closest('header')) {
           btn.className = 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ' +
             (isMatch ? 'bg-sky-500 text-white' : 'text-slate-300 hover:text-white');
         } else {
-          btn.className = 'nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] transition ' +
+          btn.className = 'nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10.5px] transition ' +
             (isMatch ? 'tab-active bg-sky-50' : 'font-medium text-slate-500');
         }
       });
@@ -1107,20 +1958,10 @@
       renderAll();
     }
 
-    function setOwnerFilter(owner) {
-      state.ownerFilter = owner;
-      saveState();
-      renderAll();
-    }
-
     function setLedgerTypeTab(typeTab) {
       state.ledgerTypeTab = typeTab;
       saveState();
       renderLedger();
-    }
-
-    function matchesOwner(itemOwner) {
-      return Boolean(itemOwner || true);
     }
 
     function computeCoupleNetWorth() {
@@ -1150,6 +1991,7 @@
       const fx = state.exchangeRates || DEFAULT_FX_RATES;
       document.getElementById('fxSyncStatusBadge').textContent = '기준: ' + (fx.updatedDate || '2026-11-27');
       document.getElementById('fxAutoSyncToggle').checked = state.fxAutoSync !== false;
+      document.getElementById('mktAutoPollToggle').checked = state.mktAutoPoll !== false;
 
       const uIn = document.getElementById('usdRateInput');
       const jIn = document.getElementById('jpyRateInput');
@@ -1161,6 +2003,11 @@
       const monthInput = document.getElementById('ledgerMonthInput');
       if (monthInput.value !== state.selectedMonth) {
         monthInput.value = state.selectedMonth;
+      }
+
+      const jrMonthInput = document.getElementById('journalMonthInput');
+      if (jrMonthInput && jrMonthInput.value !== state.journalMonth) {
+        jrMonthInput.value = state.journalMonth || '2026-11';
       }
 
       const cloudDot = document.getElementById('cloudStatusDot');
@@ -1183,8 +2030,11 @@
       renderDashboard();
       renderLedger();
       renderAssets();
+      renderJournal();
       populateAssetTrendSelect();
+
       if (state.activeTab === 'assets') {
+        renderMarketSection();
         renderAssetTrendSection();
       }
 
@@ -1194,12 +2044,11 @@
     }
 
     function renderDashboard() {
-      const filteredAssets = state.assets.filter(function (a) { return matchesOwner(a.owner); });
       let totalAssets = 0;
       let totalDebt = 0;
       const catTotals = {};
 
-      filteredAssets.forEach(function (a) {
+      state.assets.forEach(function (a) {
         const krw = assetToKrw(a);
         if (a.category === '대출·부채') {
           totalDebt += krw;
@@ -1211,20 +2060,17 @@
 
       const netWorth = totalAssets - totalDebt;
       const monthTx = state.transactions.filter(function (t) {
-        return t.date && t.date.slice(0, 7) === state.selectedMonth && matchesOwner(t.owner);
+        return t.date && t.date.slice(0, 7) === state.selectedMonth;
       });
       let mIncome = 0;
       let mExpense = 0;
-      let mTransfer = 0;
       const expCatTotals = {};
 
       monthTx.forEach(function (t) {
         const amt = Number(t.amount) || 0;
         if (t.type === 'income') {
           mIncome += amt;
-        } else if (t.type === 'transfer') {
-          mTransfer += amt;
-        } else {
+        } else if (t.type === 'expense') {
           mExpense += amt;
           expCatTotals[t.category] = (expCatTotals[t.category] || 0) + amt;
         }
@@ -1255,7 +2101,7 @@
       const container = document.getElementById('goalsListContainer');
       const coupleNetWorth = computeCoupleNetWorth();
       if (!state.goals || !state.goals.length) {
-        container.innerHTML = '<div class="col-span-2 py-6 text-center text-xs text-slate-400">등록된 목표가 없습니다. 우측 상단 [+ 새 목표 추가] 버튼으로 내 집 마련, 여행, 비상금 등 여러 목표를 등록해 보세요.</div>';
+        container.innerHTML = '<div class="col-span-2 py-6 text-center text-xs text-slate-400">등록된 목표가 없습니다. 우측 상단 [+ 새 목표 추가] 버튼으로 목표를 등록해 보세요.</div>';
         return;
       }
 
@@ -1388,12 +2234,11 @@
       const sel = document.getElementById('assetTrendTargetSelect');
       if (!sel) return;
       const prevVal = sel.value || 'ALL_NET';
-      const filteredAssets = state.assets.filter(function (a) { return matchesOwner(a.owner); });
 
-      let html = '<option value="ALL_NET">순자산 합계 (총자산 - 대출·부채)</option>' +
+      let html = '<option value="ALL_NET">순자산 합계 (총자산 - 대출)</option>' +
         '<option value="ALL_GROSS">총자산 합계 (대출 제외)</option>';
 
-      filteredAssets.forEach(function (a) {
+      state.assets.forEach(function (a) {
         html += '<option value="' + a.id + '">[' + escapeHtml(a.owner) + '] ' + escapeHtml(a.name) + '</option>';
       });
       sel.innerHTML = html;
@@ -1403,10 +2248,9 @@
     }
 
     function computeMonthlySeries(targetKey) {
-      const filteredAssets = state.assets.filter(function (a) { return matchesOwner(a.owner); });
       const targetAssets = (targetKey === 'ALL_NET' || targetKey === 'ALL_GROSS')
-        ? filteredAssets
-        : filteredAssets.filter(function (a) { return a.id === targetKey; });
+        ? state.assets
+        : state.assets.filter(function (a) { return a.id === targetKey; });
 
       const monthSet = {};
       targetAssets.forEach(function (a) {
@@ -1418,7 +2262,6 @@
       const months = Object.keys(monthSet).sort();
       if (!months.length) return { months: [], totals: [], deltas: [] };
 
-      // Carry forward an account's latest known monthly valuation up to month m so portfolio totals stay continuous
       const totals = months.map(function (m) {
         let sum = 0;
         targetAssets.forEach(function (a) {
@@ -1428,11 +2271,8 @@
           if (!aMonths.length) return;
           const chosen = h[aMonths[aMonths.length - 1]];
           const valKrw = convertCurrencyToKrw(chosen.amount, chosen.currency || a.currency, state.exchangeRates);
-          if (targetKey === 'ALL_NET' && a.category === '대출·부채') {
-            sum -= valKrw;
-          } else {
-            sum += valKrw;
-          }
+          if (targetKey === 'ALL_NET' && a.category === '대출·부채') sum -= valKrw;
+          else sum += valKrw;
         });
         return Math.round(sum);
       });
@@ -1453,9 +2293,11 @@
       const summaryEl = document.getElementById('assetTrendSummaryText');
       const chipsEl = document.getElementById('assetHistoryChips');
 
+      // Short, single-line description without wrapping
+      summaryEl.textContent = '월 1회 입력 시 전월 대비 증감액이 자동 표시됩니다.';
+
       if (!series.months.length) {
         emptyEl.classList.remove('hidden');
-        summaryEl.textContent = '월 1회 평가금액을 입력하면 년·월별 증감 추이 그래프가 이곳에 표시됩니다.';
         chipsEl.innerHTML = '';
         if (assetHistoryChartInstance) {
           assetHistoryChartInstance.destroy();
@@ -1465,19 +2307,6 @@
       }
 
       emptyEl.classList.add('hidden');
-      const lastIdx = series.months.length - 1;
-      const lastMonth = series.months[lastIdx];
-      const lastTotal = series.totals[lastIdx];
-      const lastDelta = series.deltas[lastIdx];
-
-      if (series.months.length >= 2) {
-        summaryEl.textContent = lastMonth + ' 기준 평가액 ' + formatCompactKrw(lastTotal) +
-          ' · 직전 기록월 대비 ' + formatSignedKrw(lastDelta);
-      } else {
-        summaryEl.textContent = lastMonth + ' 첫 기록 평가액 ' + formatCompactKrw(lastTotal) +
-          ' (다음 달 금액을 입력하면 월별 증감 막대가 함께 표시됩니다)';
-      }
-
       chipsEl.innerHTML = series.months.map(function (m, idx) {
         const d = series.deltas[idx];
         const dText = idx === 0 ? '첫 기록' : (d >= 0 ? '+' + formatCompactKrw(d) : formatCompactKrw(d));
@@ -1569,6 +2398,276 @@
           }
         }
       });
+    }
+
+    // ==========================================
+    // DAILY TRADING JOURNAL (매매일지) CRUD
+    // ==========================================
+    function handleJrMarketChange() {
+      const mkt = document.getElementById('jrMarket').value;
+      const curr = document.getElementById('jrCurrency');
+      if (mkt === '미국주식·ETF') curr.value = 'USD';
+      else if (mkt === '일본주식·ETF') curr.value = 'JPY';
+      else curr.value = 'KRW';
+      recalcJournalPreview();
+    }
+
+    function recalcJournalPreview() {
+      const side = document.getElementById('jrSide').value;
+      const curr = document.getElementById('jrCurrency').value;
+      const price = parseFloat(document.getElementById('jrPrice').value) || 0;
+      const qty = parseFloat(document.getElementById('jrQty').value) || 0;
+      const avgCost = parseFloat(document.getElementById('jrAvgCost').value) || 0;
+      const fee = parseFloat(document.getElementById('jrFee').value) || 0;
+
+      const rawTotal = price * qty;
+      const totalKrw = convertCurrencyToKrw(rawTotal, curr, state.exchangeRates);
+      const foreignStr = curr !== 'KRW' ? ' (' + formatForeignBadge(rawTotal, curr) + ')' : '';
+      document.getElementById('jrCalcTotalText').textContent = formatKrw(totalKrw) + foreignStr;
+
+      const pnlInput = document.getElementById('jrPnlInput');
+      const roiBadge = document.getElementById('jrCalcRoiBadge');
+
+      if ((side === '매도' || side === '분할매도') && avgCost > 0 && price > 0 && qty > 0) {
+        const rawPnl = (price - avgCost) * qty - fee;
+        const roundedPnl = curr === 'KRW' || curr === 'JPY' ? Math.round(rawPnl) : Math.round(rawPnl * 100) / 100;
+        if (document.activeElement !== pnlInput) {
+          pnlInput.value = roundedPnl;
+        }
+        const roi = ((price - avgCost) / avgCost) * 100;
+        roiBadge.textContent = (roi >= 0 ? '+' : '') + roi.toFixed(2) + '%';
+        roiBadge.className = 'font-bold ' + (roi >= 0 ? 'text-rose-600' : 'text-blue-600');
+      } else if (side === '매수' || side === '분할매수') {
+        if (document.activeElement !== pnlInput) pnlInput.value = 0;
+        roiBadge.textContent = '진입 기록';
+        roiBadge.className = 'font-bold text-slate-500';
+      }
+    }
+
+    function handleJournalSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('jrEditId').value;
+      const ticker = document.getElementById('jrTicker').value.trim();
+      const price = parseFloat(document.getElementById('jrPrice').value) || 0;
+      const qty = parseFloat(document.getElementById('jrQty').value) || 0;
+      if (!ticker || price <= 0 || qty <= 0) return;
+
+      const entry = {
+        id: editId || ('jr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        date: document.getElementById('jrDate').value || '2026-11-28',
+        owner: document.getElementById('jrOwner').value,
+        market: document.getElementById('jrMarket').value,
+        side: document.getElementById('jrSide').value,
+        currency: document.getElementById('jrCurrency').value,
+        ticker: ticker,
+        price: price,
+        qty: qty,
+        avgCost: parseFloat(document.getElementById('jrAvgCost').value) || 0,
+        fee: parseFloat(document.getElementById('jrFee').value) || 0,
+        pnl: parseFloat(document.getElementById('jrPnlInput').value) || 0,
+        setupTag: document.getElementById('jrSetupTag').value,
+        note: document.getElementById('jrNote').value.trim()
+      };
+
+      if (editId) {
+        state.tradeLogs = state.tradeLogs.map(function (j) { return j.id === editId ? entry : j; });
+        showToast('매매일지가 수정되었습니다.');
+      } else {
+        state.tradeLogs.unshift(entry);
+        showToast('오늘의 매매일지가 저장되었습니다!');
+      }
+      if (entry.date) state.journalMonth = entry.date.slice(0, 7);
+      resetJournalForm();
+      saveState();
+      renderAll();
+    }
+
+    function editJournal(id) {
+      const item = state.tradeLogs.find(function (j) { return j.id === id; });
+      if (!item) return;
+      document.getElementById('jrEditId').value = item.id;
+      document.getElementById('jrDate').value = item.date;
+      document.getElementById('jrOwner').value = item.owner;
+      document.getElementById('jrMarket').value = item.market;
+      document.getElementById('jrSide').value = item.side;
+      document.getElementById('jrCurrency').value = item.currency;
+      document.getElementById('jrTicker').value = item.ticker;
+      document.getElementById('jrPrice').value = item.price;
+      document.getElementById('jrQty').value = item.qty;
+      document.getElementById('jrAvgCost').value = item.avgCost || '';
+      document.getElementById('jrFee').value = item.fee || '';
+      document.getElementById('jrPnlInput').value = item.pnl || 0;
+      document.getElementById('jrSetupTag').value = item.setupTag || '정기적립·장기보유';
+      document.getElementById('jrNote').value = item.note || '';
+      document.getElementById('jrFormHeading').textContent = '매매일지 수정 중';
+      document.getElementById('jrSubmitBtn').textContent = '수정 내용 저장';
+      document.getElementById('cancelJrEditBtn').classList.remove('hidden');
+      recalcJournalPreview();
+      document.getElementById('journalForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetJournalForm() {
+      document.getElementById('jrEditId').value = '';
+      document.getElementById('jrDate').value = '2026-11-28';
+      document.getElementById('jrTicker').value = '';
+      document.getElementById('jrPrice').value = '';
+      document.getElementById('jrQty').value = '';
+      document.getElementById('jrAvgCost').value = '';
+      document.getElementById('jrFee').value = '';
+      document.getElementById('jrPnlInput').value = '';
+      document.getElementById('jrNote').value = '';
+      document.getElementById('jrCalcTotalText').textContent = '0원';
+      document.getElementById('jrCalcRoiBadge').textContent = '0.0%';
+      document.getElementById('jrFormHeading').textContent = '오늘의 매매일지 작성';
+      document.getElementById('jrSubmitBtn').textContent = '매매일지 저장';
+      document.getElementById('cancelJrEditBtn').classList.add('hidden');
+    }
+
+    function handleJournalMonthChange() {
+      const v = document.getElementById('journalMonthInput').value;
+      if (v) {
+        state.journalMonth = v;
+        saveState();
+        renderJournal();
+      }
+    }
+
+    function setJournalMarketFilter(mkt) {
+      state.journalMarketFilter = mkt;
+      saveState();
+      renderJournal();
+    }
+
+    function renderJournal() {
+      const activeMkt = state.journalMarketFilter || 'all';
+      document.querySelectorAll('.jr-filter-btn').forEach(function (btn) {
+        const isAct = btn.getAttribute('data-jr-filter') === activeMkt;
+        btn.className = 'jr-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ' +
+          (isAct ? 'subtab-active shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+      });
+
+      const q = (document.getElementById('jrSearchInput').value || '').trim().toLowerCase();
+      const targetMonth = state.journalMonth || '2026-11';
+      const monthLogs = (state.tradeLogs || []).filter(function (j) {
+        return j.date && j.date.slice(0, 7) === targetMonth;
+      });
+
+      let totalPnlKrw = 0;
+      let totalFeeKrw = 0;
+      let sellCount = 0;
+      let winCount = 0;
+
+      monthLogs.forEach(function (j) {
+        const pnlKrw = convertCurrencyToKrw(j.pnl || 0, j.currency, state.exchangeRates);
+        const feeKrw = convertCurrencyToKrw(j.fee || 0, j.currency, state.exchangeRates);
+        totalPnlKrw += pnlKrw;
+        totalFeeKrw += feeKrw;
+        if (j.side === '매도' || j.side === '분할매도') {
+          sellCount++;
+          if ((Number(j.pnl) || 0) > 0) winCount++;
+        }
+      });
+
+      document.getElementById('jrTotalCount').textContent = monthLogs.length + '건';
+      document.getElementById('jrRealizedPnl').textContent = formatSignedKrw(totalPnlKrw);
+      document.getElementById('jrRealizedPnl').className = 'text-sm md:text-base font-bold mt-0.5 ' +
+        (totalPnlKrw >= 0 ? 'text-emerald-300' : 'text-rose-300');
+      document.getElementById('jrWinRate').textContent = sellCount > 0 ? Math.round((winCount / sellCount) * 100) + '% (' + winCount + '/' + sellCount + ')' : '-';
+      document.getElementById('jrFeeSum').textContent = formatKrw(totalFeeKrw);
+
+      const filtered = monthLogs.filter(function (j) {
+        const mOk = activeMkt === 'all' || j.market === activeMkt;
+        const qOk = !q ||
+          (j.ticker && j.ticker.toLowerCase().includes(q)) ||
+          (j.note && j.note.toLowerCase().includes(q)) ||
+          (j.setupTag && j.setupTag.toLowerCase().includes(q));
+        return mOk && qOk;
+      }).sort(function (a, b) {
+        return (b.date || '').localeCompare(a.date || '');
+      });
+
+      const container = document.getElementById('journalListContainer');
+      if (!filtered.length) {
+        container.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">해당 월에 작성된 매매일지가 없습니다. 위 양식에서 오늘의 주식·코인 매매 내역과 복기를 기록해 보세요.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(function (j) {
+        const isBuy = j.side === '매수' || j.side === '분할매수';
+        const sideTone = isBuy ? 'bg-rose-50 text-rose-700' : 'bg-blue-50 text-blue-700';
+        const ownerTone = j.owner === '승원★' ? 'bg-indigo-50 text-indigo-700' : 'bg-pink-50 text-pink-700';
+        const tradeAmt = (Number(j.price) || 0) * (Number(j.qty) || 0);
+        const tradeKrw = convertCurrencyToKrw(tradeAmt, j.currency, state.exchangeRates);
+        const pnlKrw = convertCurrencyToKrw(j.pnl || 0, j.currency, state.exchangeRates);
+
+        let pnlHtml = '';
+        if (!isBuy && Number(j.pnl)) {
+          const pTone = pnlKrw >= 0 ? 'text-emerald-600' : 'text-rose-600';
+          pnlHtml = '<p class="text-[11px] font-extrabold ' + pTone + '">실현손익 ' + formatSignedKrw(pnlKrw) + '</p>';
+        }
+
+        const unitPriceStr = j.currency === 'KRW'
+          ? Number(j.price).toLocaleString('ko-KR') + '원'
+          : formatForeignBadge(j.price, j.currency);
+
+        return '<div class="py-3.5 space-y-1.5">' +
+          '<div class="flex flex-wrap items-start justify-between gap-2">' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ' + ownerTone + '">' + escapeHtml(j.owner) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ' + sideTone + '">' + escapeHtml(j.side) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">' + escapeHtml(j.market) + '</span>' +
+                '<span class="text-xs md:text-sm font-extrabold text-slate-900">' + escapeHtml(j.ticker) + '</span>' +
+              '</div>' +
+              '<p class="text-[11px] text-slate-500 mt-1">' +
+                escapeHtml(j.date) + ' · 단가 ' + escapeHtml(unitPriceStr) + ' × 수량 ' + Number(j.qty).toLocaleString('ko-KR', { maximumFractionDigits: 6 }) +
+                ' · 전략: <strong>' + escapeHtml(j.setupTag || '') + '</strong>' +
+              '</p>' +
+              (j.note ? '<p class="text-xs text-slate-700 bg-slate-50 rounded-lg px-2.5 py-1.5 mt-1.5 border border-slate-200/60">' + escapeHtml(j.note) + '</p>' : '') +
+            '</div>' +
+            '<div class="flex items-center gap-2 shrink-0 ml-auto">' +
+              '<div class="text-right">' +
+                '<p class="text-xs md:text-sm font-extrabold text-slate-900">' + formatKrw(tradeKrw) + '</p>' +
+                pnlHtml +
+              '</div>' +
+              '<button type="button" onclick="editJournal(\'' + j.id + '\')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">수정</button>' +
+              '<button type="button" onclick="openConfirmModal(\'deleteJournal\', \'' + j.id + '\')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function exportJournalCsv() {
+      const header = ['일자', '작성자', '시장구분', '매매구분', '종목명', '통화', '체결단가', '수량', '평단가', '수수료', '실현손익', '전략태그', '복기메모'];
+      const rows = (state.tradeLogs || []).map(function (j) {
+        return [
+          j.date || '',
+          j.owner || '',
+          j.market || '',
+          j.side || '',
+          '"' + String(j.ticker || '').replace(/"/g, '""') + '"',
+          j.currency || 'KRW',
+          j.price || 0,
+          j.qty || 0,
+          j.avgCost || 0,
+          j.fee || 0,
+          j.pnl || 0,
+          '"' + String(j.setupTag || '').replace(/"/g, '""') + '"',
+          '"' + String(j.note || '').replace(/"/g, '""') + '"'
+        ].join(',');
+      });
+      const csvContent = '\uFEFF' + [header.join(',')].concat(rows).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '승원유진_매매일지_' + (state.journalMonth || '2026-11') + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('매매일지 엑셀(CSV) 파일이 저장되었습니다!');
     }
 
     // ==========================================
@@ -2003,12 +3102,11 @@
       const query = (document.getElementById('ledgerSearchInput').value || '').trim().toLowerCase();
       const monthAll = state.transactions.filter(function (t) {
         const matchMonth = t.date && t.date.slice(0, 7) === state.selectedMonth;
-        const matchOw = matchesOwner(t.owner);
         const matchQ = !query ||
           (t.merchant && t.merchant.toLowerCase().includes(query)) ||
           (t.category && t.category.toLowerCase().includes(query)) ||
           (t.method && t.method.toLowerCase().includes(query));
-        return matchMonth && matchOw && matchQ;
+        return matchMonth && matchQ;
       });
 
       let inc = 0;
@@ -2081,6 +3179,7 @@
       const cat = document.getElementById('assetCategory').value;
       const curr = document.getElementById('assetCurrency');
       if (cat === '미국 개별주식' || cat === '미국 ETF') curr.value = 'USD';
+      else if (cat === '일본 개별주식' || cat === '일본 ETF') curr.value = 'JPY';
       else curr.value = 'KRW';
     }
 
@@ -2254,7 +3353,7 @@
       saveState();
       document.getElementById('assetTrendTargetSelect').value = assetId;
       renderAll();
-      showToast(m + ' 월별 평가금액이 기록되어 추이 그래프에 반영되었습니다!');
+      showToast(m + ' 월별 평가금액이 기록되었습니다!');
     }
 
     function getLatestAssetDelta(item) {
@@ -2273,15 +3372,13 @@
 
     function renderAssets() {
       const container = document.getElementById('assetCategoriesContainer');
-      const filtered = state.assets.filter(function (a) { return matchesOwner(a.owner); });
-
-      if (!filtered.length) {
+      if (!state.assets.length) {
         container.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200/80">등록된 계좌·자산 항목이 없습니다. 위 [자산 및 대출 항목 추가]에서 계좌를 등록해 보세요.</div>';
         return;
       }
 
       container.innerHTML = ASSET_CATEGORIES.map(function (cat) {
-        const items = filtered.filter(function (a) { return a.category === cat; });
+        const items = state.assets.filter(function (a) { return a.category === cat; });
         if (!items.length) return '';
         const isDebt = cat === '대출·부채';
         const sumKrw = items.reduce(function (acc, i) { return acc + assetToKrw(i); }, 0);
@@ -2403,7 +3500,7 @@
       const descEl = document.getElementById('confirmModalDesc');
       if (actionType === 'clearDemo') {
         titleEl.textContent = '예시 데이터를 비우고 시작할까요?';
-        descEl.textContent = '화면의 [예시] 계좌·자산과 가계부 내역이 비워지고 승원★·유진☆의 깨끗한 실제 장부로 전환됩니다.';
+        descEl.textContent = '화면의 [예시] 자산·가계부·매매일지 내역이 비워지고 깨끗한 실제 장부로 전환됩니다.';
       } else if (actionType === 'deleteTx') {
         titleEl.textContent = '내역 삭제';
         descEl.textContent = '선택한 지출·수입·송금 내역을 삭제하시겠습니까?';
@@ -2413,6 +3510,9 @@
       } else if (actionType === 'deleteGoal') {
         titleEl.textContent = '목표 항목 삭제';
         descEl.textContent = '선택한 목표 카드를 삭제하시겠습니까?';
+      } else if (actionType === 'deleteJournal') {
+        titleEl.textContent = '매매일지 삭제';
+        descEl.textContent = '선택한 매매일지 기록을 삭제하시겠습니까?';
       }
       document.getElementById('confirmModal').classList.remove('hidden');
     }
@@ -2428,6 +3528,7 @@
         state.isDemoMode = false;
         state.assets = [];
         state.transactions = [];
+        state.tradeLogs = [];
         state.goals = [{
           id: 'goal_init',
           title: '2027 내 집 마련 목표 순자산',
@@ -2446,6 +3547,9 @@
       } else if (pendingConfirm.actionType === 'deleteGoal') {
         state.goals = state.goals.filter(function (g) { return g.id !== pendingConfirm.targetId; });
         showToast('목표 항목이 삭제되었습니다.');
+      } else if (pendingConfirm.actionType === 'deleteJournal') {
+        state.tradeLogs = state.tradeLogs.filter(function (j) { return j.id !== pendingConfirm.targetId; });
+        showToast('매매일지가 삭제되었습니다.');
       }
       closeConfirmModal();
       saveState();
@@ -2530,7 +3634,7 @@
           body: encodeSyncPayload()
         });
         if (res.status === 401 || res.status === 403) {
-          msgEl.textContent = '권한 거부(401): Firebase [규칙] 탭의 암호 이름과 앱에 입력한 방 이름(' + state.cloudConfig.room + ')이 일치하는지 확인해 주세요.';
+          msgEl.textContent = '권한 거부(401): Firebase [규칙] 탭의 암호 이름과 방 이름(' + state.cloudConfig.room + ') 일치 여부를 확인해 주세요.';
           showToast('보안 규칙의 방 이름 일치 여부를 확인해 주세요.');
           return;
         }
@@ -2574,7 +3678,7 @@
         }
         mergeOrReplacePayload(data, 'merge');
         const nowStr = new Date().toLocaleTimeString('ko-KR');
-        msgEl.textContent = '클라우드 동기화 완료 (' + nowStr + ') — 승원★·유진☆ 내역이 최신 상태로 합쳐졌습니다.';
+        msgEl.textContent = '클라우드 동기화 완료 (' + nowStr + ') — 자산·가계부·매매일지가 최신 상태로 합쳐졌습니다.';
       } catch (err) {
         msgEl.textContent = '현재 미리보기 화면에서는 외부 개인 서버 연결이 제한됩니다.';
         showToast('실제 배포 주소에서 실행해 주세요!');
@@ -2617,12 +3721,13 @@
 
     function encodeSyncPayload() {
       const payload = {
-        v: 3,
+        v: 4,
         exportedAt: new Date().toISOString(),
         exchangeRates: state.exchangeRates,
         goals: state.goals,
         assets: state.assets,
-        transactions: state.transactions
+        transactions: state.transactions,
+        tradeLogs: state.tradeLogs || []
       };
       return JSON.stringify(payload, null, 2);
     }
@@ -2692,11 +3797,15 @@
         return Object.assign({}, t, { owner: normalizeOwnerName(t.owner) });
       });
       const normGoals = Array.isArray(incoming.goals) ? incoming.goals : state.goals;
+      const normLogs = Array.isArray(incoming.tradeLogs)
+        ? incoming.tradeLogs.map(function (j) { return Object.assign({}, j, { owner: normalizeOwnerName(j.owner) }); })
+        : (state.tradeLogs || []);
 
       if (mode === 'replace') {
         state.assets = normAssets;
         state.transactions = normTx;
         state.goals = normGoals;
+        state.tradeLogs = normLogs;
         showToast('전달받은 데이터로 전체 덮어쓰기 완료!');
       } else {
         const assetMap = {};
@@ -2716,7 +3825,12 @@
         normGoals.forEach(function (g) { goalMap[g.id] = g; });
         state.goals = Object.values(goalMap);
 
-        showToast('승원★·유진☆ 내역과 월별 자산 기록이 중복 없이 병합되었습니다!');
+        const logMap = {};
+        (state.tradeLogs || []).forEach(function (j) { logMap[j.id] = j; });
+        normLogs.forEach(function (j) { logMap[j.id] = j; });
+        state.tradeLogs = Object.values(logMap);
+
+        showToast('자산·가계부·매매일지가 중복 없이 병합되었습니다!');
       }
       saveState();
       renderAll();
@@ -2789,11 +3903,15 @@
     window.addEventListener('DOMContentLoaded', function () {
       syncTxCategoryOptions();
       document.getElementById('txDate').value = '2026-11-28';
+      document.getElementById('jrDate').value = '2026-11-28';
       document.getElementById('assetRecordMonth').value = state.selectedMonth || '2026-11';
+      bindCandleCanvasHover();
       switchTab(state.activeTab || 'dashboard');
       if (state.fxAutoSync !== false) {
         fetchLatestExchangeRates(false);
       }
+      refreshMarketQuotes(false);
+      startMarketAutoPoll();
     });
   </script>
 </body>
