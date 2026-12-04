@@ -103,18 +103,14 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/10">
+        <div class="grid grid-cols-2 gap-4 mt-5 pt-4 border-t border-white/10">
           <div>
-            <p class="text-xs text-slate-300">총 대출금액</p>
-            <p id="kpiTotalDebt" class="text-sm md:text-base font-bold text-rose-300 mt-0.5">0원</p>
+            <p id="kpiExpenseLabel" class="text-xs text-slate-300">이번 달 지출액</p>
+            <p id="kpiMonthlyExpense" class="text-sm md:text-base font-bold text-amber-300 mt-0.5">0원</p>
           </div>
           <div>
             <p id="kpiMonthLabel" class="text-xs text-slate-300">이번 달 저축액</p>
             <p id="kpiMonthlyNet" class="text-sm md:text-base font-bold text-emerald-300 mt-0.5">0원</p>
-          </div>
-          <div>
-            <p id="kpiExpenseLabel" class="text-xs text-slate-300">이번 달 지출액</p>
-            <p id="kpiMonthlyExpense" class="text-sm md:text-base font-bold text-amber-300 mt-0.5">0원</p>
           </div>
         </div>
       </section>
@@ -182,17 +178,11 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          <label for="ocrImageInput" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold cursor-pointer transition">
+        <div class="pt-1">
+          <label for="ocrImageInput" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold cursor-pointer transition">
             <i data-lucide="image-plus" class="w-4 h-4"></i>
             <span>푸시 알림·결제내역 캡쳐 사진 첨부</span>
             <input type="file" id="ocrImageInput" accept="image/*" multiple onchange="handleOcrImageUpload(event)" class="hidden">
-          </label>
-
-          <label for="csvBankInput" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer transition">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-            <span>은행·카드사 거래내역 CSV 파일 일괄 업로드</span>
-            <input type="file" id="csvBankInput" accept=".csv,text/csv" onchange="handleBankCsvUpload(event)" class="hidden">
           </label>
         </div>
 
@@ -206,18 +196,9 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs text-slate-500 mr-1">원클릭 테스트:</span>
-          <button type="button" onclick="fillSampleSms('card')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 transition">카드·페이 푸시 예시</button>
-          <button type="button" onclick="fillSampleSms('transfer')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 transition">송금 알림 예시</button>
-          <button type="button" onclick="fillSampleSms('multi')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 transition">다건 동시 추출 예시</button>
-        </div>
-
         <textarea id="smsInput" rows="3" oninput="parseSmsPreview()" placeholder="캡쳐 사진을 첨부하면 추출된 글자가 여기에 자동으로 채워집니다. 직접 알림 문구를 붙여넣으셔도 됩니다." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
 
-        <p class="text-[11px] text-slate-500">팁: 갤럭시(화면 길게 눌러 텍스트 복사)나 아이폰(사진 앱 라이브 텍스트 복사)으로 알림 글자를 복사해 붙여넣으면 오타 없이 1초 만에 추출됩니다.</p>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
           <div class="flex items-center gap-2">
             <label for="smsOwnerSelect" class="text-xs font-semibold text-slate-700">작성자 지정:</label>
             <select id="smsOwnerSelect" onchange="parseSmsPreview()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-white">
@@ -225,10 +206,7 @@
               <option value="유진☆">유진☆</option>
             </select>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="clearSmsInput()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">지우기</button>
-            <button type="button" id="commitSmsBtn" onclick="commitParsedSms()" class="px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">추출 내역 가계부에 등록</button>
-          </div>
+          <button type="button" id="commitSmsBtn" onclick="commitParsedSms()" class="px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">추출 내역 가계부에 등록</button>
         </div>
 
         <div id="smsPreviewContainer" class="hidden pt-3 border-t border-slate-100 space-y-2">
@@ -277,7 +255,7 @@
             <input type="number" id="txAmount" required min="1" step="1" placeholder="50000" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
           </div>
           <div id="txAssetWrap" class="col-span-2 md:col-span-6 pt-1">
-            <label id="txMethodLabel" for="txMethod" class="block text-xs font-medium text-slate-600 mb-1">결제수단 (출금 계좌 · 입출금통장/충전 페이류)</label>
+            <label id="txMethodLabel" for="txMethod" class="block text-xs font-medium text-slate-600 mb-1">결제수단(출금대상)</label>
             <select id="txMethod" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
           </div>
           <div id="txToAssetWrap" class="hidden col-span-2 md:col-span-6">
@@ -296,20 +274,32 @@
 
       <!-- Monthly Ledger Filter & Dedicated Type Tabs -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <label for="ledgerMonthInput" class="text-xs font-bold text-slate-700">조회 월:</label>
-            <input type="month" id="ledgerMonthInput" onchange="handleMonthChange()" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-semibold">
-            <label class="inline-flex items-center gap-1 text-xs font-medium text-slate-600 cursor-pointer">
-              <input type="checkbox" id="ledgerAllMonthsToggle" onchange="renderLedger()" class="rounded border-slate-300 text-sky-600">
-              <span>전체 기간</span>
-            </label>
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="ledgerMonthInput" class="text-xs font-bold text-slate-700">조회 월:</label>
+              <input type="month" id="ledgerMonthInput" onchange="handleMonthChange()" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-semibold">
+              <label class="inline-flex items-center gap-1 text-xs font-medium text-slate-600 cursor-pointer">
+                <input type="checkbox" id="ledgerAllMonthsToggle" onchange="renderLedger()" class="rounded border-slate-300 text-sky-600">
+                <span>전체 기간</span>
+              </label>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
-            <select id="ledgerAssetFilter" onchange="renderLedger()" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-white">
-              <option value="ALL">전체 결제수단</option>
-            </select>
-            <input type="text" id="ledgerSearchInput" oninput="renderAll()" placeholder="사용처·결제수단·메모 검색" class="w-full sm:w-48 rounded-xl border border-slate-300 px-3 py-1.5 text-xs">
+
+          <!-- Side-by-Side 결제수단별 조회 & 카테고리별 조회 -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="ledgerAssetFilter" class="block text-[11px] font-semibold text-slate-500 mb-1">결제수단별 조회</label>
+              <select id="ledgerAssetFilter" onchange="renderLedger()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="ALL">전체 결제수단</option>
+              </select>
+            </div>
+            <div>
+              <label for="ledgerCategoryFilter" class="block text-[11px] font-semibold text-slate-500 mb-1">카테고리별 조회</label>
+              <select id="ledgerCategoryFilter" onchange="renderLedger()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="ALL">전체 카테고리</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -320,7 +310,7 @@
           <button type="button" data-tx-tab="transfer" onclick="setLedgerTypeTab('transfer')" class="tx-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">송금</button>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-200/70 text-center">
+        <div class="grid grid-cols-3 gap-2 py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-200/70 text-center">
           <div>
             <p class="text-[11px] text-slate-500">월 수입</p>
             <p id="monthIncomeSum" class="text-xs md:text-sm font-bold text-emerald-600">0원</p>
@@ -330,11 +320,7 @@
             <p id="monthExpenseSum" class="text-xs md:text-sm font-bold text-rose-600">0원</p>
           </div>
           <div>
-            <p class="text-[11px] text-slate-500">월 송금·이체</p>
-            <p id="monthTransferSum" class="text-xs md:text-sm font-bold text-amber-600">0원</p>
-          </div>
-          <div>
-            <p class="text-[11px] text-slate-500">월 순저축(수입-지출)</p>
+            <p class="text-[11px] text-slate-500">월 순저축</p>
             <p id="monthBalanceSum" class="text-xs md:text-sm font-bold text-sky-700">0원</p>
           </div>
         </div>
@@ -924,20 +910,26 @@
             <input type="month" id="goalDateInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
           </div>
           <div>
-            <label for="goalModeInput" class="block text-xs font-semibold text-slate-700 mb-1">달성 금액 기준</label>
+            <label for="goalModeInput" class="block text-xs font-semibold text-slate-700 mb-1">달성 금액 연동 방식</label>
             <select id="goalModeInput" onchange="toggleGoalSavedField()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+              <option value="account">자산관리 계좌 연동</option>
+              <option value="custom">미연동 (모은 금액 직접 입력)</option>
               <option value="networth">부부 합산 순자산 연동</option>
-              <option value="custom">목표별 직접 모은 금액 입력</option>
             </select>
           </div>
         </div>
         <div>
           <label for="goalAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">목표 금액 (원)</label>
-          <input type="number" id="goalAmountInput" required min="10000" step="10000" placeholder="예: 500000000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <input type="number" id="goalAmountInput" required min="10000" step="10000" placeholder="예: 50000000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        </div>
+        <div id="goalAssetWrapper">
+          <label for="goalLinkedAssetId" class="block text-xs font-semibold text-slate-700 mb-1">연동할 저축·목표 계좌 선택 (자산관리 등록 계좌)</label>
+          <select id="goalLinkedAssetId" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white"></select>
+          <p class="text-[11px] text-slate-500 mt-1">선택한 계좌의 평가금액·잔액이 목표 달성 금액으로 자동 계산됩니다.</p>
         </div>
         <div id="goalSavedWrapper" class="hidden">
-          <label for="goalSavedInput" class="block text-xs font-semibold text-slate-700 mb-1">현재까지 모은 금액 (원)</label>
-          <input type="number" id="goalSavedInput" min="0" step="10000" placeholder="예: 3500000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <label for="goalSavedInput" class="block text-xs font-semibold text-slate-700 mb-1">현재까지 모은 금액 수기 입력 (원)</label>
+          <input type="number" id="goalSavedInput" min="0" step="1000" placeholder="예: 3500000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeGoalModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">취소</button>
@@ -989,16 +981,16 @@
     };
 
     const EXPENSE_CATEGORIES = [
-      '식비장보기',
+      '식비 · 식자재',
       '외식비',
       '주거',
       '통신',
       '관리비',
-      '생활용품쇼핑',
+      '생활용품 · 쇼핑',
       '육아',
-      '의료건강',
-      '금융보험',
-      '여가여행',
+      '의료 · 건강',
+      '금융 · 보험',
+      '문화생활 · 여행',
       '교육',
       '기타'
     ];
@@ -1457,9 +1449,14 @@
     function mapLegacyExpenseCategory(cat, merchantText) {
       if (!cat) return '기타';
       if (EXPENSE_CATEGORIES.indexOf(cat) !== -1) return cat;
+      if (cat === '식비장보기' || cat === '식비·식자재') return '식비 · 식자재';
+      if (cat === '생활용품쇼핑' || cat === '생활용품·쇼핑') return '생활용품 · 쇼핑';
+      if (cat === '의료건강' || cat === '의료·건강') return '의료 · 건강';
+      if (cat === '금융보험' || cat === '금융·보험') return '금융 · 보험';
+      if (cat === '여가여행' || cat === '문화생활·여행') return '문화생활 · 여행';
       const m = String(merchantText || '').toLowerCase();
       if (cat === '식비·장보기') {
-        return /(식당|배달|배민|요기요|쿠팡이츠|스타벅스|카페|커피|베이커리|외식)/.test(m) ? '외식비' : '식비장보기';
+        return /(식당|배달|배민|요기요|쿠팡이츠|스타벅스|카페|커피|베이커리|외식)/.test(m) ? '외식비' : '식비 · 식자재';
       }
       if (cat === '주거·통신·공과금') {
         if (/(통신|skt|kt|lg|인터넷|휴대폰)/.test(m)) return '통신';
@@ -1467,14 +1464,12 @@
         return '주거';
       }
       if (cat === '생활·육아·쇼핑') {
-        return /(아기|유아|어린이집|유치원|육아|기저귀|분유)/.test(m) ? '육아' : '생활용품쇼핑';
+        return /(아기|유아|어린이집|유치원|육아|기저귀|분유)/.test(m) ? '육아' : '생활용품 · 쇼핑';
       }
-      if (cat === '의료·건강') return '의료건강';
-      if (cat === '금융·보험') return '금융보험';
       if (cat === '여가·외식') {
-        return /(식당|배달|스타벅스|카페|외식)/.test(m) ? '외식비' : '여가여행';
+        return /(식당|배달|스타벅스|카페|외식)/.test(m) ? '외식비' : '문화생활 · 여행';
       }
-      if (cat === '교통·차량') return '여가여행';
+      if (cat === '교통·차량') return '문화생활 · 여행';
       return '기타';
     }
 
@@ -1516,11 +1511,12 @@
           },
           {
             id: 'goal_2',
-            title: '[예시] 부부 해외여행 & 비상금 통장',
+            title: '[예시] 만기 목돈 마련 정기적금 목표',
             targetDate: '2027-06',
-            mode: 'custom',
-            targetAmount: 10000000,
-            savedAmount: 6200000
+            mode: 'account',
+            linkedAssetId: 'demo_a5b',
+            targetAmount: 30000000,
+            savedAmount: 0
           }
         ],
         assets: [
@@ -1678,9 +1674,9 @@
           { id: 'demo_t1', type: 'income', owner: '승원★', date: '2026-12-01', category: '급여·상여', merchant: '[예시] 월초 급여 입금', assetId: 'demo_a0', toAssetId: '', method: '[예시] 토스뱅크 입출금통장', memo: '정기급여 입금', amount: 4200000 },
           { id: 'demo_t2', type: 'income', owner: '유진☆', date: '2026-12-01', category: '급여·상여', merchant: '[예시] 월초 급여 입금', assetId: 'demo_a5', toAssetId: '', method: '[예시] 카카오뱅크 입출금통장', memo: '정기급여 입금', amount: 3600000 },
           { id: 'demo_t3', type: 'transfer', owner: '승원★', date: '2026-12-01', category: '부부·생활비 송금', merchant: '[예시] 유진☆ 생활비 계좌 송금', assetId: 'demo_a0', toAssetId: 'demo_a5', method: '[예시] 토스뱅크 입출금통장 → [예시] 카카오뱅크 입출금통장', memo: '12월 부부 공동 생활비 이체', amount: 1500000 },
-          { id: 'demo_t4', type: 'expense', owner: '유진☆', date: '2026-12-02', category: '식비장보기', merchant: '[예시] 이마트 주간 장보기', assetId: 'demo_a5', toAssetId: '', method: '[예시] 카카오뱅크 입출금통장', memo: '식재료 구매', amount: 118500 },
+          { id: 'demo_t4', type: 'expense', owner: '유진☆', date: '2026-12-02', category: '식비 · 식자재', merchant: '[예시] 이마트 주간 장보기', assetId: 'demo_a5', toAssetId: '', method: '[예시] 카카오뱅크 입출금통장', memo: '식재료 구매', amount: 118500 },
           { id: 'demo_t5', type: 'expense', owner: '승원★', date: '2026-12-02', category: '관리비', merchant: '[예시] 아파트 관리비·도시가스', assetId: 'demo_a0', toAssetId: '', method: '[예시] 토스뱅크 입출금통장', memo: '관리비 자동출금', amount: 264000 },
-          { id: 'demo_t6', type: 'expense', owner: '승원★', date: '2026-12-03', category: '생활용품쇼핑', merchant: '[예시] 네이버쇼핑 생필품 구매', assetId: 'demo_npay', toAssetId: '', method: '[예시] 네이버페이 머니', memo: '세제·생활용품 구입', amount: 67900 },
+          { id: 'demo_t6', type: 'expense', owner: '승원★', date: '2026-12-03', category: '생활용품 · 쇼핑', merchant: '[예시] 네이버쇼핑 생필품 구매', assetId: 'demo_npay', toAssetId: '', method: '[예시] 네이버페이 머니', memo: '세제·생활용품 구입', amount: 67900 },
           { id: 'demo_t7', type: 'transfer', owner: '유진☆', date: '2026-12-03', category: '저축·투자계좌 이체', merchant: '[예시] 정기적금 계좌 이체', assetId: 'demo_a5', toAssetId: 'demo_a5b', method: '[예시] 카카오뱅크 입출금통장 → [예시] OO은행 정기적금계좌', memo: '매월 정기적금 납입', amount: 800000 }
         ],
         tradeLogs: [
@@ -3086,14 +3082,13 @@
       document.getElementById('kpiOwnerLabel').textContent = '부부 합산 순자산';
       document.getElementById('kpiNetWorth').textContent = formatKrw(netWorth);
       document.getElementById('kpiNetWorthCompact').textContent = '(' + formatCompactKrw(netWorth) + ')';
-      document.getElementById('kpiTotalDebt').textContent = formatKrw(totalDebt);
 
       const mNum = state.selectedMonth.split('-')[1] || '12';
+      document.getElementById('kpiExpenseLabel').textContent = '이번 달 지출액';
+      document.getElementById('kpiMonthlyExpense').textContent = formatKrw(mExpense);
       document.getElementById('kpiMonthLabel').textContent = '이번 달 저축액';
       const mNet = mIncome - mExpense;
       document.getElementById('kpiMonthlyNet').textContent = (mNet >= 0 ? '+' : '') + formatKrw(mNet);
-      document.getElementById('kpiExpenseLabel').textContent = '이번 달 지출액';
-      document.getElementById('kpiMonthlyExpense').textContent = formatKrw(mExpense);
 
       renderGoalsList();
 
@@ -3114,13 +3109,23 @@
 
       container.innerHTML = state.goals.map(function (g) {
         const target = Math.max(1, Number(g.targetAmount) || 10000000);
-        const current = g.mode === 'networth' ? coupleNetWorth : (Number(g.savedAmount) || 0);
+        let current = 0;
+        let modeBadge = '';
+        if (g.mode === 'account') {
+          const linkedAsset = findAssetById(g.linkedAssetId);
+          current = linkedAsset ? assetToKrw(linkedAsset) : (Number(g.savedAmount) || 0);
+          const accLabel = linkedAsset ? ('계좌 연동 · ' + linkedAsset.name) : '연동 계좌 미지정';
+          modeBadge = '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold truncate max-w-[190px]">' + escapeHtml(accLabel) + '</span>';
+        } else if (g.mode === 'networth') {
+          current = coupleNetWorth;
+          modeBadge = '<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">부부 순자산 연동</span>';
+        } else {
+          current = Number(g.savedAmount) || 0;
+          modeBadge = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">직접 수기 입력</span>';
+        }
         const rawPct = Math.max(0, (current / target) * 100);
         const clampedPct = Math.min(100, rawPct);
         const remain = Math.max(0, target - current);
-        const modeBadge = g.mode === 'networth'
-          ? '<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">부부 순자산 연동</span>'
-          : '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">개별 적립금</span>';
 
         return '<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">' +
           '<div class="flex items-start justify-between gap-2">' +
@@ -3824,17 +3829,17 @@
 
     function guessCategoryFromText(text) {
       const t = String(text || '').toLowerCase();
-      if (/이마트|롯데마트|홈플러스|마켓컬리|컬리|하나로마트|코스트코|식자재|정육|청과|과일|슈퍼|편의점|gs25|cu|세븐일레븐/.test(t)) return '식비장보기';
+      if (/이마트|롯데마트|홈플러스|마켓컬리|컬리|하나로마트|코스트코|식자재|정육|청과|과일|슈퍼|편의점|gs25|cu|세븐일레븐/.test(t)) return '식비 · 식자재';
       if (/식당|배달|요기요|배민|배달의민족|쿠팡이츠|스타벅스|메가커피|컴포즈|투썸|카페|커피|베이커리|치킨|피자|버거|음식점|외식/.test(t)) return '외식비';
       if (/관리비|도시가스|한전|전기요금|전기세|수도요금/.test(t)) return '관리비';
       if (/통신|skt|kt|lg유플러스|lgu|알뜰폰|인터넷|휴대폰/.test(t)) return '통신';
       if (/월세|전세|주거|인테리어|집수리/.test(t)) return '주거';
       if (/아기|유아|어린이집|유치원|기저귀|분유|소아과|키즈|육아/.test(t)) return '육아';
       if (/학원|교육|강의|인강|도서|교보문고|예스24|알라딘|수강료/.test(t)) return '교육';
-      if (/약국|병원|의원|치과|한의원|검진|안과|피부과/.test(t)) return '의료건강';
-      if (/보험|이자|대출|세금|수수료/.test(t)) return '금융보험';
-      if (/영화|cgv|메가박스|롯데시네마|여행|숙박|호텔|항공|코레일|ktx|주유|칼텍스|오일뱅크|sk에너지|택시|카카오t|하이패스/.test(t)) return '여가여행';
-      if (/쿠팡|네이버| 스마트스토어|무신사|올리브영|다이소|11번가|지마켓|옥션|이케아|생활용품|쇼핑/.test(t)) return '생활용품쇼핑';
+      if (/약국|병원|의원|치과|한의원|검진|안과|피부과/.test(t)) return '의료 · 건강';
+      if (/보험|이자|대출|세금|수수료/.test(t)) return '금융 · 보험';
+      if (/영화|cgv|메가박스|롯데시네마|여행|숙박|호텔|항공|코레일|ktx|주유|칼텍스|오일뱅크|sk에너지|택시|카카오t|하이패스/.test(t)) return '문화생활 · 여행';
+      if (/쿠팡|네이버|스마트스토어|무신사|올리브영|다이소|11번가|지마켓|옥션|이케아|생활용품|쇼핑/.test(t)) return '생활용품 · 쇼핑';
       return '기타';
     }
 
@@ -4098,6 +4103,41 @@
       filterEl.innerHTML = html;
       const valid = Array.from(filterEl.options).some(function (o) { return o.value === prev; });
       filterEl.value = valid ? prev : 'ALL';
+    }
+
+    function populateLedgerCategoryFilter() {
+      const catEl = document.getElementById('ledgerCategoryFilter');
+      if (!catEl) return;
+      const prev = catEl.value || 'ALL';
+      const activeType = state.ledgerTypeTab || 'all';
+
+      let html = '<option value="ALL">전체 카테고리</option>';
+      if (activeType === 'expense') {
+        html += EXPENSE_CATEGORIES.map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+        }).join('');
+      } else if (activeType === 'income') {
+        html += INCOME_CATEGORIES.map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+        }).join('');
+      } else if (activeType === 'transfer') {
+        html += TRANSFER_CATEGORIES.map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+        }).join('');
+      } else {
+        html += '<optgroup label="지출">' + EXPENSE_CATEGORIES.map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+        }).join('') + '</optgroup>';
+        html += '<optgroup label="수입">' + INCOME_CATEGORIES.filter(function (c) { return c !== '기타'; }).map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+        }).join('') + '</optgroup>';
+        html += '<optgroup label="송금">' + TRANSFER_CATEGORIES.filter(function (c) { return c !== '기타'; }).map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+        }).join('') + '</optgroup>';
+      }
+      catEl.innerHTML = html;
+      const valid = Array.from(catEl.options).some(function (o) { return o.value === prev; });
+      catEl.value = valid ? prev : 'ALL';
     }
 
     function populateTxAssetDropdowns(preserveSelection) {
@@ -4395,17 +4435,17 @@
 
       if (type === 'transfer') {
         mLabel.textContent = '받는 분 / 송금 내용';
-        assetLabel.textContent = '출금 계좌 (입출금통장·충전 페이류)';
+        assetLabel.textContent = '결제수단(출금대상)';
         toAssetWrap.classList.remove('hidden');
         submitWrap.className = 'col-span-2 md:col-span-2 flex items-end pt-0.5';
       } else if (type === 'income') {
         mLabel.textContent = '수입처 / 내용';
-        assetLabel.textContent = '입금 계좌 (입출금통장·충전 페이류)';
+        assetLabel.textContent = '결제수단(입금대상)';
         toAssetWrap.classList.add('hidden');
         submitWrap.className = 'col-span-2 md:col-span-2 flex items-end pt-0.5';
       } else {
         mLabel.textContent = '사용처 / 내용';
-        assetLabel.textContent = '결제수단 · 출금 계좌 (입출금통장·충전 페이류)';
+        assetLabel.textContent = '결제수단(출금대상)';
         toAssetWrap.classList.add('hidden');
         submitWrap.className = 'col-span-2 md:col-span-2 flex items-end pt-0.5';
       }
@@ -4523,13 +4563,15 @@
           (isAct ? 'subtab-active shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
       });
 
+      populateLedgerCategoryFilter();
+
       const allMonthsToggle = document.getElementById('ledgerAllMonthsToggle');
       const isAllMonths = Boolean(allMonthsToggle && allMonthsToggle.checked);
       const monthInput = document.getElementById('ledgerMonthInput');
       if (monthInput) monthInput.disabled = isAllMonths;
 
       const selectedAssetFilter = (document.getElementById('ledgerAssetFilter') && document.getElementById('ledgerAssetFilter').value) || 'ALL';
-      const query = (document.getElementById('ledgerSearchInput').value || '').trim().toLowerCase();
+      const selectedCategoryFilter = (document.getElementById('ledgerCategoryFilter') && document.getElementById('ledgerCategoryFilter').value) || 'ALL';
 
       const monthAll = state.transactions.filter(function (t) {
         const matchMonth = isAllMonths || (t.date && t.date.slice(0, 7) === state.selectedMonth);
@@ -4542,28 +4584,20 @@
           const payText = resolveTxPaymentDisplay(t).toLowerCase();
           matchAsset = (t.assetId === selectedAssetFilter || t.toAssetId === selectedAssetFilter || (filterName && payText.indexOf(filterName) !== -1));
         }
-        const payName = resolveTxPaymentDisplay(t).toLowerCase();
-        const matchQ = !query ||
-          (t.merchant && t.merchant.toLowerCase().includes(query)) ||
-          (t.category && t.category.toLowerCase().includes(query)) ||
-          payName.includes(query) ||
-          (t.memo && t.memo.toLowerCase().includes(query));
-        return matchMonth && matchAsset && matchQ;
+        const matchCat = selectedCategoryFilter === 'ALL' || t.category === selectedCategoryFilter;
+        return matchMonth && matchAsset && matchCat;
       });
 
       let inc = 0;
       let exp = 0;
-      let trf = 0;
       monthAll.forEach(function (t) {
         const amt = Math.round(Number(t.amount) || 0);
         if (t.type === 'income') inc += amt;
-        else if (t.type === 'transfer') trf += amt;
-        else exp += amt;
+        else if (t.type === 'expense') exp += amt;
       });
 
       document.getElementById('monthIncomeSum').textContent = formatKrw(inc);
       document.getElementById('monthExpenseSum').textContent = formatKrw(exp);
-      document.getElementById('monthTransferSum').textContent = formatKrw(trf);
       const bal = inc - exp;
       document.getElementById('monthBalanceSum').textContent = (bal >= 0 ? '+' : '') + formatKrw(bal);
 
@@ -4576,10 +4610,11 @@
 
       const container = document.getElementById('ledgerListContainer');
       if (!list.length) {
-        container.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">해당 조건의 내역이 없습니다. 조회 월(또는 전체 기간)·결제수단 필터를 확인하거나 새 내역을 입력해 보세요.</div>';
+        container.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">해당 조건의 내역이 없습니다. 결제수단별·카테고리별 조회 조건을 확인하거나 새 내역을 입력해 보세요.</div>';
         return;
       }
 
+      // Full-width 결제수단 & 메모 placed OUTSIDE and BELOW the top flex row so memo NEVER wraps prematurely in front of the amount!
       container.innerHTML = list.map(function (t) {
         const badgeColor = t.owner === '승원★' ? 'bg-indigo-50 text-indigo-700' : 'bg-rose-50 text-rose-700';
         let typeBadge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">지출</span>';
@@ -4599,8 +4634,8 @@
         const cleanMemo = String(t.memo || '').replace(/^\[?\s*메모\s*[:：]\s*/, '').trim();
 
         return '<div class="py-3.5 space-y-1.5">' +
-          '<div class="flex items-start justify-between gap-3">' +
-            '<div class="min-w-0 flex-1 space-y-1">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0 flex-1 space-y-0.5">' +
               '<div class="flex flex-wrap items-center gap-1.5">' +
                 '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ' + badgeColor + '">' + escapeHtml(t.owner) + '</span>' +
                 typeBadge +
@@ -4609,10 +4644,6 @@
               '<p class="text-[11px] text-slate-500">' +
                 escapeHtml(t.date) + ' · ' + escapeHtml(t.category) +
               '</p>' +
-              '<p class="text-xs text-slate-700 pt-0.5">' +
-                '결제수단: <strong class="font-semibold text-slate-800">' + escapeHtml(payDisplay) + '</strong>' +
-              '</p>' +
-              (cleanMemo ? '<p class="w-full text-xs text-slate-500 pt-0.5 leading-relaxed break-words">' + escapeHtml(cleanMemo) + '</p>' : '') +
             '</div>' +
             '<div class="flex items-center gap-1.5 shrink-0">' +
               '<span class="text-xs md:text-sm font-extrabold ' + amtColor + '">' +
@@ -4622,6 +4653,10 @@
               '<button type="button" onclick="openConfirmModal(\'deleteTx\', \'' + t.id + '\')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button>' +
             '</div>' +
           '</div>' +
+          '<p class="w-full text-xs text-slate-700">' +
+            '결제수단: <strong class="font-semibold text-slate-800">' + escapeHtml(payDisplay) + '</strong>' +
+          '</p>' +
+          (cleanMemo ? '<p class="w-full text-xs text-slate-500 whitespace-nowrap overflow-x-auto no-scrollbar">' + escapeHtml(cleanMemo) + '</p>' : '') +
         '</div>';
       }).join('');
     }
@@ -5048,16 +5083,56 @@
     // ==========================================
     // MULTI-GOAL MODAL & CONFIRM MODAL
     // ==========================================
+    function populateGoalAccountSelect(selectedAssetId) {
+      const sel = document.getElementById('goalLinkedAssetId');
+      if (!sel) return;
+      const savingsAssets = (state.assets || []).filter(function (a) {
+        return a.category !== '대출·부채';
+      });
+      if (!savingsAssets.length) {
+        sel.innerHTML = '<option value="">등록된 자산 계좌가 없습니다 (자산관리 탭에서 계좌 추가 또는 직접 입력 선택)</option>';
+        return;
+      }
+      const priority = ['예금&적금', '입출금통장', '충전 페이류', '국내 ETF', '미국 ETF', '연금저축펀드'];
+      const orderedCats = priority.concat(
+        ASSET_CATEGORIES.filter(function (c) { return c !== '대출·부채' && priority.indexOf(c) === -1; })
+      );
+      const html = orderedCats.map(function (cat) {
+        const items = savingsAssets.filter(function (a) { return a.category === cat; });
+        if (!items.length) return '';
+        const opts = items.map(function (a) {
+          const isSel = a.id === selectedAssetId ? ' selected' : '';
+          return '<option value="' + escapeHtml(a.id) + '"' + isSel + '>[' + escapeHtml(a.owner) + '] ' +
+            escapeHtml(a.name) + ' (' + escapeHtml(formatAssetCurrentBalanceShort(a)) + ')</option>';
+        }).join('');
+        return '<optgroup label="' + escapeHtml(cat) + '">' + opts + '</optgroup>';
+      }).join('');
+      sel.innerHTML = html;
+      if (selectedAssetId && findAssetById(selectedAssetId)) {
+        sel.value = selectedAssetId;
+      }
+    }
+
     function toggleGoalSavedField() {
       const mode = document.getElementById('goalModeInput').value;
-      const wrap = document.getElementById('goalSavedWrapper');
-      if (mode === 'custom') wrap.classList.remove('hidden');
-      else wrap.classList.add('hidden');
+      const assetWrap = document.getElementById('goalAssetWrapper');
+      const savedWrap = document.getElementById('goalSavedWrapper');
+      if (mode === 'account') {
+        assetWrap.classList.remove('hidden');
+        savedWrap.classList.add('hidden');
+      } else if (mode === 'custom') {
+        assetWrap.classList.add('hidden');
+        savedWrap.classList.remove('hidden');
+      } else {
+        assetWrap.classList.add('hidden');
+        savedWrap.classList.add('hidden');
+      }
     }
 
     function openGoalModal(goalId) {
       const editInput = document.getElementById('goalEditId');
       const heading = document.getElementById('goalModalHeading');
+      const hasNonDebtAssets = (state.assets || []).some(function (a) { return a.category !== '대출·부채'; });
       if (goalId) {
         const found = state.goals.find(function (g) { return g.id === goalId; });
         if (!found) return;
@@ -5065,17 +5140,19 @@
         heading.textContent = '목표 항목 수정';
         document.getElementById('goalTitleInput').value = found.title;
         document.getElementById('goalDateInput').value = found.targetDate;
-        document.getElementById('goalModeInput').value = found.mode || 'networth';
+        document.getElementById('goalModeInput').value = found.mode || 'custom';
         document.getElementById('goalAmountInput').value = found.targetAmount;
         document.getElementById('goalSavedInput').value = found.savedAmount || 0;
+        populateGoalAccountSelect(found.linkedAssetId || '');
       } else {
         editInput.value = '';
         heading.textContent = '새 목표 달성 항목 추가';
         document.getElementById('goalTitleInput').value = '';
         document.getElementById('goalDateInput').value = '2027-12';
-        document.getElementById('goalModeInput').value = 'custom';
+        document.getElementById('goalModeInput').value = hasNonDebtAssets ? 'account' : 'custom';
         document.getElementById('goalAmountInput').value = '';
         document.getElementById('goalSavedInput').value = 0;
+        populateGoalAccountSelect('');
       }
       toggleGoalSavedField();
       document.getElementById('goalModal').classList.remove('hidden');
@@ -5088,11 +5165,18 @@
     function saveGoalModal(e) {
       e.preventDefault();
       const editId = document.getElementById('goalEditId').value;
+      const mode = document.getElementById('goalModeInput').value;
+      const linkedAssetId = mode === 'account' ? (document.getElementById('goalLinkedAssetId').value || '') : '';
+      if (mode === 'account' && !linkedAssetId) {
+        showToast('연동할 계좌를 선택하거나 [미연동 (모은 금액 직접 입력)] 방식을 선택해 주세요.');
+        return;
+      }
       const goalObj = {
         id: editId || ('goal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
         title: document.getElementById('goalTitleInput').value.trim() || '새 목표',
         targetDate: document.getElementById('goalDateInput').value || '2027-12',
-        mode: document.getElementById('goalModeInput').value,
+        mode: mode,
+        linkedAssetId: linkedAssetId,
         targetAmount: Math.max(10000, Number(document.getElementById('goalAmountInput').value) || 10000000),
         savedAmount: Math.max(0, Number(document.getElementById('goalSavedInput').value) || 0)
       };
