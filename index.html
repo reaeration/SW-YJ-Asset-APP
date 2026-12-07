@@ -746,16 +746,23 @@
 
       <!-- Real-Time Cloud Sync -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-sky-200 space-y-4">
-        <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="flex items-start gap-3">
             <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
               <i data-lucide="cloud" class="w-5 h-5"></i>
             </div>
             <div>
-              <h2 class="text-sm md:text-base font-bold text-slate-900">승원★(갤럭시) ↔ 유진☆(아이폰) 실시간 클라우드 동기화</h2>
-              <p class="text-xs text-slate-600 mt-0.5">Firebase 데이터베이스 주소와 방 이름을 저장해 두면 자산·월별 추이·가계부·매매일지가 모두 함께 공유됩니다.</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm md:text-base font-bold text-slate-900">부부 휴대폰·노트북 실시간 자동 클라우드 동기화</h2>
+                <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">처음 한 번만 연결 주소를 저장해 두면 앱을 열 때 최신 장부를 자동 불러오고, 저장·수정·삭제할 때마다 모든 기기에 자동 반영됩니다.</p>
             </div>
           </div>
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl">
+            <input type="checkbox" id="cloudAutoSyncToggle" checked onchange="toggleCloudAutoSync()" class="rounded border-slate-300 text-sky-600">
+            <span>실시간 자동 반영</span>
+          </label>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -770,7 +777,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="saveCloudSettings()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">연결 주소 저장</button>
+          <button type="button" onclick="handleSaveCloudSettingsClick()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">연결 주소 저장</button>
           <button type="button" onclick="pullFromCloud()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">클라우드에서 최신 장부 불러오기</button>
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">내 장부를 클라우드에 올리기</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
@@ -1496,6 +1503,9 @@
         selectedMktKey: 'gold',
         mktChartMode: 'intraday', // 'intraday' or 'candle'
         exchangeRates: Object.assign({}, DEFAULT_FX_RATES),
+        cloudAutoSync: true,
+        deletedIds: {},
+        lastCloudSyncLabel: '',
         cloudConfig: {
           url: PRECONFIGURED_DB_URL || '',
           room: 'sw_yj_family'
@@ -1789,6 +1799,8 @@
           return Object.assign({}, j, { owner: normalizeOwnerName(j.owner) });
         });
       }
+      if (typeof merged.cloudAutoSync !== 'boolean') merged.cloudAutoSync = true;
+      if (!merged.deletedIds || typeof merged.deletedIds !== 'object') merged.deletedIds = {};
       if (!merged.cloudConfig) {
         merged.cloudConfig = { url: PRECONFIGURED_DB_URL || '', room: 'sw_yj_family' };
       } else if (!merged.cloudConfig.url && PRECONFIGURED_DB_URL) {
@@ -1807,6 +1819,12 @@
     let mktPollIntervalId = null;
     let candleHitBoxes = [];
     let toastTimer = null;
+    let cloudSyncDebounceTimer = null;
+    let cloudAutoPollIntervalId = null;
+    let isCloudSyncInFlight = false;
+    let hasPendingCloudWrite = false;
+    let lastCloudPullAt = 0;
+    let cloudLiveStatus = 'idle'; // 'idle' | 'syncing' | 'synced' | 'offline'
 
     function loadState() {
       try {
@@ -1826,11 +1844,14 @@
       return createDemoState();
     }
 
-    function saveState() {
+    function saveState(shouldSyncCloud) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         // Ignore storage restrictions
+      }
+      if (shouldSyncCloud && !state.isDemoMode && state.cloudAutoSync !== false && buildCloudEndpoint()) {
+        scheduleAutoCloudSync();
       }
     }
 
@@ -2928,7 +2949,8 @@
       if (j > 0) state.exchangeRates.JPY100 = j;
       if (e > 0) state.exchangeRates.EUR = e;
       state.exchangeRates.updatedDate = '직접 입력';
-      saveState();
+      state.exchangeRates.updatedAt = Date.now();
+      saveState(true);
       renderAll();
       showToast('외화 환산 환율 및 전일 종가 대비 등락이 업데이트되었습니다.');
     }
@@ -3013,17 +3035,16 @@
         jrMonthInput.value = state.journalMonth || '2026-11';
       }
 
-      const cloudDot = document.getElementById('cloudStatusDot');
-      const cloudText = document.getElementById('cloudStatusText');
-      if (state.cloudConfig && state.cloudConfig.url) {
-        cloudDot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
-        cloudText.className = 'text-[11px] font-medium text-emerald-300';
-        cloudText.textContent = '클라우드 연결됨';
-      } else {
-        cloudDot.className = 'inline-block w-2 h-2 rounded-full bg-slate-400';
-        cloudText.className = 'text-[11px] font-medium text-slate-400';
-        cloudText.textContent = '로컬 저장됨';
+      const autoToggleEl = document.getElementById('cloudAutoSyncToggle');
+      if (autoToggleEl) autoToggleEl.checked = state.cloudAutoSync !== false;
+      const autoBadgeEl = document.getElementById('cloudAutoBadge');
+      if (autoBadgeEl) {
+        autoBadgeEl.textContent = state.cloudAutoSync !== false ? '자동 동기화 켜짐' : '수동 동기화 모드';
+        autoBadgeEl.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold ' +
+          (state.cloudAutoSync !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600');
       }
+
+      updateHeaderCloudIndicator();
 
       const fbUrl = document.getElementById('firebaseUrlInput');
       const fbRoom = document.getElementById('firebaseRoomInput');
@@ -3484,8 +3505,10 @@
         fee: parseFloat(document.getElementById('jrFee').value) || 0,
         pnl: parseFloat(document.getElementById('jrPnlInput').value) || 0,
         setupTag: document.getElementById('jrSetupTag').value,
-        note: document.getElementById('jrNote').value.trim()
+        note: document.getElementById('jrNote').value.trim(),
+        updatedAt: Date.now()
       };
+      state.isDemoMode = false;
 
       if (editId) {
         state.tradeLogs = state.tradeLogs.map(function (j) { return j.id === editId ? entry : j; });
@@ -3496,7 +3519,7 @@
       }
       if (entry.date) state.journalMonth = entry.date.slice(0, 7);
       resetJournalForm();
-      saveState();
+      saveState(true);
       renderAll();
     }
 
@@ -3805,7 +3828,8 @@
               toAssetId: '',
               method: '미선택',
               memo: 'CSV 일괄등록',
-              amount: absAmt
+              amount: absAmt,
+              updatedAt: Date.now()
             });
             state.selectedMonth = dateStr.slice(0, 7);
             importedCount++;
@@ -3813,7 +3837,7 @@
 
           if (importedCount > 0) {
             state.isDemoMode = false;
-            saveState();
+            saveState(true);
             renderAll();
             showToast('CSV 파일에서 총 ' + importedCount + '건의 내역을 불러왔습니다!');
           } else {
@@ -4227,7 +4251,8 @@
 
         return Object.assign({}, a, {
           amount: nextAmt,
-          history: nextHist
+          history: nextHist,
+          updatedAt: Date.now()
         });
       });
 
@@ -4405,7 +4430,8 @@
           toAssetId: '',
           method: linkedAsset ? linkedAsset.name : '미선택',
           memo: (d.memo || '').trim(),
-          amount: d.amount
+          amount: d.amount,
+          updatedAt: Date.now()
         };
         state.transactions.unshift(txObj);
         if (applyTxBalanceEffect(txObj, 1)) linkedCount++;
@@ -4413,9 +4439,10 @@
           state.selectedMonth = d.date.slice(0, 7);
         }
       });
+      state.isDemoMode = false;
       const count = parsedSmsDrafts.length;
       clearSmsInput();
-      saveState();
+      saveState(true);
       renderAll();
       showToast(count + '건 등록 완료' + (linkedCount ? ' (연동 계좌 잔액 자동 반영)' : '') + '!');
     }
@@ -4479,7 +4506,8 @@
         assetId: assetId,
         toAssetId: toAssetId,
         method: methodLabel,
-        memo: document.getElementById('txMemo').value.trim()
+        memo: document.getElementById('txMemo').value.trim(),
+        updatedAt: Date.now()
       };
       if (!txObj.merchant || txObj.amount <= 0) return;
 
@@ -4497,9 +4525,10 @@
         state.transactions.unshift(txObj);
         showToast(touchedBalance ? '가계부에 저장되고 선택 계좌 잔액에 자동 반영되었습니다.' : '가계부에 저장되었습니다.');
       }
+      state.isDemoMode = false;
       if (txObj.date) state.selectedMonth = txObj.date.slice(0, 7);
       resetTxForm();
-      saveState();
+      saveState(true);
       renderAll();
     }
 
@@ -4703,7 +4732,8 @@
         toAssetId: '',
         method: assetObj.name,
         memo: '월초 실제 잔액 정산 (기존 ' + formatKrw(prevKrw) + ' → 실제 ' + formatKrw(newKrw) + ')',
-        isReconcileAdjustment: true
+        isReconcileAdjustment: true,
+        updatedAt: Date.now()
       };
       state.transactions.unshift(txObj);
       if (txDate.slice(0, 7)) {
@@ -4807,7 +4837,8 @@
             currency: latestRec.currency,
             amount: latestRec.amount,
             location: document.getElementById('assetLocation').value.trim(),
-            history: nextHist
+            history: nextHist,
+            updatedAt: Date.now()
           };
           return updatedObj;
         });
@@ -4839,12 +4870,14 @@
           currency: currency,
           amount: amount,
           location: document.getElementById('assetLocation').value.trim(),
-          history: hist
+          history: hist,
+          updatedAt: Date.now()
         });
         showToast('새 계좌·자산 항목이 등록되었습니다.');
       }
+      state.isDemoMode = false;
       resetAssetForm();
-      saveState();
+      saveState(true);
       renderAll();
     }
 
@@ -4978,7 +5011,8 @@
         const latestRec = nextHist[sortedM[sortedM.length - 1]];
         updatedAsset = Object.assign({}, a, {
           amount: latestRec.amount,
-          history: nextHist
+          history: nextHist,
+          updatedAt: Date.now()
         });
         return updatedAsset;
       });
@@ -4989,8 +5023,9 @@
         recTx = createReconcileTransactionIfNeeded(updatedAsset, prevKrw, newKrw, recDate);
       }
 
+      state.isDemoMode = false;
       closeMonthlyRecordModal();
-      saveState();
+      saveState(true);
       document.getElementById('assetTrendTargetSelect').value = assetId;
       renderAll();
       if (recTx) {
@@ -5178,8 +5213,10 @@
         mode: mode,
         linkedAssetId: linkedAssetId,
         targetAmount: Math.max(10000, Number(document.getElementById('goalAmountInput').value) || 10000000),
-        savedAmount: Math.max(0, Number(document.getElementById('goalSavedInput').value) || 0)
+        savedAmount: Math.max(0, Number(document.getElementById('goalSavedInput').value) || 0),
+        updatedAt: Date.now()
       };
+      state.isDemoMode = false;
 
       if (editId) {
         state.goals = state.goals.map(function (g) { return g.id === editId ? goalObj : g; });
@@ -5189,7 +5226,7 @@
         showToast('새 목표가 추가되었습니다.');
       }
       closeGoalModal();
-      saveState();
+      saveState(true);
       renderAll();
     }
 
@@ -5221,9 +5258,22 @@
       document.getElementById('confirmModal').classList.add('hidden');
     }
 
+    function markItemDeleted(itemId) {
+      if (!itemId) return;
+      if (!state.deletedIds || typeof state.deletedIds !== 'object') {
+        state.deletedIds = {};
+      }
+      state.deletedIds[itemId] = Date.now();
+    }
+
     function executeConfirmAction() {
       if (!pendingConfirm) return;
+      let shouldPush = false;
       if (pendingConfirm.actionType === 'clearDemo') {
+        (state.assets || []).forEach(function (a) { markItemDeleted(a.id); });
+        (state.transactions || []).forEach(function (t) { markItemDeleted(t.id); });
+        (state.tradeLogs || []).forEach(function (j) { markItemDeleted(j.id); });
+        (state.goals || []).forEach(function (g) { markItemDeleted(g.id); });
         state.isDemoMode = false;
         state.selectedMonth = getLocalTodayStr().slice(0, 7);
         state.journalMonth = getLocalTodayStr().slice(0, 7);
@@ -5236,26 +5286,36 @@
           targetDate: '2027-11',
           mode: 'networth',
           targetAmount: 500000000,
-          savedAmount: 0
+          savedAmount: 0,
+          updatedAt: Date.now()
         }];
+        delete state.deletedIds.goal_init;
         showToast('깨끗한 실제 장부로 초기화되었습니다!');
       } else if (pendingConfirm.actionType === 'deleteTx') {
         const targetTx = state.transactions.find(function (t) { return t.id === pendingConfirm.targetId; });
         const reverted = targetTx ? applyTxBalanceEffect(targetTx, -1) : false;
+        markItemDeleted(pendingConfirm.targetId);
         state.transactions = state.transactions.filter(function (t) { return t.id !== pendingConfirm.targetId; });
+        shouldPush = true;
         showToast(reverted ? '내역이 삭제되고 연동 계좌 잔액이 복구되었습니다.' : '내역이 삭제되었습니다.');
       } else if (pendingConfirm.actionType === 'deleteAsset') {
+        markItemDeleted(pendingConfirm.targetId);
         state.assets = state.assets.filter(function (a) { return a.id !== pendingConfirm.targetId; });
+        shouldPush = true;
         showToast('계좌 항목이 삭제되었습니다.');
       } else if (pendingConfirm.actionType === 'deleteGoal') {
+        markItemDeleted(pendingConfirm.targetId);
         state.goals = state.goals.filter(function (g) { return g.id !== pendingConfirm.targetId; });
+        shouldPush = true;
         showToast('목표 항목이 삭제되었습니다.');
       } else if (pendingConfirm.actionType === 'deleteJournal') {
+        markItemDeleted(pendingConfirm.targetId);
         state.tradeLogs = state.tradeLogs.filter(function (j) { return j.id !== pendingConfirm.targetId; });
+        shouldPush = true;
         showToast('매매일지가 삭제되었습니다.');
       }
       closeConfirmModal();
-      saveState();
+      saveState(shouldPush);
       renderAll();
     }
 
@@ -5269,7 +5329,7 @@
     }
 
     // ==========================================
-    // CLOUD REALTIME DB SYNC & EXPORT / IMPORT
+    // REAL-TIME AUTOMATIC CLOUD SYNC ENGINE (MULTI-DEVICE PULL-MERGE-PUSH + TOMBSTONES)
     // ==========================================
     function sanitizeFirebaseBaseUrl(raw) {
       const trimmed = String(raw || '').trim();
@@ -5293,7 +5353,82 @@
       return base + '/ledgers/' + encodeURIComponent(room) + '.json';
     }
 
-    function saveCloudSettings() {
+    function updateHeaderCloudIndicator() {
+      const cloudDot = document.getElementById('cloudStatusDot');
+      const cloudText = document.getElementById('cloudStatusText');
+      if (!cloudDot || !cloudText) return;
+
+      const hasEndpoint = Boolean(buildCloudEndpoint());
+      if (!hasEndpoint) {
+        cloudDot.className = 'inline-block w-2 h-2 rounded-full bg-slate-400';
+        cloudText.className = 'text-[11px] font-medium text-slate-400';
+        cloudText.textContent = '로컬 저장됨';
+        return;
+      }
+      if (cloudLiveStatus === 'syncing') {
+        cloudDot.className = 'inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+        cloudText.className = 'text-[11px] font-medium text-sky-300';
+        cloudText.textContent = '클라우드 자동 동기화 중...';
+        return;
+      }
+      if (cloudLiveStatus === 'offline') {
+        cloudDot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400';
+        cloudText.className = 'text-[11px] font-medium text-amber-300';
+        cloudText.textContent = '임시 로컬 저장 (연결 시 자동반영)';
+        return;
+      }
+      cloudDot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
+      cloudText.className = 'text-[11px] font-medium text-emerald-300';
+      const timeSuffix = state.lastCloudSyncLabel ? (' · ' + state.lastCloudSyncLabel) : '';
+      cloudText.textContent = (state.cloudAutoSync !== false ? '클라우드 자동 연결됨' : '클라우드 연결됨') + timeSuffix;
+    }
+
+    function toggleCloudAutoSync() {
+      const checked = document.getElementById('cloudAutoSyncToggle').checked;
+      state.cloudAutoSync = checked;
+      saveState(false);
+      renderAll();
+      if (checked) {
+        startCloudAutoPollLoop();
+        autoPullFromCloud(true);
+        showToast('실시간 자동 클라우드 동기화가 켜졌습니다.');
+      } else {
+        stopCloudAutoPollLoop();
+        showToast('수동 클라우드 동기화 모드로 전환되었습니다.');
+      }
+    }
+
+    function isDemoSampleId(idStr) {
+      return /^(demo_|goal_1$|goal_2$)/.test(String(idStr || ''));
+    }
+
+    function pruneDeletedIdsMap(rawMap) {
+      const cutoff = Date.now() - 120 * 24 * 60 * 60 * 1000; // keep 120 days of delete tombstones
+      const out = {};
+      if (!rawMap || typeof rawMap !== 'object') return out;
+      Object.keys(rawMap).forEach(function (k) {
+        const ts = Number(rawMap[k]) || 0;
+        if (ts > cutoff) out[k] = ts;
+      });
+      return out;
+    }
+
+    function isUserActivelyEditingForm() {
+      const active = document.activeElement;
+      if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) {
+        if (active.id !== 'ledgerMonthInput' && active.id !== 'ledgerAssetFilter' && active.id !== 'ledgerCategoryFilter') {
+          return true;
+        }
+      }
+      const modals = ['monthlyRecordModal', 'goalModal', 'confirmModal'];
+      for (let i = 0; i < modals.length; i++) {
+        const el = document.getElementById(modals[i]);
+        if (el && !el.classList.contains('hidden')) return true;
+      }
+      return false;
+    }
+
+    function saveCloudSettings(silentToast) {
       const rawInput = (document.getElementById('firebaseUrlInput').value || '').trim();
       const room = (document.getElementById('firebaseRoomInput').value || 'sw_yj_family').trim();
       const cleaned = sanitizeFirebaseBaseUrl(rawInput);
@@ -5312,17 +5447,186 @@
 
       state.cloudConfig = { url: cleaned, room: room || 'sw_yj_family' };
       document.getElementById('firebaseUrlInput').value = cleaned;
-      saveState();
+      saveState(false);
       renderAll();
-      msgEl.textContent = cleaned
-        ? '연결 설정 저장 완료 (' + cleaned + ' / 방 이름: ' + state.cloudConfig.room + ')'
-        : '클라우드 연결 주소가 비워졌습니다.';
-      showToast('동기화 연결 설정이 저장되었습니다.');
+      if (!silentToast) {
+        msgEl.textContent = cleaned
+          ? '연결 설정 저장 완료 (' + cleaned + ' / 방 이름: ' + state.cloudConfig.room + ')'
+          : '클라우드 연결 주소가 비워졌습니다.';
+        showToast('동기화 연결 설정이 저장되었습니다.');
+      }
       return true;
     }
 
+    async function handleSaveCloudSettingsClick() {
+      if (!saveCloudSettings(false)) return;
+      if (buildCloudEndpoint()) {
+        startCloudAutoPollLoop();
+        await pullFromCloud();
+      }
+    }
+
+    // Pull-Merge-Push automatic writer so concurrent edits on 4 devices never overwrite one another
+    function scheduleAutoCloudSync() {
+      if (state.isDemoMode || state.cloudAutoSync === false || !buildCloudEndpoint()) return;
+      if (cloudSyncDebounceTimer) clearTimeout(cloudSyncDebounceTimer);
+      cloudSyncDebounceTimer = setTimeout(function () {
+        runAutoCloudPushCycle();
+      }, 300);
+    }
+
+    async function runAutoCloudPushCycle() {
+      const endpoint = buildCloudEndpoint();
+      if (!endpoint || state.isDemoMode) return;
+      if (isCloudSyncInFlight) {
+        hasPendingCloudWrite = true;
+        return;
+      }
+
+      isCloudSyncInFlight = true;
+      cloudLiveStatus = 'syncing';
+      updateHeaderCloudIndicator();
+
+      try {
+        // Step 1: Fast pre-read from Firebase so any entry added seconds earlier on spouse's phone/laptop is merged first
+        try {
+          const getRes = await fetchWithTimeout(endpoint, 5000);
+          if (getRes && getRes.ok) {
+            const remoteData = await getRes.json();
+            if (remoteData && Array.isArray(remoteData.assets) && Array.isArray(remoteData.transactions)) {
+              mergeOrReplacePayload(remoteData, 'merge', true);
+            }
+          }
+        } catch (preReadErr) {
+          // Proceed with PUT if pre-read timed out
+        }
+
+        // Step 2: PUT merged state to Firebase
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(function () { ctrl.abort(); }, 7000) : null;
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: encodeSyncPayload(),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (tid) clearTimeout(tid);
+
+        if (!res.ok) throw new Error('HTTP_' + res.status);
+        const hm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        state.lastCloudSyncLabel = hm;
+        lastCloudPullAt = Date.now();
+        cloudLiveStatus = 'synced';
+        saveState(false);
+        updateHeaderCloudIndicator();
+        const msgEl = document.getElementById('cloudSyncMessage');
+        if (msgEl) {
+          msgEl.textContent = '실시간 자동 반영 완료 (' + hm + ') — 모든 휴대폰·노트북에 최신 내역이 공유되었습니다.';
+        }
+      } catch (err) {
+        cloudLiveStatus = 'offline';
+        updateHeaderCloudIndicator();
+      } finally {
+        isCloudSyncInFlight = false;
+        if (hasPendingCloudWrite) {
+          hasPendingCloudWrite = false;
+          scheduleAutoCloudSync();
+        }
+      }
+    }
+
+    async function autoPullFromCloud(forceEvenIfRecent) {
+      const endpoint = buildCloudEndpoint();
+      if (!endpoint || state.cloudAutoSync === false || isCloudSyncInFlight) return;
+      if (!forceEvenIfRecent && Date.now() - lastCloudPullAt < 4000) return;
+
+      isCloudSyncInFlight = true;
+      try {
+        const res = await fetchWithTimeout(endpoint, 5500);
+        if (!res || !res.ok) throw new Error('PULL_HTTP');
+        const data = await res.json();
+        lastCloudPullAt = Date.now();
+
+        if (!data) {
+          // Cloud room is empty, while this device already has real user data -> push automatically!
+          isCloudSyncInFlight = false;
+          if (!state.isDemoMode && (state.assets.length > 0 || state.transactions.length > 0)) {
+            scheduleAutoCloudSync();
+          }
+          return;
+        }
+
+        const beforeSig = JSON.stringify({
+          a: state.assets,
+          t: state.transactions,
+          g: state.goals,
+          j: state.tradeLogs,
+          d: state.deletedIds
+        });
+
+        const localWasReal = !state.isDemoMode;
+        const localCountBefore = (state.assets.length || 0) + (state.transactions.length || 0) + ((state.tradeLogs && state.tradeLogs.length) || 0);
+
+        mergeOrReplacePayload(data, 'merge', true);
+
+        const afterSig = JSON.stringify({
+          a: state.assets,
+          t: state.transactions,
+          g: state.goals,
+          j: state.tradeLogs,
+          d: state.deletedIds
+        });
+
+        const hm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        state.lastCloudSyncLabel = hm;
+        cloudLiveStatus = 'synced';
+        saveState(false);
+
+        if (beforeSig !== afterSig && !isUserActivelyEditingForm()) {
+          renderAll();
+        } else {
+          updateHeaderCloudIndicator();
+        }
+
+        const msgEl = document.getElementById('cloudSyncMessage');
+        if (msgEl) {
+          msgEl.textContent = '클라우드 최신 장부 자동 동기화됨 (' + hm + ')';
+        }
+
+        // If this device had unpushed local real entries not yet in cloud, push the merged superset back once
+        const remoteCount = ((data.assets && data.assets.length) || 0) + ((data.transactions && data.transactions.length) || 0) + ((data.tradeLogs && data.tradeLogs.length) || 0);
+        const mergedCount = (state.assets.length || 0) + (state.transactions.length || 0) + ((state.tradeLogs && state.tradeLogs.length) || 0);
+        if (localWasReal && localCountBefore > 0 && mergedCount > remoteCount) {
+          isCloudSyncInFlight = false;
+          scheduleAutoCloudSync();
+          return;
+        }
+      } catch (err) {
+        // Silent in background preview or temporary offline state
+      } finally {
+        isCloudSyncInFlight = false;
+      }
+    }
+
+    function startCloudAutoPollLoop() {
+      stopCloudAutoPollLoop();
+      if (state.cloudAutoSync === false || !buildCloudEndpoint()) return;
+      cloudAutoPollIntervalId = setInterval(function () {
+        if (document.visibilityState === 'visible' && !isUserActivelyEditingForm()) {
+          autoPullFromCloud(false);
+        }
+      }, 20000);
+    }
+
+    function stopCloudAutoPollLoop() {
+      if (cloudAutoPollIntervalId) {
+        clearInterval(cloudAutoPollIntervalId);
+        cloudAutoPollIntervalId = null;
+      }
+    }
+
     async function pushToCloud() {
-      if (!saveCloudSettings()) return;
+      if (!saveCloudSettings(true)) return;
       const endpoint = buildCloudEndpoint();
       if (!endpoint) {
         showToast('먼저 공유 데이터베이스 주소(https://...)를 입력해 주세요.');
@@ -5330,34 +5634,58 @@
       }
       const msgEl = document.getElementById('cloudSyncMessage');
       msgEl.textContent = '클라우드에 장부를 업로드하는 중입니다...';
+      cloudLiveStatus = 'syncing';
+      updateHeaderCloudIndicator();
       try {
+        // Merge remote first so manual upload also preserves spouse's latest additions
+        try {
+          const preRes = await fetchWithTimeout(endpoint, 5000);
+          if (preRes && preRes.ok) {
+            const preData = await preRes.json();
+            if (preData && Array.isArray(preData.assets) && Array.isArray(preData.transactions)) {
+              mergeOrReplacePayload(preData, 'merge', true);
+            }
+          }
+        } catch (ignorePre) {}
+
+        state.isDemoMode = false;
         const res = await fetch(endpoint, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: encodeSyncPayload()
         });
         if (res.status === 401 || res.status === 403) {
+          cloudLiveStatus = 'offline';
+          updateHeaderCloudIndicator();
           msgEl.textContent = '권한 거부(401): Firebase [규칙] 탭의 암호 이름과 방 이름(' + state.cloudConfig.room + ') 일치 여부를 확인해 주세요.';
           showToast('보안 규칙의 방 이름 일치 여부를 확인해 주세요.');
           return;
         }
         if (res.status === 404) {
+          cloudLiveStatus = 'offline';
+          updateHeaderCloudIndicator();
           msgEl.textContent = '주소 오류(404): Realtime Database 주소가 맞는지 확인해 주세요.';
           showToast('데이터베이스 주소를 다시 확인해 주세요.');
           return;
         }
         if (!res.ok) throw new Error('HTTP_' + res.status);
-        const nowStr = new Date().toLocaleTimeString('ko-KR');
-        msgEl.textContent = '업로드 성공 (' + nowStr + ')! 이제 유진☆ 아이폰이나 다른 기기에서 [클라우드에서 최신 장부 불러오기]를 누르면 똑같이 반영됩니다.';
-        showToast('클라우드에 최신 장부를 올렸습니다!');
+        const hm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        state.lastCloudSyncLabel = hm;
+        cloudLiveStatus = 'synced';
+        saveState(false);
+        renderAll();
+        msgEl.textContent = '업로드 완료 (' + hm + ')! 다른 휴대폰·노트북에서도 앱을 열면 자동으로 최신 내역이 반영됩니다.';
+        showToast('클라우드에 최신 장부를 반영했습니다!');
       } catch (err) {
+        cloudLiveStatus = 'offline';
+        updateHeaderCloudIndicator();
         msgEl.textContent = '현재 미리보기 화면에서는 외부 개인 서버 전송이 제한되어 있습니다. 위의 [깃허브 배포용 앱 파일(index.html) 내려받기]로 파일을 받아 배포 주소에서 실행해 주세요!';
         showToast('배포용 index.html 파일을 내려받아 반영해 주세요!');
       }
     }
 
     async function pullFromCloud() {
-      if (!saveCloudSettings()) return;
+      if (!saveCloudSettings(true)) return;
       const endpoint = buildCloudEndpoint();
       if (!endpoint) {
         showToast('먼저 공유 데이터베이스 주소(https://...)를 입력해 주세요.');
@@ -5365,9 +5693,13 @@
       }
       const msgEl = document.getElementById('cloudSyncMessage');
       msgEl.textContent = '클라우드에서 최신 장부를 불러오는 중입니다...';
+      cloudLiveStatus = 'syncing';
+      updateHeaderCloudIndicator();
       try {
         const res = await fetch(endpoint);
         if (res.status === 401 || res.status === 403) {
+          cloudLiveStatus = 'offline';
+          updateHeaderCloudIndicator();
           msgEl.textContent = '권한 거부(401): 방 이름(' + state.cloudConfig.room + ') 일치 여부를 확인해 주세요.';
           showToast('방 이름 일치 여부를 확인해 주세요.');
           return;
@@ -5375,21 +5707,34 @@
         if (!res.ok) throw new Error('HTTP_' + res.status);
         const data = await res.json();
         if (!data) {
-          msgEl.textContent = '연결 성공! 아직 클라우드에 올라간 장부가 없으니 먼저 [내 장부를 클라우드에 올리기]를 눌러 주세요.';
-          showToast('연결 성공! 먼저 장부를 한 번 올려 주세요.');
+          cloudLiveStatus = 'synced';
+          updateHeaderCloudIndicator();
+          if (!state.isDemoMode && (state.assets.length > 0 || state.transactions.length > 0)) {
+            await pushToCloud();
+            return;
+          }
+          msgEl.textContent = '연결 성공! 클라우드 방이 준비되었습니다. 이제 내역을 작성하고 저장하면 자동으로 클라우드에 올라갑니다.';
+          showToast('클라우드 연결 완료! 이제 저장 시 자동 동기화됩니다.');
           return;
         }
-        mergeOrReplacePayload(data, 'merge');
-        const nowStr = new Date().toLocaleTimeString('ko-KR');
-        msgEl.textContent = '클라우드 동기화 완료 (' + nowStr + ') — 자산·가계부·매매일지가 최신 상태로 합쳐졌습니다.';
+        mergeOrReplacePayload(data, 'merge', false);
+        const hm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        state.lastCloudSyncLabel = hm;
+        lastCloudPullAt = Date.now();
+        cloudLiveStatus = 'synced';
+        saveState(false);
+        renderAll();
+        msgEl.textContent = '클라우드 동기화 완료 (' + hm + ') — 이제부터 내역 저장·수정·삭제 시 자동으로 동기화됩니다.';
       } catch (err) {
+        cloudLiveStatus = 'offline';
+        updateHeaderCloudIndicator();
         msgEl.textContent = '현재 미리보기 화면에서는 외부 개인 서버 연결이 제한됩니다.';
         showToast('실제 배포 주소에서 실행해 주세요!');
       }
     }
 
     function downloadStandaloneHtml() {
-      saveCloudSettings();
+      saveCloudSettings(true);
       const dbUrl = (state.cloudConfig && state.cloudConfig.url) || '';
       fetchStandaloneSourceAndDownload(dbUrl);
     }
@@ -5423,9 +5768,13 @@
     }
 
     function encodeSyncPayload() {
+      state.deletedIds = pruneDeletedIdsMap(state.deletedIds);
       const payload = {
-        v: 4,
+        v: 5,
+        isDemoMode: Boolean(state.isDemoMode),
         exportedAt: new Date().toISOString(),
+        updatedAt: Date.now(),
+        deletedIds: state.deletedIds,
         exchangeRates: state.exchangeRates,
         goals: state.goals,
         assets: state.assets,
@@ -5479,26 +5828,86 @@
     }
 
     function mergeAssetHistories(existingAsset, incomingAsset) {
-      const mergedHist = Object.assign({}, (existingAsset && existingAsset.history) || {}, (incomingAsset && incomingAsset.history) || {});
-      return ensureAssetHistory(Object.assign({}, existingAsset || {}, incomingAsset, { history: mergedHist }), state.exchangeRates, state.selectedMonth);
+      if (!existingAsset) return ensureAssetHistory(incomingAsset, state.exchangeRates, state.selectedMonth);
+      if (!incomingAsset) return ensureAssetHistory(existingAsset, state.exchangeRates, state.selectedMonth);
+
+      const localTs = Number(existingAsset.updatedAt) || 0;
+      const remoteTs = Number(incomingAsset.updatedAt) || 0;
+      const newer = remoteTs >= localTs ? incomingAsset : existingAsset;
+      const older = remoteTs >= localTs ? existingAsset : incomingAsset;
+      const mergedHist = Object.assign({}, older.history || {}, newer.history || {});
+      return ensureAssetHistory(
+        Object.assign({}, older, newer, { history: mergedHist, amount: newer.amount }),
+        state.exchangeRates,
+        state.selectedMonth
+      );
     }
 
-    function mergeOrReplacePayload(incoming, mode) {
+    function pickNewerRecord(localRec, remoteRec) {
+      if (!localRec) return remoteRec;
+      if (!remoteRec) return localRec;
+      const localTs = Number(localRec.updatedAt) || 0;
+      const remoteTs = Number(remoteRec.updatedAt) || 0;
+      return remoteTs >= localTs ? remoteRec : localRec;
+    }
+
+    function mergeOrReplacePayload(incoming, mode, silentMode) {
       if (!incoming || !Array.isArray(incoming.assets) || !Array.isArray(incoming.transactions)) {
-        showToast('올바른 자산·가계부 데이터 형식이 아닙니다.');
+        if (!silentMode) showToast('올바른 자산·가계부 데이터 형식이 아닙니다.');
         return;
       }
-      state.isDemoMode = false;
-      if (incoming.exchangeRates && typeof incoming.exchangeRates === 'object') {
-        state.exchangeRates = Object.assign({}, DEFAULT_FX_RATES, incoming.exchangeRates);
-      } else if (incoming.usdKrwRate) {
-        state.exchangeRates.USD = Number(incoming.usdKrwRate) || DEFAULT_FX_RATES.USD;
+
+      // Union delete tombstones from both devices so deleted records never resurrect
+      const mergedDeleted = pruneDeletedIdsMap(state.deletedIds);
+      if (incoming.deletedIds && typeof incoming.deletedIds === 'object') {
+        Object.keys(incoming.deletedIds).forEach(function (id) {
+          const rTs = Number(incoming.deletedIds[id]) || 0;
+          if (rTs > (mergedDeleted[id] || 0)) mergedDeleted[id] = rTs;
+        });
+      }
+      state.deletedIds = mergedDeleted;
+
+      function isKilledByTombstone(item) {
+        if (!item || !item.id) return true;
+        const delTs = mergedDeleted[item.id];
+        if (!delTs) return false;
+        const itemTs = Number(item.updatedAt) || 0;
+        return delTs >= itemTs;
       }
 
-      const normAssets = incoming.assets.map(function (a) {
+      // If this device was still on fresh [예시] demo data (e.g., new laptop/phone), clear demo items before loading real ledger!
+      const incomingIsReal = incoming.isDemoMode === false ||
+        incoming.assets.some(function (a) { return !isDemoSampleId(a.id); }) ||
+        incoming.transactions.some(function (t) { return !isDemoSampleId(t.id); });
+
+      if (state.isDemoMode && incomingIsReal) {
+        state.assets = [];
+        state.transactions = [];
+        state.tradeLogs = [];
+        state.goals = [];
+      }
+      state.isDemoMode = false;
+
+      if (incoming.exchangeRates && typeof incoming.exchangeRates === 'object') {
+        const localFxTs = Number(state.exchangeRates && state.exchangeRates.updatedAt) || 0;
+        const remoteFxTs = Number(incoming.exchangeRates.updatedAt) || 0;
+        const remoteDate = String(incoming.exchangeRates.updatedDate || '');
+        const localDate = String((state.exchangeRates && state.exchangeRates.updatedDate) || '');
+        if (remoteFxTs > localFxTs || (remoteDate > localDate && localDate !== '직접 입력')) {
+          state.exchangeRates = Object.assign({}, DEFAULT_FX_RATES, incoming.exchangeRates);
+        }
+      }
+
+      const filterReal = function (item) {
+        if (isKilledByTombstone(item)) return false;
+        if (incomingIsReal && isDemoSampleId(item.id)) return false;
+        return true;
+      };
+
+      const normAssets = incoming.assets.filter(filterReal).map(function (a) {
         return ensureAssetHistory(a, state.exchangeRates, state.selectedMonth);
       });
-      const normTx = incoming.transactions.map(function (t) {
+      const normTx = incoming.transactions.filter(filterReal).map(function (t) {
         const mappedCat = t.type === 'expense' ? mapLegacyExpenseCategory(t.category, t.merchant) : t.category;
         return Object.assign({}, t, {
           owner: normalizeOwnerName(t.owner),
@@ -5509,44 +5918,56 @@
           memo: typeof t.memo === 'string' ? t.memo : ''
         });
       });
-      const normGoals = Array.isArray(incoming.goals) ? incoming.goals : state.goals;
-      const normLogs = Array.isArray(incoming.tradeLogs)
+      const normGoals = (Array.isArray(incoming.goals) ? incoming.goals : state.goals).filter(filterReal);
+      const normLogs = (Array.isArray(incoming.tradeLogs)
         ? incoming.tradeLogs.map(function (j) { return Object.assign({}, j, { owner: normalizeOwnerName(j.owner) }); })
-        : (state.tradeLogs || []);
+        : (state.tradeLogs || [])).filter(filterReal);
 
       if (mode === 'replace') {
         state.assets = normAssets;
         state.transactions = normTx;
         state.goals = normGoals;
         state.tradeLogs = normLogs;
-        showToast('전달받은 데이터로 전체 덮어쓰기 완료!');
+        if (!silentMode) showToast('전달받은 데이터로 전체 덮어쓰기 완료!');
       } else {
         const assetMap = {};
-        state.assets.forEach(function (a) { assetMap[a.id] = a; });
+        state.assets.filter(filterReal).forEach(function (a) { assetMap[a.id] = a; });
         normAssets.forEach(function (a) {
           assetMap[a.id] = mergeAssetHistories(assetMap[a.id], a);
         });
         state.assets = Object.values(assetMap);
 
         const txMap = {};
-        state.transactions.forEach(function (t) { txMap[t.id] = t; });
-        normTx.forEach(function (t) { txMap[t.id] = t; });
+        state.transactions.filter(filterReal).forEach(function (t) { txMap[t.id] = t; });
+        normTx.forEach(function (t) {
+          txMap[t.id] = pickNewerRecord(txMap[t.id], t);
+        });
         state.transactions = Object.values(txMap);
 
         const goalMap = {};
-        state.goals.forEach(function (g) { goalMap[g.id] = g; });
-        normGoals.forEach(function (g) { goalMap[g.id] = g; });
+        state.goals.filter(filterReal).forEach(function (g) { goalMap[g.id] = g; });
+        normGoals.forEach(function (g) {
+          goalMap[g.id] = pickNewerRecord(goalMap[g.id], g);
+        });
         state.goals = Object.values(goalMap);
 
         const logMap = {};
-        (state.tradeLogs || []).forEach(function (j) { logMap[j.id] = j; });
-        normLogs.forEach(function (j) { logMap[j.id] = j; });
+        (state.tradeLogs || []).filter(filterReal).forEach(function (j) { logMap[j.id] = j; });
+        normLogs.forEach(function (j) {
+          logMap[j.id] = pickNewerRecord(logMap[j.id], j);
+        });
         state.tradeLogs = Object.values(logMap);
 
-        showToast('자산·가계부·매매일지가 중복 없이 병합되었습니다!');
+        if (!silentMode) showToast('자산·가계부·매매일지가 최신 상태로 동기화되었습니다!');
       }
-      saveState();
-      renderAll();
+
+      if (!silentMode) {
+        // Manual JSON file or KakaoTalk code merge should also propagate to Cloud if connected
+        saveState(true);
+        renderAll();
+      } else {
+        saveState(false);
+      }
     }
 
     function handleJsonFileImport(e) {
@@ -5635,6 +6056,34 @@
       }
       refreshMarketQuotes(false);
       startMarketAutoPoll();
+
+      // Automatic multi-device cloud sync on app open, tab focus/wakeup, form entry, and 20s live background check
+      if (buildCloudEndpoint() && state.cloudAutoSync !== false) {
+        autoPullFromCloud(true);
+        startCloudAutoPollLoop();
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && state.cloudAutoSync !== false) {
+          autoPullFromCloud(false);
+        }
+      });
+
+      window.addEventListener('focus', function () {
+        if (state.cloudAutoSync !== false) {
+          autoPullFromCloud(false);
+        }
+      });
+
+      // Pre-refresh latest account balances when user starts typing a transaction on phone or laptop
+      const txFormEl = document.getElementById('txForm');
+      if (txFormEl) {
+        txFormEl.addEventListener('focusin', function () {
+          if (state.cloudAutoSync !== false && Date.now() - lastCloudPullAt > 8000) {
+            autoPullFromCloud(false);
+          }
+        });
+      }
     });
   </script>
 </body>
