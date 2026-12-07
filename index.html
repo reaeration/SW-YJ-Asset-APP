@@ -754,9 +754,10 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-sm md:text-base font-bold text-slate-900">부부 휴대폰·노트북 실시간 자동 클라우드 동기화</h2>
+                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v2.6 실시간동기화</span>
                 <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
               </div>
-              <p class="text-xs text-slate-600 mt-0.5">처음 한 번만 연결 주소를 저장해 두면 앱을 열 때 최신 장부를 자동 불러오고, 저장·수정·삭제할 때마다 모든 기기에 자동 반영됩니다.</p>
+              <p class="text-xs text-slate-600 mt-0.5">최초 1회 연결 주소 저장만 해두면 저장·수정·삭제 즉시 클라우드에 자동 업로드되고, 다른 기기에서는 새로고침 즉시 또는 켜 둔 상태에서 8초마다 자동 반영됩니다.</p>
             </div>
           </div>
           <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl">
@@ -768,11 +769,11 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           <div class="md:col-span-2">
             <label for="firebaseUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">공유 데이터베이스 주소 (Firebase Realtime DB URL)</label>
-            <input type="url" id="firebaseUrlInput" placeholder="예: https://our-family-asset-default-rtdb.firebaseio.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
+            <input type="url" id="firebaseUrlInput" onchange="saveCloudSettings(true)" placeholder="예: https://our-family-asset-default-rtdb.firebaseio.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
           </div>
           <div>
             <label for="firebaseRoomInput" class="block text-xs font-semibold text-slate-700 mb-1">부부 전용 방 이름 (암호키 역할)</label>
-            <input type="text" id="firebaseRoomInput" placeholder="예: sw_yj_9812" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
+            <input type="text" id="firebaseRoomInput" onchange="saveCloudSettings(true)" placeholder="예: sw_yj_9812" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">
           </div>
         </div>
 
@@ -782,53 +783,7 @@
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">내 장부를 클라우드에 올리기</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 업데이트 시 위 보라색 버튼으로 새 index.html을 내려받아 깃허브 저장소에 덮어쓰기 업로드하면 두 분 휴대폰에 새 기능이 반영됩니다.</p>
-      </section>
-
-      <!-- Manual File / KakaoTalk Code Sync & Excel Export -->
-      <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">수동 데이터 백업 · 카카오톡 병합 · 엑셀 내보내기</h3>
-            <p class="text-xs text-slate-600 mt-0.5">백업 파일 저장 및 가계부 엑셀(CSV) 내려받기를 지원합니다.</p>
-          </div>
-          <button type="button" id="restoreDemoBtn" onclick="restoreDemoData()" class="hidden text-xs font-medium text-slate-500 underline">예시 데이터 다시 불러오기</button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <i data-lucide="file-json" class="w-4 h-4 text-sky-600"></i>
-              <span>백업 파일(.json) 및 엑셀(.csv) 관리</span>
-            </h4>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" onclick="exportJsonFile()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">내 데이터 파일 저장</button>
-              <label for="importJsonInput" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 transition cursor-pointer">배우자 파일 불러와 병합</label>
-              <input type="file" id="importJsonInput" accept=".json,application/json" onchange="handleJsonFileImport(event)" class="hidden">
-              <button type="button" onclick="exportLedgerCsv()" class="px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition">가계부 엑셀(CSV) 저장</button>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <i data-lucide="share-2" class="w-4 h-4 text-emerald-600"></i>
-              <span>카카오톡 동기화 코드 복사·붙여넣기</span>
-            </h4>
-            <p class="text-xs text-slate-500">코드 복사 후 카카오톡으로 보내고 아래 칸에 붙여넣으면 두 사람 내역이 합쳐집니다.</p>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" onclick="copySyncCode()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">내 동기화 코드 복사</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-2 pt-1">
-          <label for="syncCodeTextarea" class="block text-xs font-semibold text-slate-700">배우자에게 받은 동기화 코드 붙여넣기:</label>
-          <textarea id="syncCodeTextarea" rows="2" placeholder="여기에 배우자가 보낸 동기화 코드를 붙여넣으세요" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono"></textarea>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="applySyncCode('merge')" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-700 transition">기존 내역과 똑똑하게 병합하기</button>
-            <button type="button" onclick="applySyncCode('replace')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">코드 내용으로 전체 덮어쓰기</button>
-          </div>
-        </div>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">위 보라색 버튼으로 새 index.html을 내려받아 깃허브에 덮어쓰기 업로드한 뒤, 휴대폰과 노트북에서 새로고침하여 [v2.6 실시간동기화] 배지가 보이면 자동 동기화가 작동합니다.</p>
       </section>
     </div>
 
@@ -1935,11 +1890,13 @@
       return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    async function fetchWithTimeout(url, timeoutMs) {
+    async function fetchWithTimeout(url, timeoutMs, customOpts) {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const tid = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 6000) : null;
+      const opts = Object.assign({}, customOpts || {});
+      if (ctrl) opts.signal = ctrl.signal;
       try {
-        const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+        const res = await fetch(url, opts);
         return res;
       } finally {
         if (tid) clearTimeout(tid);
@@ -3002,13 +2959,9 @@
     // ==========================================
     function renderAll() {
       const demoBanner = document.getElementById('demoBanner');
-      const restoreBtn = document.getElementById('restoreDemoBtn');
-      if (state.isDemoMode) {
-        demoBanner.classList.remove('hidden');
-        restoreBtn.classList.add('hidden');
-      } else {
-        demoBanner.classList.add('hidden');
-        restoreBtn.classList.remove('hidden');
+      if (demoBanner) {
+        if (state.isDemoMode) demoBanner.classList.remove('hidden');
+        else demoBanner.classList.add('hidden');
       }
 
       const fx = state.exchangeRates || DEFAULT_FX_RATES;
@@ -3026,13 +2979,13 @@
       populateTxAssetDropdowns(true);
 
       const monthInput = document.getElementById('ledgerMonthInput');
-      if (monthInput.value !== state.selectedMonth) {
+      if (monthInput && document.activeElement !== monthInput && monthInput.value !== state.selectedMonth) {
         monthInput.value = state.selectedMonth;
       }
 
       const jrMonthInput = document.getElementById('journalMonthInput');
-      if (jrMonthInput && jrMonthInput.value !== state.journalMonth) {
-        jrMonthInput.value = state.journalMonth || '2026-11';
+      if (jrMonthInput && document.activeElement !== jrMonthInput && jrMonthInput.value !== state.journalMonth) {
+        jrMonthInput.value = state.journalMonth || '2026-12';
       }
 
       const autoToggleEl = document.getElementById('cloudAutoSyncToggle');
@@ -4131,7 +4084,7 @@
 
     function populateLedgerCategoryFilter() {
       const catEl = document.getElementById('ledgerCategoryFilter');
-      if (!catEl) return;
+      if (!catEl || document.activeElement === catEl) return;
       const prev = catEl.value || 'ALL';
       const activeType = state.ledgerTypeTab || 'all';
 
@@ -4186,14 +4139,18 @@
         targetToAssetId = '';
       }
 
-      // Strictly show ONLY 입출금통장 & 충전 페이류 in payment/withdrawal dropdown
-      selEl.innerHTML = buildRegisteredAssetOptionsHtml(targetAssetId, '미선택 (계좌 잔액 변동 없음)', true);
-      selEl.value = targetAssetId || '';
-
-      toSelEl.innerHTML = buildRegisteredAssetOptionsHtml(targetToAssetId, '외부 계좌 송금 (출금 계좌만 차감)', false);
-      toSelEl.value = targetToAssetId || '';
-
-      populateLedgerAssetFilter();
+      // Strictly show ONLY 입출금통장 & 충전 페이류 in payment/withdrawal dropdown (skip rebuilding an actively open select)
+      if (!preserveSelection || document.activeElement !== selEl) {
+        selEl.innerHTML = buildRegisteredAssetOptionsHtml(targetAssetId, '미선택 (계좌 잔액 변동 없음)', true);
+        selEl.value = targetAssetId || '';
+      }
+      if (!preserveSelection || document.activeElement !== toSelEl) {
+        toSelEl.innerHTML = buildRegisteredAssetOptionsHtml(targetToAssetId, '외부 계좌 송금 (출금 계좌만 차감)', false);
+        toSelEl.value = targetToAssetId || '';
+      }
+      if (document.activeElement !== document.getElementById('ledgerAssetFilter')) {
+        populateLedgerAssetFilter();
+      }
     }
 
     function handleTxOwnerChange() {
@@ -5319,14 +5276,7 @@
       renderAll();
     }
 
-    function restoreDemoData() {
-      const savedCloud = state.cloudConfig;
-      state = createDemoState();
-      if (savedCloud) state.cloudConfig = savedCloud;
-      saveState();
-      renderAll();
-      showToast('예시 미리보기 데이터를 다시 불러왔습니다.');
-    }
+
 
     // ==========================================
     // REAL-TIME AUTOMATIC CLOUD SYNC ENGINE (MULTI-DEVICE PULL-MERGE-PUSH + TOMBSTONES)
@@ -5346,9 +5296,18 @@
     }
 
     function buildCloudEndpoint() {
-      const base = sanitizeFirebaseBaseUrl((state.cloudConfig && state.cloudConfig.url) || PRECONFIGURED_DB_URL);
+      let rawUrl = (state.cloudConfig && state.cloudConfig.url) || '';
+      if (!rawUrl) {
+        const urlEl = document.getElementById('firebaseUrlInput');
+        if (urlEl && urlEl.value) rawUrl = urlEl.value;
+      }
+      const base = sanitizeFirebaseBaseUrl(rawUrl || PRECONFIGURED_DB_URL);
       if (!base || base === 'CONSOLE_URL_ERROR') return null;
-      const room = ((state.cloudConfig && state.cloudConfig.room) || 'sw_yj_family').trim();
+
+      let room = (state.cloudConfig && state.cloudConfig.room) || '';
+      const roomEl = document.getElementById('firebaseRoomInput');
+      if (!room && roomEl && roomEl.value) room = roomEl.value;
+      room = (room || 'sw_yj_family').trim();
       if (!room) return null;
       return base + '/ledgers/' + encodeURIComponent(room) + '.json';
     }
@@ -5466,13 +5425,14 @@
       }
     }
 
-    // Pull-Merge-Push automatic writer so concurrent edits on 4 devices never overwrite one another
+    // Immediate Pull-Merge-Push automatic writer (zero artificial delay, cache: 'no-store', keepalive PUT)
     function scheduleAutoCloudSync() {
       if (state.isDemoMode || state.cloudAutoSync === false || !buildCloudEndpoint()) return;
-      if (cloudSyncDebounceTimer) clearTimeout(cloudSyncDebounceTimer);
-      cloudSyncDebounceTimer = setTimeout(function () {
-        runAutoCloudPushCycle();
-      }, 300);
+      if (cloudSyncDebounceTimer) {
+        clearTimeout(cloudSyncDebounceTimer);
+        cloudSyncDebounceTimer = null;
+      }
+      runAutoCloudPushCycle();
     }
 
     async function runAutoCloudPushCycle() {
@@ -5488,9 +5448,9 @@
       updateHeaderCloudIndicator();
 
       try {
-        // Step 1: Fast pre-read from Firebase so any entry added seconds earlier on spouse's phone/laptop is merged first
+        // Step 1: Uncached pre-read (cache: 'no-store') so entries added on spouse's phone/laptop are merged before PUT
         try {
-          const getRes = await fetchWithTimeout(endpoint, 5000);
+          const getRes = await fetchWithTimeout(endpoint, 3000, { cache: 'no-store' });
           if (getRes && getRes.ok) {
             const remoteData = await getRes.json();
             if (remoteData && Array.isArray(remoteData.assets) && Array.isArray(remoteData.transactions)) {
@@ -5498,30 +5458,42 @@
             }
           }
         } catch (preReadErr) {
-          // Proceed with PUT if pre-read timed out
+          // Proceed directly with PUT if pre-read timed out
         }
 
-        // Step 2: PUT merged state to Firebase
+        // Step 2: Immediate PUT to Firebase (keepalive: true when < 60KB so mobile tab close/lock never aborts upload)
+        const payloadBody = encodeSyncPayload();
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const tid = ctrl ? setTimeout(function () { ctrl.abort(); }, 7000) : null;
-        const res = await fetch(endpoint, {
+        const putOpts = {
           method: 'PUT',
+          cache: 'no-store',
           headers: { 'Content-Type': 'application/json' },
-          body: encodeSyncPayload(),
-          signal: ctrl ? ctrl.signal : undefined
-        });
+          body: payloadBody
+        };
+        if (ctrl) putOpts.signal = ctrl.signal;
+        if (payloadBody.length < 60000) putOpts.keepalive = true;
+
+        const res = await fetch(endpoint, putOpts);
         if (tid) clearTimeout(tid);
 
+        if (res.status === 401 || res.status === 403 || res.status === 404) {
+          cloudLiveStatus = 'offline';
+          updateHeaderCloudIndicator();
+          showToast('클라우드 자동 반영 오류(' + res.status + '): 동기화 탭의 주소·방 이름을 확인해 주세요.');
+          return;
+        }
         if (!res.ok) throw new Error('HTTP_' + res.status);
-        const hm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+
+        const hm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         state.lastCloudSyncLabel = hm;
         lastCloudPullAt = Date.now();
         cloudLiveStatus = 'synced';
         saveState(false);
-        updateHeaderCloudIndicator();
+        renderAll();
         const msgEl = document.getElementById('cloudSyncMessage');
         if (msgEl) {
-          msgEl.textContent = '실시간 자동 반영 완료 (' + hm + ') — 모든 휴대폰·노트북에 최신 내역이 공유되었습니다.';
+          msgEl.textContent = '실시간 자동 업로드 완료 (' + hm + ') — 다른 휴대폰·노트북에도 자동 반영됩니다.';
         }
       } catch (err) {
         cloudLiveStatus = 'offline';
@@ -5530,25 +5502,26 @@
         isCloudSyncInFlight = false;
         if (hasPendingCloudWrite) {
           hasPendingCloudWrite = false;
-          scheduleAutoCloudSync();
+          runAutoCloudPushCycle();
         }
       }
     }
 
     async function autoPullFromCloud(forceEvenIfRecent) {
       const endpoint = buildCloudEndpoint();
-      if (!endpoint || state.cloudAutoSync === false || isCloudSyncInFlight) return;
-      if (!forceEvenIfRecent && Date.now() - lastCloudPullAt < 4000) return;
+      if (!endpoint || state.cloudAutoSync === false) return;
+      if (isCloudSyncInFlight) return;
+      if (!forceEvenIfRecent && Date.now() - lastCloudPullAt < 2500) return;
 
       isCloudSyncInFlight = true;
       try {
-        const res = await fetchWithTimeout(endpoint, 5500);
+        // cache: 'no-store' guarantees Chrome/Safari NEVER return a stale cached .json on F5 refresh or 8s background poll!
+        const res = await fetchWithTimeout(endpoint, 5000, { cache: 'no-store' });
         if (!res || !res.ok) throw new Error('PULL_HTTP');
         const data = await res.json();
         lastCloudPullAt = Date.now();
 
         if (!data) {
-          // Cloud room is empty, while this device already has real user data -> push automatically!
           isCloudSyncInFlight = false;
           if (!state.isDemoMode && (state.assets.length > 0 || state.transactions.length > 0)) {
             scheduleAutoCloudSync();
@@ -5577,12 +5550,13 @@
           d: state.deletedIds
         });
 
-        const hm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        const hm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         state.lastCloudSyncLabel = hm;
         cloudLiveStatus = 'synced';
         saveState(false);
 
-        if (beforeSig !== afterSig && !isUserActivelyEditingForm()) {
+        // Always re-render immediately when cloud data changed (focused text inputs are individually protected!)
+        if (beforeSig !== afterSig) {
           renderAll();
         } else {
           updateHeaderCloudIndicator();
@@ -5590,7 +5564,7 @@
 
         const msgEl = document.getElementById('cloudSyncMessage');
         if (msgEl) {
-          msgEl.textContent = '클라우드 최신 장부 자동 동기화됨 (' + hm + ')';
+          msgEl.textContent = '클라우드 최신 장부 실시간 동기화됨 (' + hm + ')';
         }
 
         // If this device had unpushed local real entries not yet in cloud, push the merged superset back once
@@ -5598,13 +5572,17 @@
         const mergedCount = (state.assets.length || 0) + (state.transactions.length || 0) + ((state.tradeLogs && state.tradeLogs.length) || 0);
         if (localWasReal && localCountBefore > 0 && mergedCount > remoteCount) {
           isCloudSyncInFlight = false;
-          scheduleAutoCloudSync();
+          runAutoCloudPushCycle();
           return;
         }
       } catch (err) {
         // Silent in background preview or temporary offline state
       } finally {
         isCloudSyncInFlight = false;
+        if (hasPendingCloudWrite) {
+          hasPendingCloudWrite = false;
+          runAutoCloudPushCycle();
+        }
       }
     }
 
@@ -5612,10 +5590,10 @@
       stopCloudAutoPollLoop();
       if (state.cloudAutoSync === false || !buildCloudEndpoint()) return;
       cloudAutoPollIntervalId = setInterval(function () {
-        if (document.visibilityState === 'visible' && !isUserActivelyEditingForm()) {
+        if (document.visibilityState === 'visible') {
           autoPullFromCloud(false);
         }
-      }, 20000);
+      }, 8000);
     }
 
     function stopCloudAutoPollLoop() {
@@ -5639,7 +5617,7 @@
       try {
         // Merge remote first so manual upload also preserves spouse's latest additions
         try {
-          const preRes = await fetchWithTimeout(endpoint, 5000);
+          const preRes = await fetchWithTimeout(endpoint, 4000, { cache: 'no-store' });
           if (preRes && preRes.ok) {
             const preData = await preRes.json();
             if (preData && Array.isArray(preData.assets) && Array.isArray(preData.transactions)) {
@@ -5696,7 +5674,7 @@
       cloudLiveStatus = 'syncing';
       updateHeaderCloudIndicator();
       try {
-        const res = await fetch(endpoint);
+        const res = await fetch(endpoint, { cache: 'no-store' });
         if (res.status === 401 || res.status === 403) {
           cloudLiveStatus = 'offline';
           updateHeaderCloudIndicator();
@@ -5784,48 +5762,7 @@
       return JSON.stringify(payload, null, 2);
     }
 
-    function exportJsonFile() {
-      const json = encodeSyncPayload();
-      const blob = new Blob([json], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = '승원유진_자산가계부_백업_' + state.selectedMonth + '.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('백업 파일이 저장되었습니다!');
-    }
 
-    function exportLedgerCsv() {
-      const header = ['날짜', '작성자', '구분', '카테고리', '사용처_내용', '결제수단', '메모', '금액(원)'];
-      const rows = state.transactions.map(function (t) {
-        const typeKor = t.type === 'income' ? '수입' : (t.type === 'transfer' ? '송금' : '지출');
-        const payStr = resolveTxPaymentDisplay(t);
-        return [
-          t.date || '',
-          t.owner || '',
-          typeKor,
-          t.category || '',
-          '"' + String(t.merchant || '').replace(/"/g, '""') + '"',
-          '"' + String(payStr || '').replace(/"/g, '""') + '"',
-          '"' + String(t.memo || '').replace(/"/g, '""') + '"',
-          Number(t.amount) || 0
-        ].join(',');
-      });
-      const csvContent = '\uFEFF' + [header.join(',')].concat(rows).join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = '승원유진_가계부내역_' + state.selectedMonth + '.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('엑셀(CSV) 파일이 저장되었습니다!');
-    }
 
     function mergeAssetHistories(existingAsset, incomingAsset) {
       if (!existingAsset) return ensureAssetHistory(incomingAsset, state.exchangeRates, state.selectedMonth);
@@ -5970,60 +5907,7 @@
       }
     }
 
-    function handleJsonFileImport(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          mergeOrReplacePayload(parsed, 'merge');
-        } catch (err) {
-          showToast('JSON 파일을 읽는 중 오류가 발생했습니다.');
-        }
-        e.target.value = '';
-      };
-      reader.readAsText(file);
-    }
 
-    function copySyncCode() {
-      const json = encodeSyncPayload();
-      const code = btoa(unescape(encodeURIComponent(json)));
-      const fallbackCopy = function () {
-        const ta = document.getElementById('syncCodeTextarea');
-        ta.value = code;
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('동기화 코드가 복사되었습니다! 카카오톡으로 전송해 보세요.');
-        } catch (err) {
-          showToast('아래 입력창에 생성된 코드를 전체 선택해 복사해 주세요.');
-        }
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(function () {
-          showToast('동기화 코드가 클립보드에 복사되었습니다!');
-        }).catch(fallbackCopy);
-      } else {
-        fallbackCopy();
-      }
-    }
-
-    function applySyncCode(mode) {
-      const raw = (document.getElementById('syncCodeTextarea').value || '').trim();
-      if (!raw) {
-        showToast('붙여넣은 동기화 코드가 없습니다.');
-        return;
-      }
-      try {
-        const json = decodeURIComponent(escape(atob(raw)));
-        const parsed = JSON.parse(json);
-        mergeOrReplacePayload(parsed, mode);
-        document.getElementById('syncCodeTextarea').value = '';
-      } catch (err) {
-        showToast('유효하지 않은 동기화 코드입니다. 처음부터 끝까지 복사했는지 확인해 주세요.');
-      }
-    }
 
     function escapeHtml(str) {
       return String(str || '')
