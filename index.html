@@ -844,7 +844,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-sm md:text-base font-bold text-slate-900">실시간 자동 클라우드 동기화</h2>
-                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.0 실시간시세검증</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.1 실시간시세검증</span>
                 <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
               </div>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">최초 1회 연결 주소 저장 → 클라우드 자동 업로드<br>동기화는 8초마다 자동 반영</p>
@@ -873,7 +873,7 @@
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">장부 업로드</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.0 실시간시세검증])</p>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.1 실시간시세검증])</p>
       </section>
     </div>
 
@@ -1048,8 +1048,11 @@
       updatedDate: '2026-12-04'
     };
 
-    const HOLDING_QUOTE_CACHE_KEY = 'family_asset_holding_quotes_v2';
-    try { localStorage.removeItem('family_asset_holding_quotes_v1'); } catch (ignoreOldCache) {}
+    const HOLDING_QUOTE_CACHE_KEY = 'family_asset_holding_quotes_v3';
+    try {
+      localStorage.removeItem('family_asset_holding_quotes_v1');
+      localStorage.removeItem('family_asset_holding_quotes_v2');
+    } catch (ignoreOldCache) {}
     const MULTI_HOLDING_CATEGORIES = [
       '미국 개별주식 & 미국 ETF',
       '일본 개별주식 & 일본 ETF',
@@ -1090,7 +1093,7 @@
       { symbol: 'BRK-B', name: 'BRK-B (버크셔 해서웨이 B)', market: 'US', currency: 'USD', price: 476.00, aliases: ['brk-b', 'brk.b', '버크셔', '버크셔해서웨이'] },
 
       // Japan ETFs & Stocks (JPY)
-      { symbol: '1306.T', name: '1306 (NEXT FUNDS TOPIX ETF)', market: 'JP', currency: 'JPY', price: 3420, aliases: ['1306', '1306.t', 'topixetf', '토픽스etf'] },
+      { symbol: '1306.T', name: 'NEXT FUNDS TOPIX ETF (1306)', market: 'JP', currency: 'JPY', price: 409.6, aliases: ['1306', '1306.t', 'topixetf', '토픽스etf'] },
       { symbol: '1321.T', name: '1321 (NEXT FUNDS 닛케이225 ETF)', market: 'JP', currency: 'JPY', price: 62400, aliases: ['1321', '1321.t', '닛케이etf', '니케이etf'] },
       { symbol: '1489.T', name: '1489 (일본 고배당50 ETF)', market: 'JP', currency: 'JPY', price: 2540, aliases: ['1489', '1489.t', '일본고배당etf'] },
       { symbol: '2558.T', name: '2558 (MAXIS 미국주식 S&P500 ETF)', market: 'JP', currency: 'JPY', price: 28900, aliases: ['2558', '2558.t'] },
@@ -1151,20 +1154,12 @@
       { symbol: 'USDC', name: 'USDC (USD코인)', market: 'CRYPTO', currency: 'USD', price: 1.0, aliases: ['usdc'] }
     ];
 
+    // IMPORTANT: Never pre-seed liveSecurityPrices with static catalog numbers!
+    // Only live-verified market quotes (verified === true) enter liveSecurityPrices so stale pre-split catalog numbers can NEVER overwrite real holdings.
     let liveSecurityPrices = {};
     let liveSecurityMeta = {};
     let holdingPreviewDebounceTimer = null;
 
-    SECURITY_CATALOG.forEach(function (item) {
-      liveSecurityPrices[item.symbol] = item.price;
-      liveSecurityMeta[item.symbol] = {
-        price: item.price,
-        name: item.name,
-        source: '기본시세',
-        verified: false,
-        updatedAt: 0
-      };
-    });
     try {
       const savedQuotesRaw = localStorage.getItem(HOLDING_QUOTE_CACHE_KEY);
       if (savedQuotesRaw) {
@@ -1172,11 +1167,9 @@
         if (parsedQ && typeof parsedQ === 'object') {
           Object.keys(parsedQ).forEach(function (k) {
             const entry = parsedQ[k];
-            if (entry && typeof entry === 'object' && Number(entry.price) > 0) {
+            if (entry && typeof entry === 'object' && entry.verified === true && Number(entry.price) > 0) {
               liveSecurityPrices[k] = Number(entry.price);
               liveSecurityMeta[k] = entry;
-            } else if (Number(entry) > 0) {
-              liveSecurityPrices[k] = Number(entry);
             }
           });
         }
@@ -1843,13 +1836,16 @@
 
       const found = findCatalogSecurity(trimmed, market);
       if (found) {
-        const liveMeta = liveSecurityMeta[found.symbol];
+        const liveMeta = (liveSecurityMeta[found.symbol] && liveSecurityMeta[found.symbol].verified)
+          ? liveSecurityMeta[found.symbol]
+          : null;
+        const verifiedLiveP = liveMeta ? Number(liveMeta.price) : (found.market === 'CRYPTO' ? getCryptoUsdPrice(found.symbol) : 0);
         return {
           symbol: found.symbol,
           name: (liveMeta && liveMeta.name) ? liveMeta.name : found.name,
           market: found.market,
           currency: found.currency,
-          unitPrice: getLiveUnitPriceForHolding(found) || found.price || Number(fallbackPrice) || 0
+          unitPrice: verifiedLiveP > 0 ? verifiedLiveP : (Number(fallbackPrice) || 0)
         };
       }
 
@@ -1963,7 +1959,7 @@
       const sign = n < 0 ? '-' : '';
       const abs = Math.abs(n);
       if (curr === 'USD') return sign + '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      if (curr === 'JPY') return sign + '¥' + Math.round(abs).toLocaleString('ja-JP');
+      if (curr === 'JPY') return sign + '¥' + abs.toLocaleString('ja-JP', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
       if (curr === 'EUR') return sign + '€' + abs.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       return Math.round(n).toLocaleString('ko-KR') + '원';
     }
@@ -2291,18 +2287,23 @@
       let holdings = Array.isArray(asset.holdings)
         ? asset.holdings.map(function (h) {
             const hmkt = h.market || mktCode;
-            const hadLegacyKsSuffix = hmkt === 'KR' && /\.(KS|KQ)$/i.test(String(h.symbol || ''));
+            const rawSymUpper = String(h.symbol || '').trim().toUpperCase();
+            const hadLegacyKsSuffix = hmkt === 'KR' && /\.(KS|KQ)$/i.test(rawSymUpper);
+            // Detect pre-split poisoned catalog 1306.T = 3420 from v3.0
+            const hadPoisoned1306 = hmkt === 'JP' && /^1306(\.T)?$/i.test(rawSymUpper) && Number(h.unitPrice) === 3420;
             const cleanInput = hmkt === 'KR' ? (normalizeKrxCode(h.symbol || h.name) || h.symbol || h.name) : (h.symbol || h.name);
-            // Do NOT carry over unverified legacy .KS unitPrice (which could have been poisoned by a stale Yahoo .KS ghost like 255220.KS = 2425!)
-            const safeFallback = (hadLegacyKsSuffix && !h.manualPriceLocked) ? 0 : h.unitPrice;
+            const safeFallback = (hadLegacyKsSuffix || hadPoisoned1306) ? 0 : h.unitPrice;
             const meta = resolveSecurityMetadata(cleanInput, hmkt, h.currency, safeFallback);
-            const liveOrCatalogPrice = Number(liveSecurityPrices[meta.symbol]) || 0;
-            const finalUnitPrice = liveOrCatalogPrice > 0
-              ? liveOrCatalogPrice
+            const verifiedLivePrice = (liveSecurityMeta[meta.symbol] && liveSecurityMeta[meta.symbol].verified)
+              ? Number(liveSecurityMeta[meta.symbol].price)
+              : 0;
+            const finalUnitPrice = verifiedLivePrice > 0
+              ? verifiedLivePrice
               : (Number(safeFallback) > 0 ? Number(safeFallback) : meta.unitPrice);
-            const resolvedName = (liveSecurityMeta[meta.symbol] && liveSecurityMeta[meta.symbol].name)
+            const resolvedName = (liveSecurityMeta[meta.symbol] && liveSecurityMeta[meta.symbol].verified && liveSecurityMeta[meta.symbol].name)
               ? liveSecurityMeta[meta.symbol].name
               : ((hadLegacyKsSuffix && (!h.name || /\.(KS|KQ)$/i.test(h.name))) ? meta.name : (h.name || meta.name));
+            // Unlock any accidental v3.0 manualPriceLocked so saved holdings automatically resume continuous live sync
             return {
               symbol: meta.symbol,
               name: resolvedName,
@@ -2310,7 +2311,7 @@
               currency: h.currency || meta.currency,
               qty: Number(h.qty) || 0,
               unitPrice: finalUnitPrice,
-              manualPriceLocked: Boolean(h.manualPriceLocked),
+              manualPriceLocked: false,
               avgCost: Number(h.avgCost) || 0
             };
           }).filter(function (h) { return h.qty > 0; })
@@ -2515,7 +2516,7 @@
     function formatForeignBadge(amount, currency) {
       const amt = Number(amount) || 0;
       if (currency === 'USD') return '$' + amt.toLocaleString('en-US', { maximumFractionDigits: 2 });
-      if (currency === 'JPY') return '¥' + amt.toLocaleString('ja-JP', { maximumFractionDigits: 0 });
+      if (currency === 'JPY') return '¥' + amt.toLocaleString('ja-JP', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
       if (currency === 'EUR') return '€' + amt.toLocaleString('de-DE', { maximumFractionDigits: 2 });
       return '';
     }
@@ -2537,15 +2538,139 @@
       return (!isNaN(num) && num > 0) ? num : 0;
     }
 
-    // Fast parallel relay racer: races multiple CORS-safe JSON relays concurrently and aborts slower losers immediately
-    async function fetchJsonViaFastRelay(targetUrl, timeoutMs) {
-      const perTimeout = timeoutMs || 5000;
+    // JSONP fallback via AllOrigins (hexlet & win) — bypasses XHR/fetch CORS restrictions completely via <script> tag if fetch relays are blocked
+    let __jsonpSeqCounter = 0;
+    function fetchJsonViaAllOriginsJsonp(targetUrl, timeoutMs, validateFn) {
+      if (typeof document === 'undefined' || !document.head || typeof document.createElement !== 'function') {
+        return Promise.resolve(null);
+      }
+      const perTimeout = timeoutMs || 7500;
       const encoded = encodeURIComponent(targetUrl);
-      const relayUrls = [
-        'https://corsproxy.io/?' + encoded,
-        'https://api.allorigins.win/raw?url=' + encoded,
-        'https://api.codetabs.com/v1/proxy?quest=' + encoded
+      const endpoints = [
+        'https://allorigins.hexlet.app/get?disableCache=true',
+        'https://api.allorigins.win/get?disableCache=true'
       ];
+
+      function tryEndpoint(baseEndpoint) {
+        return new Promise(function (resolve, reject) {
+          const cbName = '__ledgerJpCb_' + Date.now() + '_' + (++__jsonpSeqCounter);
+          const script = document.createElement('script');
+          let done = false;
+
+          function cleanup() {
+            if (script.parentNode) {
+              try { script.parentNode.removeChild(script); } catch (e) {}
+            }
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          }
+
+          const timer = setTimeout(function () {
+            if (done) return;
+            done = true;
+            cleanup();
+            reject(new Error('JSONP_TIMEOUT'));
+          }, perTimeout);
+
+          window[cbName] = function (envelope) {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            cleanup();
+            try {
+              if (!envelope || typeof envelope.contents !== 'string') {
+                reject(new Error('JSONP_EMPTY'));
+                return;
+              }
+              if (envelope.status && envelope.status.http_code && (envelope.status.http_code < 200 || envelope.status.http_code >= 300)) {
+                reject(new Error('JSONP_UPSTREAM_HTTP_' + envelope.status.http_code));
+                return;
+              }
+              const inner = JSON.parse(envelope.contents);
+              if (!inner || typeof inner !== 'object') {
+                reject(new Error('JSONP_NOT_OBJ'));
+                return;
+              }
+              if (validateFn && !validateFn(inner)) {
+                reject(new Error('JSONP_INVALID_PAYLOAD'));
+                return;
+              }
+              resolve(inner);
+            } catch (err) {
+              reject(err);
+            }
+          };
+
+          script.onerror = function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error('JSONP_SCRIPT_ERR'));
+          };
+
+          script.async = true;
+          script.src = baseEndpoint + '&callback=' + cbName + '&url=' + encoded;
+          document.head.appendChild(script);
+        });
+      }
+
+      return tryEndpoint(endpoints[0]).catch(function () {
+        return tryEndpoint(endpoints[1]);
+      }).catch(function () {
+        return null;
+      });
+    }
+
+    // Lazy-loaded emergency SDK fallback (only loaded if all 6 open zero-banner channels + JSONP ever fail)
+    let __corsfixLoadPromise = null;
+    function ensureEmergencyCorsfixSdk() {
+      if (typeof window === 'undefined' || typeof document === 'undefined' || !document.head) {
+        return Promise.resolve(null);
+      }
+      if (window.corsfix && typeof window.corsfix.fetch === 'function') {
+        return Promise.resolve(window.corsfix);
+      }
+      if (__corsfixLoadPromise) return __corsfixLoadPromise;
+      __corsfixLoadPromise = new Promise(function (resolve) {
+        const s = document.createElement('script');
+        const tid = setTimeout(function () { resolve(null); }, 4000);
+        s.src = 'https://unpkg.com/corsfix';
+        s.async = true;
+        s.onload = function () {
+          clearTimeout(tid);
+          resolve((window.corsfix && typeof window.corsfix.fetch === 'function') ? window.corsfix : null);
+        };
+        s.onerror = function () {
+          clearTimeout(tid);
+          resolve(null);
+        };
+        document.head.appendChild(s);
+      });
+      return __corsfixLoadPromise;
+    }
+
+    // Production-grade multi-channel CORS relay racer for GitHub Pages (https://*.github.io) & mobile browsers:
+    // Validates actual market JSON schema BEFORE allowing any relay to win, so HTTP-200 proxy error envelopes can never win or abort working relays!
+    let preferredRelayChannel = '';
+    async function fetchJsonViaFastRelay(targetUrl, timeoutMs, validateFn) {
+      const perTimeout = Math.max(timeoutMs || 8000, 7000);
+      const encoded = encodeURIComponent(targetUrl);
+
+      function isAcceptableJson(parsed) {
+        if (!parsed || typeof parsed !== 'object') return false;
+        if (parsed.this === 'failed') return false;
+        if (parsed.error && !parsed.result && !parsed.datas && !parsed.chart && !parsed.closePrice && !parsed.etfItemList) {
+          return false;
+        }
+        if (typeof validateFn === 'function') {
+          try {
+            return Boolean(validateFn(parsed));
+          } catch (e) {
+            return false;
+          }
+        }
+        return true;
+      }
 
       const controllers = [];
       function abortAll() {
@@ -2554,39 +2679,25 @@
         });
       }
 
-      function attemptSingle(url, delayMs, unwrapAllOriginsGet) {
+      function runFetchChannel(channelId, delayMs, runnerFn) {
         return new Promise(function (resolve, reject) {
           setTimeout(function () {
             const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
             if (ctrl) controllers.push(ctrl);
             const tid = setTimeout(function () {
               if (ctrl) { try { ctrl.abort(); } catch (e) {} }
-              reject(new Error('TIMEOUT'));
+              reject(new Error('TIMEOUT_' + channelId));
             }, perTimeout);
 
-            const opts = { cache: 'no-store' };
-            if (ctrl) opts.signal = ctrl.signal;
-
-            fetch(url, opts).then(function (res) {
+            Promise.resolve().then(function () {
+              return runnerFn(ctrl ? ctrl.signal : undefined);
+            }).then(function (parsed) {
               clearTimeout(tid);
-              if (!res || !res.ok) {
-                reject(new Error('HTTP_ERR'));
-                return;
-              }
-              return res.text();
-            }).then(function (txt) {
-              if (!txt) {
-                reject(new Error('EMPTY'));
-                return;
-              }
-              let parsed = JSON.parse(txt);
-              if (unwrapAllOriginsGet && parsed && typeof parsed.contents === 'string') {
-                parsed = JSON.parse(parsed.contents);
-              }
-              if (parsed && typeof parsed === 'object') {
+              if (isAcceptableJson(parsed)) {
+                preferredRelayChannel = channelId;
                 resolve(parsed);
               } else {
-                reject(new Error('NOT_JSON_OBJ'));
+                reject(new Error('INVALID_PAYLOAD_' + channelId));
               }
             }).catch(function (err) {
               clearTimeout(tid);
@@ -2596,12 +2707,73 @@
         });
       }
 
-      // Race staggered parallel relays (0ms, 90ms, 180ms) so fast relay wins in ~300ms while backups cover seamlessly
-      const tasks = [
-        attemptSingle(relayUrls[0], 0, false),
-        attemptSingle(relayUrls[1], 90, false),
-        attemptSingle(relayUrls[2], 180, false)
+      async function fetchRawJson(url, signal) {
+        const opts = { cache: 'no-store' };
+        if (signal) opts.signal = signal;
+        const res = await fetch(url, opts);
+        if (!res || !res.ok) throw new Error('HTTP_' + (res ? res.status : 0));
+        const txt = await res.text();
+        if (!txt) throw new Error('EMPTY');
+        return JSON.parse(txt);
+      }
+
+      async function fetchAllOriginsEnvelope(baseGetUrl, signal) {
+        const opts = { cache: 'no-store' };
+        if (signal) opts.signal = signal;
+        const res = await fetch(baseGetUrl + encoded, opts);
+        if (!res || !res.ok) throw new Error('HTTP_' + (res ? res.status : 0));
+        const env = JSON.parse(await res.text());
+        if (!env || typeof env.contents !== 'string') throw new Error('NO_CONTENTS');
+        if (env.status && env.status.http_code && (env.status.http_code < 200 || env.status.http_code >= 300)) {
+          throw new Error('UPSTREAM_' + env.status.http_code);
+        }
+        return JSON.parse(env.contents);
+      }
+
+      const channelSpecs = [
+        // Channel 1: Hexlet AllOrigins JSON envelope (open CORS on all production origins, cache disabled)
+        {
+          id: 'hexlet_allorigins_get',
+          fn: function (sig) { return fetchAllOriginsEnvelope('https://allorigins.hexlet.app/get?disableCache=true&url=', sig); }
+        },
+        // Channel 2: Cloudflare Worker edge relay (Zibri cloudflare-cors-anywhere)
+        {
+          id: 'cf_test_worker',
+          fn: function (sig) { return fetchRawJson('https://test.cors.workers.dev/?' + targetUrl, sig); }
+        },
+        // Channel 3: Cloudflare Worker edge relay #2 (cors.bwa.workers.dev)
+        {
+          id: 'cf_bwa_worker',
+          fn: function (sig) { return fetchRawJson('https://cors.bwa.workers.dev/' + targetUrl, sig); }
+        },
+        // Channel 4: AllOrigins primary /get JSON envelope (8s tolerant, unwraps .contents)
+        {
+          id: 'allorigins_win_get',
+          fn: function (sig) { return fetchAllOriginsEnvelope('https://api.allorigins.win/get?disableCache=true&url=', sig); }
+        },
+        // Channel 5: Hexlet AllOrigins /raw direct
+        {
+          id: 'hexlet_allorigins_raw',
+          fn: function (sig) { return fetchRawJson('https://allorigins.hexlet.app/raw?url=' + encoded, sig); }
+        },
+        // Channel 6: AllOrigins /raw direct
+        {
+          id: 'allorigins_win_raw',
+          fn: function (sig) { return fetchRawJson('https://api.allorigins.win/raw?url=' + encoded, sig); }
+        }
       ];
+
+      if (preferredRelayChannel) {
+        channelSpecs.sort(function (a, b) {
+          if (a.id === preferredRelayChannel) return -1;
+          if (b.id === preferredRelayChannel) return 1;
+          return 0;
+        });
+      }
+
+      const tasks = channelSpecs.map(function (spec, idx) {
+        return runFetchChannel(spec.id, idx * 75, spec.fn);
+      });
 
       try {
         const winner = await new Promise(function (resolve, reject) {
@@ -2617,29 +2789,40 @@
             }).catch(function () {
               failCount++;
               if (failCount === tasks.length && !settled) {
-                reject(new Error('ALL_FAST_RELAYS_FAILED'));
+                reject(new Error('ALL_FETCH_RELAYS_FAILED'));
               }
             });
           });
         });
         return winner;
       } catch (e) {
-        // Final fallback: allorigins /get JSON envelope
+        // Tier B Fallback: <script> JSONP (immune to XHR/fetch CORS filters)
+        const jpRes = await fetchJsonViaAllOriginsJsonp(targetUrl, 7000, isAcceptableJson);
+        if (jpRes) return jpRes;
+
+        // Tier C Emergency Fallback: Lazy-loaded Corsfix Production Free SDK
         try {
-          return await attemptSingle('https://api.allorigins.win/get?url=' + encoded, 0, true);
-        } catch (e2) {
-          return null;
-        }
+          const cfx = await ensureEmergencyCorsfixSdk();
+          if (cfx) {
+            const res = await cfx.fetch(targetUrl);
+            if (res && res.ok) {
+              const parsed = JSON.parse(await res.text());
+              if (isAcceptableJson(parsed)) return parsed;
+            }
+          }
+        } catch (ignoreCfxErr) {}
+        return null;
       }
     }
 
-    function isYahooQuoteFresh(metaObj) {
+    function isYahooQuoteFresh(metaObj, maxDaysAllowed) {
       if (!metaObj) return false;
       const t = Number(metaObj.regularMarketTime) || 0;
       if (t <= 0) return true;
       const ageSec = (Date.now() / 1000) - t;
-      // Reject ghost/delisted Yahoo tickers that haven't traded in > 14 days (kills 255220.KS = 2425 bug!)
-      return ageSec < (14 * 86400);
+      const limitDays = maxDaysAllowed || 120;
+      // Reject multi-year dead Yahoo ghost tickers (like 2021 255220.KS = 2425) while keeping recently halted stocks (like 002410 = 1935)
+      return ageSec < (limitDays * 86400);
     }
 
     // Search Naver Finance Autocomplete (resolves Korean stock/ETF names, 6-digit codes, US tickers, and JP codes!)
@@ -2648,7 +2831,9 @@
       if (!q) return null;
       const url = 'https://m.stock.naver.com/front-api/search/autoComplete?query=' +
         encodeURIComponent(q) + '&target=stock,index,etf';
-      const json = await fetchJsonViaFastRelay(url, 4500);
+      const json = await fetchJsonViaFastRelay(url, 7000, function (d) {
+        return Boolean(d && ((d.result && Array.isArray(d.result.items)) || Array.isArray(d.items)));
+      });
       const items = (json && json.result && Array.isArray(json.result.items))
         ? json.result.items
         : (json && Array.isArray(json.items) ? json.items : []);
@@ -2660,24 +2845,25 @@
         const nation = String(it.nationCode || '').toUpperCase();
         const typeName = String(it.typeName || '');
         const itemUrl = String(it.url || '');
+        const isEtfPath = itemUrl.indexOf('/etf/') !== -1 || /ETF/i.test(typeName);
         const isKor = nation === 'KOR' || /(코스피|코스닥|코넥스|ETF|ETN)/i.test(typeName) || itemUrl.indexOf('/domestic/') !== -1;
         const isUsa = nation === 'USA' || /(나스닥|뉴욕|아멕스|NASDAQ|NYSE|AMEX)/i.test(typeName);
         const isJpn = nation === 'JPN' || /(도쿄|일본|TSE)/i.test(typeName) || /\.T$/i.test(String(it.reutersCode || ''));
 
         if (targetMarket === 'KR' && isKor && it.code) {
-          return { code: String(it.code).toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || '', typeName: typeName };
+          return { code: String(it.code).toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || '', typeName: typeName, isEtf: isEtfPath };
         }
         if (targetMarket === 'US' && isUsa && (it.reutersCode || it.code)) {
-          return { code: String(it.code || it.reutersCode).toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || it.code, typeName: typeName };
+          return { code: String(it.code || it.reutersCode).toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || it.code, typeName: typeName, isEtf: isEtfPath };
         }
         if (targetMarket === 'JP' && isJpn && (it.reutersCode || it.code)) {
-          return { code: String(it.code || '').toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || (it.code + '.T'), typeName: typeName };
+          return { code: String(it.code || '').toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || (it.code + '.T'), typeName: typeName, isEtf: isEtfPath };
         }
       }
       return null;
     }
 
-    // Batch-fetch Korean KRX stocks & ETFs (KOSPI + KOSDAQ + KONEX + ETF + ETN) directly from Naver Finance KRX Realtime JSON
+    // Batch-fetch Korean KRX stocks & ETFs (KOSPI + KOSDAQ + KONEX + ETF + ETN, including trading-halted stocks like 002410!)
     async function fetchBatchKoreanKrxQuotes(krxCodes) {
       const cleanCodes = Array.from(new Set(
         (krxCodes || []).map(function (c) { return normalizeKrxCode(c); }).filter(Boolean)
@@ -2685,19 +2871,26 @@
       const results = {};
       if (!cleanCodes.length) return results;
 
-      // Batch in chunks of 20 codes per single HTTP request
+      function extractNaverRealtimeRows(json) {
+        if (!json) return [];
+        if (Array.isArray(json.datas)) return json.datas;
+        if (json.result && Array.isArray(json.result.datas)) return json.result.datas;
+        return [];
+      }
+
+      // Tier 1: Naver Finance KRX Realtime Batch API (up to 20 codes per single call)
       for (let offset = 0; offset < cleanCodes.length; offset += 20) {
         const chunk = cleanCodes.slice(offset, offset + 20);
         const batchUrl = 'https://polling.finance.naver.com/api/realtime/domestic/stock/' + chunk.join(',');
-        const json = await fetchJsonViaFastRelay(batchUrl, 5000);
-        const datas = (json && Array.isArray(json.datas))
-          ? json.datas
-          : (json && json.result && Array.isArray(json.result.datas) ? json.result.datas : []);
+        const json = await fetchJsonViaFastRelay(batchUrl, 8000, function (d) {
+          return extractNaverRealtimeRows(d).length > 0;
+        });
+        const datas = extractNaverRealtimeRows(json);
 
         datas.forEach(function (row) {
           if (!row) return;
           const code = normalizeKrxCode(row.itemCode || row.symbolCode || '');
-          const price = parseFormattedPriceNumber(row.closePrice || row.nv);
+          const price = parseFormattedPriceNumber(row.closePrice || row.nv || row.nowVal);
           if (code && price > 0) {
             const sName = String(row.stockName || '').trim();
             const mStatus = row.marketStatus === 'OPEN' ? 'KRX 실시간' : 'KRX 종가';
@@ -2707,15 +2900,17 @@
         });
       }
 
-      // Per-code fallback for any domestic code not returned in batch (e.g., ETNs or special listings, or Yahoo timestamp-verified backup)
-      const missing = cleanCodes.filter(function (c) { return !results[c]; });
+      // Tier 2: Per-code fallback for any domestic code not returned in batch (e.g. 002410, 004770, 079900, 475960, 473460)
+      let missing = cleanCodes.filter(function (c) { return !results[c]; });
       if (missing.length > 0) {
         await Promise.all(missing.map(async function (code) {
-          // Fallback A: m.stock.naver.com/api/stock/{code}/basic
+          // Fallback A: Naver Mobile Stock/ETF Basic JSON (handles KOSPI, KOSDAQ, ETFs, and halted stocks!)
           const basicUrl = 'https://m.stock.naver.com/api/stock/' + code + '/basic';
-          const bJson = await fetchJsonViaFastRelay(basicUrl, 4500);
+          const bJson = await fetchJsonViaFastRelay(basicUrl, 7500, function (d) {
+            return Boolean(d && parseFormattedPriceNumber(d.closePrice || d.stockEndPrice) > 0);
+          });
           if (bJson) {
-            const bPrice = parseFormattedPriceNumber(bJson.closePrice);
+            const bPrice = parseFormattedPriceNumber(bJson.closePrice || bJson.stockEndPrice);
             if (bPrice > 0) {
               const bName = String(bJson.stockName || '').trim();
               recordVerifiedSecurityQuote(code, bPrice, bName, 'KRX 기준가', 'KRW');
@@ -2724,7 +2919,7 @@
             }
           }
 
-          // Fallback B: Timestamp-verified PARALLEL Yahoo .KS AND .KQ (rejecting stale >14d ghost tickers & picking newer regularMarketTime!)
+          // Fallback B: Timestamp-verified PARALLEL Yahoo .KS AND .KQ (picks newer regularMarketTime & rejects multi-year ghosts like 2021 255220.KS!)
           const [ksRes, kqRes] = await Promise.all([
             fetchYahooChartViaRelay(code + '.KS', '1d', '5d'),
             fetchYahooChartViaRelay(code + '.KQ', '1d', '5d')
@@ -2732,7 +2927,7 @@
           const validCandidates = [ksRes, kqRes].filter(function (r) {
             return r && r.meta && Number(r.meta.regularMarketPrice) > 0 &&
               (!r.meta.currency || r.meta.currency === 'KRW') &&
-              isYahooQuoteFresh(r.meta);
+              isYahooQuoteFresh(r.meta, 180);
           });
           if (validCandidates.length > 0) {
             validCandidates.sort(function (a, b) {
@@ -2747,10 +2942,61 @@
         }));
       }
 
+      // Tier 3: Naver KRX Full ETF List JSON fallback if any ETF code (like 473460) is still missing
+      missing = cleanCodes.filter(function (c) { return !results[c]; });
+      if (missing.length > 0) {
+        const etfListUrl = 'https://finance.naver.com/api/sise/etfItemList.nhn';
+        const etfJson = await fetchJsonViaFastRelay(etfListUrl, 7500, function (d) {
+          return Boolean(d && d.result && Array.isArray(d.result.etfItemList));
+        });
+        const etfArr = (etfJson && etfJson.result && Array.isArray(etfJson.result.etfItemList)) ? etfJson.result.etfItemList : [];
+        if (etfArr.length > 0) {
+          const missSet = new Set(missing);
+          etfArr.forEach(function (it) {
+            const c = normalizeKrxCode(it && it.itemcode);
+            const p = parseFormattedPriceNumber(it && it.nowVal);
+            if (c && missSet.has(c) && p > 0) {
+              const nm = String(it.itemname || '').trim();
+              recordVerifiedSecurityQuote(c, p, nm, 'KRX ETF시세', 'KRW');
+              results[c] = { symbol: c, price: p, name: formatStockDisplayName(nm, c), source: 'KRX ETF시세' };
+            }
+          });
+        }
+      }
+
       return results;
     }
 
-    // Fetch single US / JP / KR stock or ETF live quote + official name (with Yahoo + Naver Worldstock dual failover!)
+    async function fetchNaverWorldstockQuoteByReuters(reutersCode, preferEtf) {
+      if (!reutersCode) return null;
+      const enc = encodeURIComponent(reutersCode);
+      const paths = preferEtf
+        ? ['etf/' + enc, 'stock/' + enc]
+        : ['stock/' + enc, 'etf/' + enc];
+      for (let i = 0; i < paths.length; i++) {
+        const wUrl = 'https://polling.finance.naver.com/api/realtime/worldstock/' + paths[i];
+        const wJson = await fetchJsonViaFastRelay(wUrl, 7000, function (d) {
+          const arr = (d && Array.isArray(d.datas)) ? d.datas : (d && d.result && Array.isArray(d.result.datas) ? d.result.datas : []);
+          return arr.length > 0 && parseFormattedPriceNumber(arr[0].closePrice) > 0;
+        });
+        const wDatas = (wJson && Array.isArray(wJson.datas))
+          ? wJson.datas
+          : (wJson && wJson.result && Array.isArray(wJson.result.datas) ? wJson.result.datas : []);
+        if (wDatas.length > 0) {
+          const wp = parseFormattedPriceNumber(wDatas[0].closePrice);
+          if (wp > 0) {
+            return {
+              price: wp,
+              name: String(wDatas[0].stockName || wDatas[0].stockNameEng || '').trim(),
+              symbolCode: String(wDatas[0].symbolCode || '').trim()
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    // Fetch single US / JP / KR stock or ETF live quote + official name (with Naver Worldstock + Yahoo query1/query2 dual verification!)
     async function fetchSingleStockOrEtfLivePrice(symbolOrQuery, marketHint) {
       const raw = String(symbolOrQuery || '').trim();
       if (!raw) return 0;
@@ -2777,17 +3023,26 @@
         return 0;
       }
 
-      // US or JP Stocks & ETFs
+      // US or JP Stocks & ETFs (e.g. 1306 -> 1306.T @ 409.6 JPY, VOO -> $665.54)
       const expectedCurr = mkt === 'JP' ? 'JPY' : 'USD';
       let yahooSym = raw.toUpperCase().replace(/\s+/g, '');
       if (mkt === 'JP' && /^\d{4}[A-Z]?$/i.test(yahooSym)) {
         yahooSym = yahooSym + '.T';
       }
 
-      // Tier 1: Yahoo Finance Chart API (with currency & 14-day freshness verification)
+      // For JP 4-digit codes (like 1306.T), Naver Worldstock uses '1306.T' & never rate-limits like Yahoo!
+      if (mkt === 'JP' && /^\d{4}[A-Z]?\.T$/i.test(yahooSym)) {
+        const directJp = await fetchNaverWorldstockQuoteByReuters(yahooSym, true);
+        if (directJp && directJp.price > 0) {
+          recordVerifiedSecurityQuote(yahooSym, directJp.price, directJp.name, '도쿄거래소 실시간', 'JPY');
+          return directJp.price;
+        }
+      }
+
+      // Tier 1: Yahoo Finance Chart API (query1 + query2 failover, currency & freshness verified, preserves decimals like 409.6 JPY!)
       if (!/[가-힣]/.test(yahooSym)) {
         const yResult = await fetchYahooChartViaRelay(yahooSym, '1d', '5d');
-        if (yResult && yResult.meta && Number(yResult.meta.regularMarketPrice) > 0 && isYahooQuoteFresh(yResult.meta)) {
+        if (yResult && yResult.meta && Number(yResult.meta.regularMarketPrice) > 0 && isYahooQuoteFresh(yResult.meta, 120)) {
           const metaCurr = String(yResult.meta.currency || expectedCurr).toUpperCase();
           if (metaCurr === expectedCurr) {
             const p = Number(yResult.meta.regularMarketPrice);
@@ -2798,27 +3053,20 @@
         }
       }
 
-      // Tier 2 Failover: Naver Finance AutoComplete + Naver Worldstock Realtime API (also supports Korean names like "코스트코", "닌텐도"!)
+      // Tier 2 Failover: Naver Finance AutoComplete + Naver Worldstock Realtime API (both /etf/ and /stock/ paths!)
       const acWorld = await searchNaverStockAutoComplete(raw.replace(/\.T$/i, ''), mkt);
       if (acWorld && acWorld.reutersCode) {
-        const wUrl = 'https://polling.finance.naver.com/api/realtime/worldstock/stock/' + encodeURIComponent(acWorld.reutersCode);
-        const wJson = await fetchJsonViaFastRelay(wUrl, 4500);
-        const wDatas = (wJson && Array.isArray(wJson.datas))
-          ? wJson.datas
-          : (wJson && wJson.result && Array.isArray(wJson.result.datas) ? wJson.result.datas : []);
-        if (wDatas.length > 0) {
-          const wp = parseFormattedPriceNumber(wDatas[0].closePrice);
-          if (wp > 0) {
-            const canonSym = mkt === 'JP'
-              ? ((acWorld.code || raw.replace(/\.T$/i, '')).toUpperCase() + '.T')
-              : String(wDatas[0].symbolCode || acWorld.code || yahooSym).toUpperCase();
-            const wName = String(wDatas[0].stockName || acWorld.name || '').trim();
-            recordVerifiedSecurityQuote(canonSym, wp, wName, (mkt === 'JP' ? '일본증시 실시간' : '미국증시 실시간'), expectedCurr);
-            if (yahooSym && yahooSym !== canonSym) {
-              recordVerifiedSecurityQuote(yahooSym, wp, wName, (mkt === 'JP' ? '일본증시 실시간' : '미국증시 실시간'), expectedCurr);
-            }
-            return wp;
+        const wQuote = await fetchNaverWorldstockQuoteByReuters(acWorld.reutersCode, Boolean(acWorld.isEtf));
+        if (wQuote && wQuote.price > 0) {
+          const canonSym = mkt === 'JP'
+            ? ((acWorld.code || raw.replace(/\.T$/i, '')).toUpperCase() + '.T')
+            : String(wQuote.symbolCode || acWorld.code || yahooSym).toUpperCase();
+          const wName = String(wQuote.name || acWorld.name || '').trim();
+          recordVerifiedSecurityQuote(canonSym, wQuote.price, wName, (mkt === 'JP' ? '도쿄거래소 실시간' : '미국증시 실시간'), expectedCurr);
+          if (yahooSym && yahooSym !== canonSym) {
+            recordVerifiedSecurityQuote(yahooSym, wQuote.price, wName, (mkt === 'JP' ? '도쿄거래소 실시간' : '미국증시 실시간'), expectedCurr);
           }
+          return wQuote.price;
         }
       }
 
@@ -2847,7 +3095,7 @@
               }
             }
             const lp = getLiveUnitPriceForHolding(h);
-            if (lp > 0 && !h.manualPriceLocked && h.unitPrice !== lp) {
+            if (lp > 0 && !h.manualPriceLocked && ((liveSecurityMeta[h.symbol] && liveSecurityMeta[h.symbol].verified) || h.market === 'CRYPTO' || !(h.unitPrice > 0)) && h.unitPrice !== lp) {
               h.unitPrice = lp;
               changed = true;
             }
@@ -3053,12 +3301,19 @@
     }
 
     async function fetchYahooChartViaRelay(yahooSymbol, intervalStr, rangeStr) {
-      const target = 'https://query1.finance.yahoo.com/v8/finance/chart/' +
-        encodeURIComponent(yahooSymbol) + '?interval=' + intervalStr + '&range=' + rangeStr;
-      const json = await fetchJsonViaFastRelay(target, 5000);
-      const result = json && json.chart && json.chart.result && json.chart.result[0];
-      if (result && result.meta && Number(result.meta.regularMarketPrice) > 0) {
-        return result;
+      const validator = function (d) {
+        const r = d && d.chart && Array.isArray(d.chart.result) && d.chart.result[0];
+        return Boolean(r && r.meta && Number(r.meta.regularMarketPrice) > 0);
+      };
+      const hosts = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
+      for (let i = 0; i < hosts.length; i++) {
+        const target = hosts[i] + '/v8/finance/chart/' +
+          encodeURIComponent(yahooSymbol) + '?interval=' + intervalStr + '&range=' + rangeStr;
+        const json = await fetchJsonViaFastRelay(target, 7000, validator);
+        const result = json && json.chart && json.chart.result && json.chart.result[0];
+        if (result && result.meta && Number(result.meta.regularMarketPrice) > 0) {
+          return result;
+        }
       }
       return null;
     }
@@ -6766,14 +7021,34 @@
       if (idx < 0 || idx >= draftAssetHoldings.length) return;
       const n = parseFloat(val);
       if (!isNaN(n) && n >= 0) {
+        // Temporary fallback price ONLY: never sets manualPriceLocked=true, so continuous automatic market sync takes over as soon as live quote responds!
         draftAssetHoldings[idx].unitPrice = n;
-        draftAssetHoldings[idx].manualPriceLocked = n > 0;
-        if (draftAssetHoldings[idx].symbol && n > 0) {
-          recordVerifiedSecurityQuote(draftAssetHoldings[idx].symbol, n, draftAssetHoldings[idx].name, '직접입력 단가', draftAssetHoldings[idx].currency);
-          persistHoldingQuoteCache();
-        }
+        draftAssetHoldings[idx].manualPriceLocked = false;
         renderDraftHoldingsSummary();
       }
+    }
+
+    async function retrySingleDraftHoldingQuote(idx) {
+      if (idx < 0 || idx >= draftAssetHoldings.length) return;
+      const h = draftAssetHoldings[idx];
+      if (!h) return;
+      h.isFetchingQuote = true;
+      renderDraftHoldingsList();
+      try {
+        if (h.market === 'CRYPTO') {
+          await refreshCryptoAssetPrices();
+        } else {
+          const p = await fetchSingleStockOrEtfLivePrice(h.symbol, h.market || 'KR');
+          if (p > 0) {
+            h.unitPrice = p;
+            const vMeta = liveSecurityMeta[h.symbol];
+            if (vMeta && vMeta.name) h.name = vMeta.name;
+            persistHoldingQuoteCache();
+          }
+        }
+      } catch (e) {}
+      h.isFetchingQuote = false;
+      renderDraftHoldingsList();
     }
 
     function removeDraftHolding(idx) {
@@ -6803,13 +7078,14 @@
           ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">✓ ' + escapeHtml(metaInfo.source) + '</span>'
           : '';
 
+        const isLiveVerified = Boolean(metaInfo && metaInfo.verified);
         let unitPriceInputOrText = '';
-        if (unitP > 0) {
+        if (unitP > 0 && isLiveVerified) {
           unitPriceInputOrText = '<span class="text-[11px] text-slate-600 font-semibold">현재가 ' + escapeHtml(formatCurrencyNativeAmount(unitP, h.currency)) + '</span> ' + srcBadge;
         } else if (h.isFetchingQuote) {
           unitPriceInputOrText = '<span class="text-[11px] text-sky-700 font-semibold">실시간 시세 조회 중...</span>';
         } else {
-          unitPriceInputOrText = '<span class="inline-flex items-center gap-1 text-[11px] text-amber-700 font-semibold">시세 미확인 · 단가입력: <input type="number" step="any" min="0" value="' + (Number(h.unitPrice) || '') + '" oninput="updateDraftHoldingFallbackPrice(' + idx + ', this.value)" placeholder="단가(' + escapeHtml(h.currency) + ')" class="w-24 rounded border border-amber-300 px-1.5 py-0.5 text-[11px] bg-white"></span>';
+          unitPriceInputOrText = '<span class="inline-flex flex-wrap items-center gap-1 text-[11px] text-amber-700 font-semibold">일시 조회지연 <button type="button" onclick="retrySingleDraftHoldingQuote(' + idx + ')" class="px-1.5 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 text-[10.5px] font-bold">↻ 재조회</button> · 임시단가(추후 자동동기화): <input type="number" step="any" min="0" value="' + (Number(h.unitPrice) || '') + '" oninput="updateDraftHoldingFallbackPrice(' + idx + ', this.value)" placeholder="비워둬도 자동연동" class="w-28 rounded border border-amber-300 px-1.5 py-0.5 text-[11px] bg-white"></span>';
         }
 
         return '<div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-indigo-100 shadow-sm">' +
