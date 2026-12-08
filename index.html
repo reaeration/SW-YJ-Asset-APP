@@ -537,42 +537,63 @@
             <input type="text" id="assetName" required placeholder="예: OO은행 입출금계좌, OO증권 해외주식, 개인지갑 스테이킹" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
           </div>
 
-          <!-- Cryptocurrency Type & Quantity Row (Shown for 암호화폐(거래소) & 암호화폐(스테이킹)) -->
-          <div id="assetCryptoFieldsWrap" class="hidden col-span-2 md:col-span-6 grid grid-cols-2 md:grid-cols-6 gap-2.5 p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/80">
-            <div class="col-span-1 md:col-span-2">
-              <label for="assetCryptoSymbol" class="block text-xs font-semibold text-slate-700 mb-1">암호화폐 종류</label>
-              <select id="assetCryptoSymbol" onchange="handleCryptoSymbolSelectChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
-                <option value="BTC">BTC (비트코인)</option>
-                <option value="ETH">ETH (이더리움)</option>
-                <option value="SOL">SOL (솔라나)</option>
-                <option value="XRP">XRP (리플)</option>
-                <option value="BNB">BNB (바이낸스 코인)</option>
-                <option value="ADA">ADA (에이다)</option>
-                <option value="DOGE">DOGE (도지코인)</option>
-                <option value="TRX">TRX (트론)</option>
-                <option value="SUI">SUI (수이)</option>
-                <option value="AVAX">AVAX (아발란체)</option>
-                <option value="LINK">LINK (체인링크)</option>
-                <option value="DOT">DOT (폴카닷)</option>
-                <option value="ATOM">ATOM (코스모스)</option>
-                <option value="TON">TON (톤코인)</option>
-                <option value="USDT">USDT (테더)</option>
-                <option value="USDC">USDC (USD코인)</option>
-                <option value="CUSTOM">직접 입력 (티커)</option>
-              </select>
-              <input type="text" id="assetCryptoCustom" oninput="handleCryptoFieldInput()" placeholder="티커 입력 (예: ARB, NEAR, APT)" class="hidden mt-1.5 w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono uppercase bg-white">
-            </div>
-            <div class="col-span-1 md:col-span-2">
-              <label for="assetCryptoQty" class="block text-xs font-semibold text-slate-700 mb-1">보유 수량</label>
-              <input type="number" id="assetCryptoQty" min="0" step="any" oninput="handleCryptoFieldInput()" placeholder="예: 2.5 또는 1500" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white font-semibold">
-            </div>
-            <div class="col-span-2 md:col-span-2 flex flex-col justify-center rounded-xl bg-white/90 border border-indigo-200/80 px-3 py-2">
-              <div class="flex items-center justify-between gap-1">
-                <span id="assetCryptoAutoLabel" class="text-[11px] font-semibold text-indigo-700">실시간 시세 자동 원화 환산</span>
-                <button type="button" id="assetCryptoApplyBtn" onclick="applyCalculatedCryptoToAmount()" class="hidden px-2 py-0.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold">평가금액에 채우기</button>
+          <!-- Multi-Holding Stock / ETF / Crypto Portfolio Builder + 예수금 (Shown for US/JP/KR Stock&ETF + Crypto Exchange/Staking/ColdWallet) -->
+          <div id="assetHoldingsBuilderWrap" class="hidden col-span-2 md:col-span-6 p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 id="holdingsBuilderTitle" class="text-xs font-extrabold text-indigo-950">보유 종목 · 수량 부분 추가 및 예수금 설정</h4>
+                <p class="text-[11px] text-slate-600 mt-0.5">계좌 안의 여러 종목·코인과 수량을 부분 추가하고 예수금을 적으면 실시간 시세·환율로 합산 평가금액이 자동 연동됩니다.</p>
               </div>
-              <p id="assetCryptoAutoValue" class="text-xs md:text-sm font-extrabold text-slate-900 mt-0.5">0원</p>
-              <p id="assetCryptoAutoSub" class="text-[10.5px] text-slate-500 truncate">수량 입력 시 실시간 시세·환율로 자동 반영됩니다.</p>
+              <button type="button" onclick="refreshAllPortfolioQuotes(true)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-700 shrink-0 transition">시세 즉시 갱신</button>
+            </div>
+
+            <!-- Add Single Holding Sub-Form -->
+            <div class="grid grid-cols-2 md:grid-cols-12 gap-2 items-end bg-white/80 p-2.5 rounded-xl border border-indigo-100">
+              <div class="col-span-2 md:col-span-4">
+                <label for="holdingPresetSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">주요 종목 · 코인 빠른 선택</label>
+                <select id="holdingPresetSelect" onchange="handleHoldingPresetSelect()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
+              </div>
+              <div class="col-span-1 md:col-span-4">
+                <label for="holdingSymbolInput" class="block text-[11px] font-semibold text-slate-600 mb-1">종목명 또는 티커·종목코드</label>
+                <input type="text" id="holdingSymbolInput" onkeydown="handleHoldingAdderKeydown(event)" placeholder="예: VOO, 삼성전자, 005930, BTC" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white font-semibold">
+              </div>
+              <div class="col-span-1 md:col-span-2">
+                <label for="holdingQtyInput" class="block text-[11px] font-semibold text-slate-600 mb-1">보유 수량</label>
+                <input type="number" id="holdingQtyInput" min="0" step="any" onkeydown="handleHoldingAdderKeydown(event)" placeholder="수량 입력" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white font-semibold">
+              </div>
+              <div class="col-span-2 md:col-span-2">
+                <button type="button" onclick="addHoldingToDraftList()" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ 종목 부분 추가</button>
+              </div>
+            </div>
+
+            <!-- Added Holdings Table / List -->
+            <div id="draftHoldingsList" class="space-y-1.5"></div>
+
+            <!-- Cash Deposit (예수금) + Combined Real-Time Valuation Box -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-1">
+              <div class="md:col-span-6 grid grid-cols-3 gap-2 bg-white/90 p-2.5 rounded-xl border border-indigo-200/70">
+                <div>
+                  <label for="assetCashCurrency" class="block text-[11px] font-semibold text-slate-600 mb-1">예수금 통화</label>
+                  <select id="assetCashCurrency" onchange="renderDraftHoldingsSummary()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold bg-white">
+                    <option value="KRW">KRW (원)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="JPY">JPY (¥)</option>
+                    <option value="EUR">EUR (€)</option>
+                  </select>
+                </div>
+                <div class="col-span-2">
+                  <label for="assetCashBalance" class="block text-[11px] font-semibold text-slate-600 mb-1">계좌 예수금 (현금 잔액)</label>
+                  <input type="number" id="assetCashBalance" step="any" value="0" oninput="renderDraftHoldingsSummary()" placeholder="예: 500000 또는 1200" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white">
+                </div>
+              </div>
+              <div class="md:col-span-6 flex flex-col justify-center rounded-xl bg-slate-900 text-white px-3.5 py-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-sky-300">실시간 합산 평가금액 (종목 + 예수금)</span>
+                  <span id="draftHoldingsCountBadge" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-bold text-emerald-300">0종목</span>
+                </div>
+                <p id="draftPortfolioTotalKrw" class="text-sm md:text-base font-extrabold text-white mt-0.5">0원</p>
+                <p id="draftPortfolioBreakdown" class="text-[10.5px] text-slate-300 truncate">보유 종목 0원 + 예수금 0원</p>
+              </div>
             </div>
           </div>
 
@@ -668,6 +689,20 @@
         <form id="journalForm" onsubmit="handleJournalSubmit(event)" class="space-y-3">
           <input type="hidden" id="jrEditId" value="">
 
+          <!-- Account Linkage Row (Like Ledger Account Linkage!) -->
+          <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-2">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+              <div class="md:col-span-7">
+                <label for="jrAssetId" class="block text-xs font-bold text-indigo-950 mb-1">연동 자산보유계좌 선택 (매수·매도 시 보유수량 · 예수금 · 평가금액 자동 변동)</label>
+                <select id="jrAssetId" onchange="handleJrAssetChange()" class="w-full rounded-xl border border-indigo-300 px-3 py-2 text-xs font-semibold bg-white"></select>
+              </div>
+              <div class="md:col-span-5">
+                <span class="block text-[11px] font-semibold text-slate-600 mb-1">선택 계좌 보유 종목 빠른 선택 (클릭 시 자동입력)</span>
+                <div id="jrAccountHoldingsChips" class="flex flex-wrap items-center gap-1.5 min-h-[28px] text-[11px] text-slate-500">계좌를 선택하면 보유 종목과 예수금이 표시됩니다.</div>
+              </div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
             <div>
               <label for="jrDate" class="block text-xs font-medium text-slate-600 mb-1">매매 일자</label>
@@ -675,7 +710,7 @@
             </div>
             <div>
               <label for="jrOwner" class="block text-xs font-medium text-slate-600 mb-1">작성자</label>
-              <select id="jrOwner" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+              <select id="jrOwner" onchange="handleJrOwnerChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
                 <option value="승원★">승원★</option>
                 <option value="유진☆">유진☆</option>
               </select>
@@ -712,8 +747,8 @@
 
           <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
             <div class="col-span-2 md:col-span-1">
-              <label for="jrTicker" class="block text-xs font-medium text-slate-600 mb-1">종목명 / 티커</label>
-              <input type="text" id="jrTicker" required placeholder="예: 삼성전자, NVDA, BTC" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+              <label for="jrTicker" class="block text-xs font-medium text-slate-600 mb-1">종목명 / 티커(종류)</label>
+              <input type="text" id="jrTicker" required oninput="recalcJournalPreview()" placeholder="예: 삼성전자, VOO, 7203, BTC" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold">
             </div>
             <div>
               <label for="jrPrice" class="block text-xs font-medium text-slate-600 mb-1">체결 단가</label>
@@ -733,17 +768,20 @@
             </div>
           </div>
 
-          <!-- Live Calculated Total & Realized PnL Preview Bar -->
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div>
-              <span class="text-slate-500">총 체결금액:</span>
-              <strong id="jrCalcTotalText" class="ml-1 text-slate-900">0원</strong>
+          <!-- Live Calculated Total, Realized PnL & Account Balance Impact Preview Bar -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-slate-500">총 체결금액:</span>
+                <strong id="jrCalcTotalText" class="ml-1 text-slate-900">0원</strong>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="jrPnlInput" class="text-slate-500">실현손익(매도 시 자동계산·직접수정 가능):</label>
+                <input type="number" id="jrPnlInput" step="any" placeholder="0" class="w-28 rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold text-right bg-white">
+                <span id="jrCalcRoiBadge" class="font-bold text-slate-500">0.0%</span>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <label for="jrPnlInput" class="text-slate-500">실현손익(매도 시 자동계산·직접수정 가능):</label>
-              <input type="number" id="jrPnlInput" step="any" placeholder="0" class="w-28 rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold text-right bg-white">
-              <span id="jrCalcRoiBadge" class="font-bold text-slate-500">0.0%</span>
-            </div>
+            <p id="jrAccountImpactText" class="text-[11px] font-semibold text-indigo-700"></p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -803,7 +841,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-sm md:text-base font-bold text-slate-900">실시간 자동 클라우드 동기화</h2>
-                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v2.8 실시간동기화</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v2.9 실시간동기화</span>
                 <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
               </div>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">최초 1회 연결 주소 저장 → 클라우드 자동 업로드<br>동기화는 8초마다 자동 반영</p>
@@ -832,7 +870,7 @@
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">장부 업로드</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v2.8 실시간동기화])</p>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v2.9 실시간동기화])</p>
       </section>
     </div>
 
@@ -881,12 +919,23 @@
             <label id="monthlyModalCurrencyLabel" for="monthlyModalAmount" class="block text-xs font-semibold text-slate-700 mb-1">실제 잔액 / 평가금액</label>
             <input type="number" id="monthlyModalAmount" required min="0" step="0.01" oninput="previewModalReconcile()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
           </div>
-          <div id="monthlyModalCryptoQtyCol" class="hidden">
-            <label id="monthlyModalCryptoQtyLabel" for="monthlyModalCryptoQty" class="block text-xs font-semibold text-indigo-700 mb-1">보유 수량 (스테이킹)</label>
-            <input type="number" id="monthlyModalCryptoQty" min="0" step="any" oninput="handleMonthlyModalCryptoQtyInput()" class="w-full rounded-xl border border-indigo-300 px-3 py-2 text-sm font-semibold">
+          <div id="monthlyModalPortfolioTotalCol" class="hidden flex flex-col justify-end">
+            <span class="block text-xs font-semibold text-indigo-700 mb-1">실시간 합산 평가금액</span>
+            <div id="monthlyModalLiveTotalBadge" class="w-full rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-2 text-sm font-extrabold text-indigo-950 truncate">0원</div>
           </div>
         </div>
-        <p id="monthlyModalCryptoAutoHint" class="hidden text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/80 rounded-xl px-3 py-2"></p>
+        <div id="monthlyModalPortfolioBox" class="hidden p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-indigo-950">보유 종목 수량 · 예수금 확인 (변동 없으면 바로 아래 저장 클릭)</span>
+            <button type="button" onclick="jumpFromModalToFullAssetEdit()" class="text-[11px] font-bold text-sky-700 hover:underline shrink-0">+ 새 종목 추가/삭제</button>
+          </div>
+          <div id="monthlyModalHoldingsRows" class="max-h-44 overflow-y-auto space-y-1.5 pr-0.5"></div>
+          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-indigo-200/60 text-xs">
+            <label for="monthlyModalCashInput" id="monthlyModalCashLabel" class="font-semibold text-slate-700 shrink-0">예수금 (KRW):</label>
+            <input type="number" id="monthlyModalCashInput" step="any" oninput="recalcMonthlyModalPortfolio()" class="w-40 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold text-right bg-white">
+          </div>
+          <p id="monthlyModalBreakdownText" class="text-[11px] font-semibold text-indigo-800"></p>
+        </div>
         <div id="modalReconcileBox" class="p-3 rounded-xl bg-sky-50/80 border border-sky-200/80 space-y-1.5">
           <label class="inline-flex items-start gap-1.5 text-xs font-bold text-slate-800 cursor-pointer">
             <input type="checkbox" id="modalAutoReconcileCheck" checked onchange="previewModalReconcile()" class="mt-0.5 rounded border-slate-300 text-sky-600">
@@ -995,6 +1044,126 @@
       prevDate: '2026-12-03',
       updatedDate: '2026-12-04'
     };
+
+    const HOLDING_QUOTE_CACHE_KEY = 'family_asset_holding_quotes_v1';
+    const MULTI_HOLDING_CATEGORIES = [
+      '미국 개별주식 & 미국 ETF',
+      '일본 개별주식 & 일본 ETF',
+      '국내 개별주식 & 국내 ETF',
+      '암호화폐(거래소)',
+      '암호화폐(스테이킹)',
+      '암호화폐(콜드월렛)'
+    ];
+
+    // Verified Dec 2026 Multi-Market Stock, ETF & Crypto Catalog (with Korean search aliases & baseline unit prices)
+    const SECURITY_CATALOG = [
+      // US ETFs & Stocks (USD)
+      { symbol: 'VOO', name: 'VOO (뱅가드 S&P500 ETF)', market: 'US', currency: 'USD', price: 665.54, aliases: ['voo', '뱅가드s&p500', '뱅가드s&p', 's&p500etf'] },
+      { symbol: 'SPY', name: 'SPY (SPDR S&P500 ETF)', market: 'US', currency: 'USD', price: 730.00, aliases: ['spy', '스파이'] },
+      { symbol: 'IVV', name: 'IVV (iShares S&P500 ETF)', market: 'US', currency: 'USD', price: 732.10, aliases: ['ivv'] },
+      { symbol: 'QQQ', name: 'QQQ (인베스코 나스닥100 ETF)', market: 'US', currency: 'USD', price: 602.40, aliases: ['qqq', '큐큐큐', '나스닥100etf'] },
+      { symbol: 'QQQM', name: 'QQQM (나스닥100 미니 ETF)', market: 'US', currency: 'USD', price: 248.10, aliases: ['qqqm', '큐큐큐엠'] },
+      { symbol: 'SCHD', name: 'SCHD (슈왑 미국배당주 ETF)', market: 'US', currency: 'USD', price: 34.85, aliases: ['schd', '슈드', '미국배당etf'] },
+      { symbol: 'JEPI', name: 'JEPI (JP모건 커버드콜 배당 ETF)', market: 'US', currency: 'USD', price: 61.20, aliases: ['jepi', '제피'] },
+      { symbol: 'JEPQ', name: 'JEPQ (JP모건 나스닥 커버드콜 ETF)', market: 'US', currency: 'USD', price: 59.40, aliases: ['jepq', '젭큐'] },
+      { symbol: 'TQQQ', name: 'TQQQ (나스닥100 3배 레버리지 ETF)', market: 'US', currency: 'USD', price: 92.50, aliases: ['tqqq', '티큐'] },
+      { symbol: 'SOXL', name: 'SOXL (반도체 3배 레버리지 ETF)', market: 'US', currency: 'USD', price: 31.40, aliases: ['soxl', '속슬'] },
+      { symbol: 'SOXX', name: 'SOXX (iShares 반도체 ETF)', market: 'US', currency: 'USD', price: 228.50, aliases: ['soxx'] },
+      { symbol: 'TLT', name: 'TLT (미국 장기국채 20년+ ETF)', market: 'US', currency: 'USD', price: 91.80, aliases: ['tlt', '미국장기채'] },
+      { symbol: 'SGOV', name: 'SGOV (미국 초단기국채 ETF)', market: 'US', currency: 'USD', price: 100.42, aliases: ['sgov', '단기채'] },
+      { symbol: 'O', name: 'O (리얼티인컴 월배당 리츠)', market: 'US', currency: 'USD', price: 58.30, aliases: ['o', '리얼티인컴', 'realtyincome'] },
+      { symbol: 'NVDA', name: 'NVDA (엔비디아)', market: 'US', currency: 'USD', price: 132.31, aliases: ['nvda', '엔비디아', 'nvidia'] },
+      { symbol: 'AAPL', name: 'AAPL (애플)', market: 'US', currency: 'USD', price: 284.50, aliases: ['aapl', '애플', 'apple'] },
+      { symbol: 'MSFT', name: 'MSFT (마이크로소프트)', market: 'US', currency: 'USD', price: 418.60, aliases: ['msft', '마이크로소프트', '마소', 'microsoft'] },
+      { symbol: 'AMZN', name: 'AMZN (아마존)', market: 'US', currency: 'USD', price: 255.26, aliases: ['amzn', '아마존', 'amazon'] },
+      { symbol: 'GOOGL', name: 'GOOGL (알파벳·구글)', market: 'US', currency: 'USD', price: 212.40, aliases: ['googl', 'goog', '구글', '알파벳', 'google'] },
+      { symbol: 'META', name: 'META (메타)', market: 'US', currency: 'USD', price: 645.00, aliases: ['meta', '메타', '페이스북'] },
+      { symbol: 'TSLA', name: 'TSLA (테슬라)', market: 'US', currency: 'USD', price: 368.00, aliases: ['tsla', '테슬라', 'tesla'] },
+      { symbol: 'AVGO', name: 'AVGO (브로드컴)', market: 'US', currency: 'USD', price: 186.40, aliases: ['avgo', '브로드컴', 'broadcom'] },
+      { symbol: 'TSM', name: 'TSM (TSMC)', market: 'US', currency: 'USD', price: 204.00, aliases: ['tsm', 'tsmc'] },
+      { symbol: 'PLTR', name: 'PLTR (팔란티어)', market: 'US', currency: 'USD', price: 74.20, aliases: ['pltr', '팔란티어', 'palantir'] },
+      { symbol: 'AMD', name: 'AMD (AMD)', market: 'US', currency: 'USD', price: 142.80, aliases: ['amd'] },
+      { symbol: 'BRK-B', name: 'BRK-B (버크셔 해서웨이 B)', market: 'US', currency: 'USD', price: 476.00, aliases: ['brk-b', 'brk.b', '버크셔', '버크셔해서웨이'] },
+
+      // Japan ETFs & Stocks (JPY)
+      { symbol: '1306.T', name: '1306 (NEXT FUNDS TOPIX ETF)', market: 'JP', currency: 'JPY', price: 3420, aliases: ['1306', '1306.t', 'topixetf', '토픽스etf'] },
+      { symbol: '1321.T', name: '1321 (NEXT FUNDS 닛케이225 ETF)', market: 'JP', currency: 'JPY', price: 62400, aliases: ['1321', '1321.t', '닛케이etf', '니케이etf'] },
+      { symbol: '1489.T', name: '1489 (일본 고배당50 ETF)', market: 'JP', currency: 'JPY', price: 2540, aliases: ['1489', '1489.t', '일본고배당etf'] },
+      { symbol: '2558.T', name: '2558 (MAXIS 미국주식 S&P500 ETF)', market: 'JP', currency: 'JPY', price: 28900, aliases: ['2558', '2558.t'] },
+      { symbol: '2621.T', name: '2621 (iShares 미국채20년 엔헤지 ETF)', market: 'JP', currency: 'JPY', price: 1195, aliases: ['2621', '2621.t', '미국채엔헤지'] },
+      { symbol: '7203.T', name: '7203 (도요타자동차)', market: 'JP', currency: 'JPY', price: 3180, aliases: ['7203', '7203.t', '도요타', '토요타', '도요타자동차', 'toyota'] },
+      { symbol: '6758.T', name: '6758 (소니그룹)', market: 'JP', currency: 'JPY', price: 3490, aliases: ['6758', '6758.t', '소니', '소니그룹', 'sony'] },
+      { symbol: '8058.T', name: '8058 (미쓰비시상사)', market: 'JP', currency: 'JPY', price: 2960, aliases: ['8058', '8058.t', '미쓰비시상사'] },
+      { symbol: '8306.T', name: '8306 (미쓰비시UFJ 파이낸셜)', market: 'JP', currency: 'JPY', price: 1980, aliases: ['8306', '8306.t', '미쓰비시ufj'] },
+      { symbol: '9984.T', name: '9984 (소프트뱅크그룹)', market: 'JP', currency: 'JPY', price: 10450, aliases: ['9984', '9984.t', '소프트뱅크'] },
+      { symbol: '7974.T', name: '7974 (닌텐도)', market: 'JP', currency: 'JPY', price: 9620, aliases: ['7974', '7974.t', '닌텐도', 'nintendo'] },
+      { symbol: '8035.T', name: '8035 (도쿄일렉트론)', market: 'JP', currency: 'JPY', price: 27800, aliases: ['8035', '8035.t', '도쿄일렉트론'] },
+      { symbol: '6501.T', name: '6501 (히타치제작소)', market: 'JP', currency: 'JPY', price: 4120, aliases: ['6501', '6501.t', '히타치'] },
+
+      // Domestic Korean ETFs & Stocks (KRW)
+      { symbol: '360750.KS', name: 'TIGER 미국S&P500 (360750)', market: 'KR', currency: 'KRW', price: 24140, aliases: ['360750', '360750.ks', 'tiger미국s&p500', '타이거미국s&p500'] },
+      { symbol: '379800.KS', name: 'KODEX 미국S&P500 (379800)', market: 'KR', currency: 'KRW', price: 24350, aliases: ['379800', '379800.ks', 'kodex미국s&p500', '코덱스미국s&p500'] },
+      { symbol: '360200.KS', name: 'ACE 미국S&P500 (360200)', market: 'KR', currency: 'KRW', price: 24080, aliases: ['360200', '360200.ks', 'ace미국s&p500'] },
+      { symbol: '133690.KS', name: 'TIGER 미국나스닥100 (133690)', market: 'KR', currency: 'KRW', price: 148500, aliases: ['133690', '133690.ks', 'tiger미국나스닥100', '타이거미국나스닥100'] },
+      { symbol: '379810.KS', name: 'KODEX 미국나스닥100 (379810)', market: 'KR', currency: 'KRW', price: 22800, aliases: ['379810', '379810.ks', 'kodex미국나스닥100'] },
+      { symbol: '458730.KS', name: 'TIGER 미국배당다우존스 (458730)', market: 'KR', currency: 'KRW', price: 14250, aliases: ['458730', '458730.ks', 'tiger미국배당다우존스', '타미당'] },
+      { symbol: '402970.KS', name: 'ACE 미국배당다우존스 (402970)', market: 'KR', currency: 'KRW', price: 14680, aliases: ['402970', '402970.ks', 'ace미국배당다우존스'] },
+      { symbol: '446720.KS', name: 'SOL 미국배당다우존스 (446720)', market: 'KR', currency: 'KRW', price: 13950, aliases: ['446720', '446720.ks', 'sol미국배당다우존스'] },
+      { symbol: '069500.KS', name: 'KODEX 200 (069500)', market: 'KR', currency: 'KRW', price: 38400, aliases: ['069500', '069500.ks', 'kodex200', '코덱스200'] },
+      { symbol: '381170.KS', name: 'TIGER 미국테크TOP10 (381170)', market: 'KR', currency: 'KRW', price: 26900, aliases: ['381170', '381170.ks', 'tiger미국테크top10'] },
+      { symbol: '459580.KS', name: 'KODEX CD금리액티브 (459580)', market: 'KR', currency: 'KRW', price: 1062500, aliases: ['459580', '459580.ks', 'kodexcd금리', '파킹etf'] },
+      { symbol: '435420.KS', name: 'TIGER 미국나스닥100채권혼합50 (435420)', market: 'KR', currency: 'KRW', price: 13135, aliases: ['435420', '435420.ks', 'tiger미국나스닥100채권혼합50'] },
+      { symbol: '005930.KS', name: '삼성전자 (005930)', market: 'KR', currency: 'KRW', price: 187000, aliases: ['005930', '005930.ks', '삼성전자', '삼전'] },
+      { symbol: '000660.KS', name: 'SK하이닉스 (000660)', market: 'KR', currency: 'KRW', price: 1270000, aliases: ['000660', '000660.ks', 'sk하이닉스', '하이닉스'] },
+      { symbol: '005380.KS', name: '현대차 (005380)', market: 'KR', currency: 'KRW', price: 248000, aliases: ['005380', '005380.ks', '현대차', '현대자동차'] },
+      { symbol: '000270.KS', name: '기아 (000270)', market: 'KR', currency: 'KRW', price: 106500, aliases: ['000270', '000270.ks', '기아', '기아차'] },
+      { symbol: '105560.KS', name: 'KB금융 (105560)', market: 'KR', currency: 'KRW', price: 98400, aliases: ['105560', '105560.ks', 'kb금융'] },
+      { symbol: '055550.KS', name: '신한지주 (055550)', market: 'KR', currency: 'KRW', price: 58200, aliases: ['055550', '055550.ks', '신한지주'] },
+      { symbol: '035420.KS', name: 'NAVER (035420)', market: 'KR', currency: 'KRW', price: 214000, aliases: ['035420', '035420.ks', 'naver', '네이버'] },
+      { symbol: '035720.KS', name: '카카오 (035720)', market: 'KR', currency: 'KRW', price: 44800, aliases: ['035720', '035720.ks', '카카오'] },
+      { symbol: '373220.KS', name: 'LG에너지솔루션 (373220)', market: 'KR', currency: 'KRW', price: 395000, aliases: ['373220', '373220.ks', 'lg에너지솔루션', '엘지에너지솔루션'] },
+      { symbol: '207940.KS', name: '삼성바이오로직스 (207940)', market: 'KR', currency: 'KRW', price: 1025000, aliases: ['207940', '207940.ks', '삼성바이오로직스', '삼바'] },
+      { symbol: '068270.KS', name: '셀트리온 (068270)', market: 'KR', currency: 'KRW', price: 189000, aliases: ['068270', '068270.ks', '셀트리온'] },
+      { symbol: '012450.KS', name: '한화에어로스페이스 (012450)', market: 'KR', currency: 'KRW', price: 382000, aliases: ['012450', '012450.ks', '한화에어로스페이스', '한화에어로'] },
+      { symbol: '247540.KQ', name: '에코프로비엠 (247540)', market: 'KR', currency: 'KRW', price: 138000, aliases: ['247540', '247540.kq', '에코프로비엠'] },
+
+      // Cryptocurrencies (USD spot, auto converted to KRW)
+      { symbol: 'BTC', name: 'BTC (비트코인)', market: 'CRYPTO', currency: 'USD', price: 52382.06, aliases: ['btc', '비트코인', 'bitcoin'] },
+      { symbol: 'ETH', name: 'ETH (이더리움)', market: 'CRYPTO', currency: 'USD', price: 1464.38, aliases: ['eth', '이더리움', 'ethereum'] },
+      { symbol: 'SOL', name: 'SOL (솔라나)', market: 'CRYPTO', currency: 'USD', price: 72.19, aliases: ['sol', '솔라나', 'solana'] },
+      { symbol: 'XRP', name: 'XRP (리플)', market: 'CRYPTO', currency: 'USD', price: 0.7897, aliases: ['xrp', '리플', 'ripple'] },
+      { symbol: 'BNB', name: 'BNB (바이낸스 코인)', market: 'CRYPTO', currency: 'USD', price: 459.14, aliases: ['bnb', '바이낸스코인'] },
+      { symbol: 'ADA', name: 'ADA (에이다)', market: 'CRYPTO', currency: 'USD', price: 0.1296, aliases: ['ada', '에이다', '카르다노'] },
+      { symbol: 'DOGE', name: 'DOGE (도지코인)', market: 'CRYPTO', currency: 'USD', price: 0.0489, aliases: ['doge', '도지', '도지코인'] },
+      { symbol: 'TRX', name: 'TRX (트론)', market: 'CRYPTO', currency: 'USD', price: 0.2017, aliases: ['trx', '트론'] },
+      { symbol: 'SUI', name: 'SUI (수이)', market: 'CRYPTO', currency: 'USD', price: 0.57, aliases: ['sui', '수이'] },
+      { symbol: 'AVAX', name: 'AVAX (아발란체)', market: 'CRYPTO', currency: 'USD', price: 5.45, aliases: ['avax', '아발란체'] },
+      { symbol: 'LINK', name: 'LINK (체인링크)', market: 'CRYPTO', currency: 'USD', price: 7.65, aliases: ['link', '체인링크'] },
+      { symbol: 'DOT', name: 'DOT (폴카닷)', market: 'CRYPTO', currency: 'USD', price: 0.7113, aliases: ['dot', '폴카닷'] },
+      { symbol: 'ATOM', name: 'ATOM (코스모스)', market: 'CRYPTO', currency: 'USD', price: 0.9609, aliases: ['atom', '코스모스'] },
+      { symbol: 'TON', name: 'TON (톤코인)', market: 'CRYPTO', currency: 'USD', price: 0.8004, aliases: ['ton', '톤코인'] },
+      { symbol: 'USDT', name: 'USDT (테더)', market: 'CRYPTO', currency: 'USD', price: 1.0, aliases: ['usdt', '테더'] },
+      { symbol: 'USDC', name: 'USDC (USD코인)', market: 'CRYPTO', currency: 'USD', price: 1.0, aliases: ['usdc'] }
+    ];
+
+    let liveSecurityPrices = {};
+    SECURITY_CATALOG.forEach(function (item) {
+      liveSecurityPrices[item.symbol] = item.price;
+    });
+    try {
+      const savedQuotesRaw = localStorage.getItem(HOLDING_QUOTE_CACHE_KEY);
+      if (savedQuotesRaw) {
+        const parsedQ = JSON.parse(savedQuotesRaw);
+        if (parsedQ && typeof parsedQ === 'object') {
+          Object.keys(parsedQ).forEach(function (k) {
+            if (Number(parsedQ[k]) > 0) liveSecurityPrices[k] = Number(parsedQ[k]);
+          });
+        }
+      }
+    } catch (ignoreQuoteCacheErr) {}
+
+    let draftAssetHoldings = [];
+    let modalDraftHoldings = [];
 
     const BINANCE_ALL_PRICES_URL = 'https://api.binance.com/api/v3/ticker/price';
     const COINGECKO_SIMPLE_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,ripple,binancecoin,cardano,dogecoin,tron,sui,avalanche-2,chainlink,polkadot,cosmos,the-open-network&vs_currencies=usd';
@@ -1539,6 +1708,197 @@
       return cat === '암호화폐(거래소)' || isAutoValuedCryptoCategory(cat);
     }
 
+    function isMultiHoldingCategory(cat) {
+      return MULTI_HOLDING_CATEGORIES.indexOf(cat) !== -1;
+    }
+
+    function getMarketCodeForAssetCategory(cat) {
+      if (cat === '미국 개별주식 & 미국 ETF') return 'US';
+      if (cat === '일본 개별주식 & 일본 ETF') return 'JP';
+      if (cat === '국내 개별주식 & 국내 ETF') return 'KR';
+      if (isAnyCryptoCategory(cat)) return 'CRYPTO';
+      return 'KR';
+    }
+
+    function getDefaultCashCurrencyForCategory(cat) {
+      if (cat === '미국 개별주식 & 미국 ETF') return 'USD';
+      if (cat === '일본 개별주식 & 일본 ETF') return 'JPY';
+      return 'KRW';
+    }
+
+    function getJournalMarketForAssetCategory(cat) {
+      if (cat === '미국 개별주식 & 미국 ETF') return '미국주식·ETF';
+      if (cat === '일본 개별주식 & 일본 ETF') return '일본주식·ETF';
+      if (cat === '국내 개별주식 & 국내 ETF') return '국내주식·ETF';
+      if (isAnyCryptoCategory(cat)) return '암호화폐(코인)';
+      return '국내주식·ETF';
+    }
+
+    function normalizeSecuritySearchKey(raw) {
+      return String(raw || '').toLowerCase().replace(/\s+/g, '').replace(/[()\[\]]/g, '');
+    }
+
+    function findCatalogSecurity(rawInput, preferredMarket) {
+      const q = normalizeSecuritySearchKey(rawInput);
+      if (!q) return null;
+      const strippedCode = q.replace(/\.(ks|kq|t|us)$/i, '');
+
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < SECURITY_CATALOG.length; i++) {
+          const item = SECURITY_CATALOG[i];
+          if (pass === 0 && preferredMarket && item.market !== preferredMarket) continue;
+          const symLow = item.symbol.toLowerCase();
+          const symBase = symLow.replace(/\.(ks|kq|t)$/i, '');
+          if (q === symLow || strippedCode === symBase || q === normalizeSecuritySearchKey(item.name)) {
+            return item;
+          }
+          if (item.aliases && item.aliases.some(function (al) { return normalizeSecuritySearchKey(al) === q; })) {
+            return item;
+          }
+        }
+      }
+      for (let i = 0; i < SECURITY_CATALOG.length; i++) {
+        const item = SECURITY_CATALOG[i];
+        if (preferredMarket && item.market !== preferredMarket) continue;
+        if (q.length >= 2 && normalizeSecuritySearchKey(item.name).indexOf(q) !== -1) {
+          return item;
+        }
+      }
+      return null;
+    }
+
+    function resolveSecurityMetadata(rawInput, categoryOrMarket, explicitCurr, fallbackPrice) {
+      const market = ['US', 'JP', 'KR', 'CRYPTO'].indexOf(categoryOrMarket) !== -1
+        ? categoryOrMarket
+        : getMarketCodeForAssetCategory(categoryOrMarket);
+      const trimmed = String(rawInput || '').trim();
+      const found = findCatalogSecurity(trimmed, market);
+      if (found) {
+        return {
+          symbol: found.symbol,
+          name: found.name,
+          market: found.market,
+          currency: found.currency,
+          unitPrice: getLiveUnitPriceForHolding(found) || found.price || Number(fallbackPrice) || 0
+        };
+      }
+
+      let symbol = trimmed.toUpperCase().replace(/\s+/g, '');
+      let currency = explicitCurr || (market === 'US' || market === 'CRYPTO' ? 'USD' : (market === 'JP' ? 'JPY' : 'KRW'));
+
+      if (market === 'KR') {
+        const krCode = trimmed.match(/\b(\d{6})\b/);
+        if (krCode) {
+          symbol = krCode[1] + '.KS';
+        } else if (/^\d{6}\.(KS|KQ)$/i.test(symbol)) {
+          symbol = symbol.toUpperCase();
+        }
+        currency = 'KRW';
+      } else if (market === 'JP') {
+        const jpCode = trimmed.match(/\b(\d{4})\b/);
+        if (jpCode) {
+          symbol = jpCode[1] + '.T';
+        } else if (/^\d{4}\.T$/i.test(symbol)) {
+          symbol = symbol.toUpperCase();
+        }
+        currency = 'JPY';
+      } else if (market === 'CRYPTO') {
+        const tk = symbol.replace(/[^A-Z0-9]/g, '');
+        if (tk) symbol = tk;
+        currency = 'USD';
+      } else {
+        const usMatch = trimmed.match(/^([A-Za-z]{1,5}(?:-[A-Za-z])?)\b/);
+        if (usMatch && !/[가-힣]/.test(usMatch[1])) {
+          symbol = usMatch[1].toUpperCase();
+        }
+        currency = 'USD';
+      }
+
+      const cachedP = market === 'CRYPTO'
+        ? getCryptoUsdPrice(symbol)
+        : (Number(liveSecurityPrices[symbol]) || 0);
+
+      return {
+        symbol: symbol || trimmed,
+        name: trimmed,
+        market: market,
+        currency: currency,
+        unitPrice: cachedP > 0 ? cachedP : (Number(fallbackPrice) || 0)
+      };
+    }
+
+    function getLiveUnitPriceForHolding(h) {
+      if (!h) return 0;
+      const sym = String(h.symbol || '').trim().toUpperCase();
+      if (h.market === 'CRYPTO' || (KNOWN_CRYPTO_SYMBOLS.indexOf(sym) !== -1 && h.currency === 'USD' && !/\./.test(sym) && h.market !== 'US')) {
+        const cp = getCryptoUsdPrice(sym);
+        if (cp > 0) return cp;
+      }
+      if (sym && Number(liveSecurityPrices[sym]) > 0) {
+        return Number(liveSecurityPrices[sym]);
+      }
+      const altBase = sym.replace(/\.(KS|KQ)$/i, '');
+      if (/^\d{6}$/.test(altBase)) {
+        if (Number(liveSecurityPrices[altBase + '.KS']) > 0) return Number(liveSecurityPrices[altBase + '.KS']);
+        if (Number(liveSecurityPrices[altBase + '.KQ']) > 0) return Number(liveSecurityPrices[altBase + '.KQ']);
+      }
+      return Number(h.unitPrice) || 0;
+    }
+
+    function computeHoldingKrw(h, ratesObj) {
+      if (!h) return 0;
+      const qty = Number(h.qty) || 0;
+      if (qty <= 0) return 0;
+      const unitP = getLiveUnitPriceForHolding(h);
+      if (unitP <= 0) return 0;
+      const curr = h.currency || (h.market === 'US' || h.market === 'CRYPTO' ? 'USD' : (h.market === 'JP' ? 'JPY' : 'KRW'));
+      return Math.round(convertCurrencyToKrw(qty * unitP, curr, ratesObj));
+    }
+
+    function isMultiHoldingAccount(asset) {
+      if (!asset || !isMultiHoldingCategory(asset.category)) return false;
+      if (asset.hasPortfolioHoldings) return true;
+      if (Array.isArray(asset.holdings) && asset.holdings.length > 0) return true;
+      if (typeof asset.cashBalance === 'number') return true;
+      return false;
+    }
+
+    function computeMultiHoldingBreakdownKrw(holdingsArr, cashBalance, cashCurrency, ratesObj) {
+      let holdingsKrw = 0;
+      (holdingsArr || []).forEach(function (h) {
+        holdingsKrw += computeHoldingKrw(h, ratesObj);
+      });
+      const cashKrw = Math.round(convertCurrencyToKrw(Number(cashBalance) || 0, cashCurrency || 'KRW', ratesObj));
+      return {
+        holdingsKrw: Math.round(holdingsKrw),
+        cashKrw: cashKrw,
+        totalKrw: Math.round(holdingsKrw + cashKrw)
+      };
+    }
+
+    function convertBetweenCurrencies(amount, fromCurr, toCurr, ratesObj) {
+      const amt = Number(amount) || 0;
+      const f = fromCurr || 'KRW';
+      const t = toCurr || 'KRW';
+      if (f === t) return amt;
+      const r = ratesObj || (typeof state !== 'undefined' && state ? state.exchangeRates : DEFAULT_FX_RATES) || DEFAULT_FX_RATES;
+      const krw = convertCurrencyToKrw(amt, f, r);
+      if (t === 'USD') return krw / (Number(r.USD) || DEFAULT_FX_RATES.USD);
+      if (t === 'JPY') return (krw * 100) / (Number(r.JPY100) || DEFAULT_FX_RATES.JPY100);
+      if (t === 'EUR') return krw / (Number(r.EUR) || DEFAULT_FX_RATES.EUR);
+      return krw;
+    }
+
+    function formatCurrencyNativeAmount(amount, curr) {
+      const n = Number(amount) || 0;
+      const sign = n < 0 ? '-' : '';
+      const abs = Math.abs(n);
+      if (curr === 'USD') return sign + '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (curr === 'JPY') return sign + '¥' + Math.round(abs).toLocaleString('ja-JP');
+      if (curr === 'EUR') return sign + '€' + abs.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
     function getOrderedAssetCategories() {
       const custom = (typeof state !== 'undefined' && state && Array.isArray(state.assetCategoryOrder))
         ? state.assetCategoryOrder.filter(function (c) { return ASSET_CATEGORIES.indexOf(c) !== -1; })
@@ -1649,14 +2009,22 @@
             owner: '승원★',
             category: '미국 개별주식 & 미국 ETF',
             name: '[예시] OO증권 해외주식 적립계좌',
-            currency: 'USD',
-            amount: 22500,
+            hasPortfolioHoldings: true,
+            holdings: [
+              { symbol: 'VOO', name: 'VOO (뱅가드 S&P500 ETF)', market: 'US', currency: 'USD', qty: 24, unitPrice: 665.54, avgCost: 610.00 },
+              { symbol: 'SCHD', name: 'SCHD (슈왑 미국배당주 ETF)', market: 'US', currency: 'USD', qty: 120, unitPrice: 34.85, avgCost: 31.20 },
+              { symbol: 'NVDA', name: 'NVDA (엔비디아)', market: 'US', currency: 'USD', qty: 12, unitPrice: 132.31, avgCost: 118.50 }
+            ],
+            cashBalance: 760,
+            cashCurrency: 'USD',
+            currency: 'KRW',
+            amount: 29599220,
             location: '장기보유 · 매월 25일 적립',
             history: {
-              '2026-08': { amount: 19800, currency: 'USD', krw: 26403300 },
-              '2026-09': { amount: 20600, currency: 'USD', krw: 27470100 },
-              '2026-10': { amount: 21400, currency: 'USD', krw: 28536900 },
-              '2026-11': { amount: 22500, currency: 'USD', krw: 30003750 }
+              '2026-08': { amount: 26403300, currency: 'KRW', krw: 26403300 },
+              '2026-09': { amount: 27470100, currency: 'KRW', krw: 27470100 },
+              '2026-10': { amount: 28536900, currency: 'KRW', krw: 28536900 },
+              '2026-11': { amount: 29599220, currency: 'KRW', krw: 29599220 }
             }
           },
           {
@@ -1664,6 +2032,13 @@
             owner: '유진☆',
             category: '국내 개별주식 & 국내 ETF',
             name: '[예시] OO증권 CMA·ISA 계좌',
+            hasPortfolioHoldings: true,
+            holdings: [
+              { symbol: '360750.KS', name: 'TIGER 미국S&P500 (360750)', market: 'KR', currency: 'KRW', qty: 500, unitPrice: 24140, avgCost: 21500 },
+              { symbol: '005930.KS', name: '삼성전자 (005930)', market: 'KR', currency: 'KRW', qty: 30, unitPrice: 187000, avgCost: 165000 }
+            ],
+            cashBalance: 1520000,
+            cashCurrency: 'KRW',
             currency: 'KRW',
             amount: 19200000,
             location: '중기보유 · 배당재투자',
@@ -1679,16 +2054,20 @@
             owner: '승원★',
             category: '암호화폐(스테이킹)',
             name: '[예시] 개인지갑 스테이킹 계좌',
-            cryptoSymbol: 'ETH',
-            cryptoQty: 7.5,
+            hasPortfolioHoldings: true,
+            holdings: [
+              { symbol: 'ETH', name: 'ETH (이더리움)', market: 'CRYPTO', currency: 'USD', qty: 7.5, unitPrice: 1464.38, avgCost: 1320.00 }
+            ],
+            cashBalance: 0,
+            cashCurrency: 'KRW',
             currency: 'KRW',
             amount: 14447683,
             location: '장기보유 · 스테이킹 운용',
             history: {
-              '2026-08': { amount: 13200000, currency: 'KRW', krw: 13200000, cryptoQty: 7.2 },
-              '2026-09': { amount: 12800000, currency: 'KRW', krw: 12800000, cryptoQty: 7.3 },
-              '2026-10': { amount: 13900000, currency: 'KRW', krw: 13900000, cryptoQty: 7.4 },
-              '2026-11': { amount: 14447683, currency: 'KRW', krw: 14447683, cryptoQty: 7.5 }
+              '2026-08': { amount: 13200000, currency: 'KRW', krw: 13200000 },
+              '2026-09': { amount: 12800000, currency: 'KRW', krw: 12800000 },
+              '2026-10': { amount: 13900000, currency: 'KRW', krw: 13900000 },
+              '2026-11': { amount: 14447683, currency: 'KRW', krw: 14447683 }
             }
           },
           {
@@ -1793,15 +2172,17 @@
         tradeLogs: [
           {
             id: 'demo_j1',
-            date: '2026-11-27',
+            date: '2026-12-03',
             owner: '승원★',
+            assetId: 'demo_a2',
             market: '미국주식·ETF',
             side: '분할매수',
             currency: 'USD',
-            ticker: '[예시] 미국 배당 ETF',
-            price: 84.50,
+            ticker: 'SCHD (슈왑 미국배당주 ETF)',
+            tickerSymbol: 'SCHD',
+            price: 34.85,
             qty: 15,
-            avgCost: 0,
+            avgCost: 31.20,
             fee: 1.2,
             pnl: 0,
             setupTag: '정기적립·장기보유',
@@ -1809,19 +2190,21 @@
           },
           {
             id: 'demo_j2',
-            date: '2026-11-26',
+            date: '2026-12-02',
             owner: '유진☆',
+            assetId: 'demo_a3',
             market: '국내주식·ETF',
             side: '분할매도',
             currency: 'KRW',
-            ticker: '[예시] 국내 반도체 ETF',
-            price: 42800,
+            ticker: 'TIGER 미국S&P500 (360750)',
+            tickerSymbol: '360750.KS',
+            price: 24270,
             qty: 50,
-            avgCost: 38500,
-            fee: 3200,
-            pnl: 211800,
+            avgCost: 21500,
+            fee: 1800,
+            pnl: 136700,
             setupTag: '목표가 도달 익절',
-            note: '[예시] 목표 수익률 +10% 돌파 구간에서 절반 분할익절'
+            note: '[예시] 목표 수익률 +10% 돌파 구간에서 일부 분할익절'
           }
         ]
       };
@@ -1834,40 +2217,76 @@
 
     function ensureAssetHistory(asset, ratesObj, fallbackMonth) {
       const cat = mapLegacyAssetCategory(asset.category);
-      const cryptoSym = normalizeCryptoSymbol(asset.cryptoSymbol || '');
-      const cryptoQty = Number(asset.cryptoQty) || 0;
-      const isAutoStaking = isAutoValuedCryptoCategory(cat) && cryptoSym && cryptoQty > 0;
-      const curr = isAutoStaking ? 'KRW' : (asset.currency || 'KRW');
-      const liveStakedKrw = isAutoStaking ? computeCryptoValuationKrw(cryptoSym, cryptoQty, ratesObj) : 0;
-      const amt = isAutoStaking && liveStakedKrw > 0 ? liveStakedKrw : (Number(asset.amount) || 0);
+      const mktCode = getMarketCodeForAssetCategory(cat);
+
+      let holdings = Array.isArray(asset.holdings)
+        ? asset.holdings.map(function (h) {
+            const meta = resolveSecurityMetadata(h.symbol || h.name, h.market || mktCode, h.currency, h.unitPrice);
+            return {
+              symbol: h.symbol || meta.symbol,
+              name: h.name || meta.name,
+              market: h.market || meta.market,
+              currency: h.currency || meta.currency,
+              qty: Number(h.qty) || 0,
+              unitPrice: Number(h.unitPrice) > 0 ? Number(h.unitPrice) : meta.unitPrice,
+              avgCost: Number(h.avgCost) || 0
+            };
+          }).filter(function (h) { return h.qty > 0; })
+        : [];
+
+      const legacyCryptoSym = normalizeCryptoSymbol(asset.cryptoSymbol || '');
+      const legacyCryptoQty = Number(asset.cryptoQty) || 0;
+      if (!holdings.length && isAnyCryptoCategory(cat) && legacyCryptoSym && legacyCryptoQty > 0) {
+        const cMeta = resolveSecurityMetadata(legacyCryptoSym, 'CRYPTO', 'USD', getCryptoUsdPrice(legacyCryptoSym));
+        holdings = [{
+          symbol: cMeta.symbol,
+          name: cMeta.name,
+          market: 'CRYPTO',
+          currency: 'USD',
+          qty: legacyCryptoQty,
+          unitPrice: cMeta.unitPrice,
+          avgCost: 0
+        }];
+      }
+
+      const hasPortfolio = isMultiHoldingCategory(cat) && (
+        Boolean(asset.hasPortfolioHoldings) ||
+        holdings.length > 0 ||
+        typeof asset.cashBalance === 'number'
+      );
+
+      const cashCurr = asset.cashCurrency || getDefaultCashCurrencyForCategory(cat);
+      const cashBal = typeof asset.cashBalance === 'number' ? Number(asset.cashBalance) : 0;
+
+      let curr = hasPortfolio ? 'KRW' : (asset.currency || 'KRW');
+      let amt = Number(asset.amount) || 0;
+      if (hasPortfolio) {
+        const bk = computeMultiHoldingBreakdownKrw(holdings, cashBal, cashCurr, ratesObj);
+        amt = bk.totalKrw;
+      }
+
       const m = fallbackMonth || '2026-12';
       let hist = (asset.history && typeof asset.history === 'object') ? Object.assign({}, asset.history) : {};
       if (!Object.keys(hist).length) {
         hist[m] = {
           amount: amt,
           currency: curr,
-          krw: Math.round(convertCurrencyToKrw(amt, curr, ratesObj)),
-          cryptoQty: cryptoQty || undefined
+          krw: Math.round(convertCurrencyToKrw(amt, curr, ratesObj))
         };
       }
       const sortedMonths = Object.keys(hist).sort();
       const latestMonth = sortedMonths[sortedMonths.length - 1];
       const latestEntry = hist[latestMonth];
-      const resolvedQty = (latestEntry && Number(latestEntry.cryptoQty) > 0) ? Number(latestEntry.cryptoQty) : cryptoQty;
-      let resolvedAmount = latestEntry ? Number(latestEntry.amount) : amt;
-      let resolvedCurrency = latestEntry ? (latestEntry.currency || curr) : curr;
-      if (isAutoValuedCryptoCategory(cat) && cryptoSym && resolvedQty > 0) {
-        const autoVal = computeCryptoValuationKrw(cryptoSym, resolvedQty, ratesObj);
-        if (autoVal > 0) {
-          resolvedAmount = autoVal;
-          resolvedCurrency = 'KRW';
-        }
-      }
+      let resolvedAmount = hasPortfolio ? amt : (latestEntry ? Number(latestEntry.amount) : amt);
+      let resolvedCurrency = hasPortfolio ? 'KRW' : (latestEntry ? (latestEntry.currency || curr) : curr);
+
       return Object.assign({}, asset, {
         owner: normalizeOwnerName(asset.owner),
         category: cat,
-        cryptoSymbol: isAnyCryptoCategory(cat) ? cryptoSym : '',
-        cryptoQty: isAnyCryptoCategory(cat) ? resolvedQty : 0,
+        hasPortfolioHoldings: hasPortfolio,
+        holdings: isMultiHoldingCategory(cat) ? holdings : [],
+        cashBalance: isMultiHoldingCategory(cat) ? cashBal : 0,
+        cashCurrency: isMultiHoldingCategory(cat) ? cashCurr : 'KRW',
         currency: resolvedCurrency,
         amount: resolvedAmount,
         history: hist
@@ -2021,45 +2440,150 @@
 
     function assetToKrw(item) {
       if (!item) return 0;
-      if (isAutoValuedCryptoCategory(item.category) && item.cryptoSymbol && Number(item.cryptoQty) > 0) {
-        const autoKrw = computeCryptoValuationKrw(item.cryptoSymbol, item.cryptoQty, state.exchangeRates);
-        if (autoKrw > 0) return autoKrw;
+      if (isMultiHoldingAccount(item)) {
+        const bk = computeMultiHoldingBreakdownKrw(item.holdings, item.cashBalance, item.cashCurrency, state.exchangeRates);
+        return bk.totalKrw;
       }
       return convertCurrencyToKrw(item.amount, item.currency, state.exchangeRates);
+    }
+
+    function persistHoldingQuoteCache() {
+      try {
+        localStorage.setItem(HOLDING_QUOTE_CACHE_KEY, JSON.stringify(liveSecurityPrices));
+      } catch (e) {}
     }
 
     function syncStakedCryptoValuationsInMemory() {
       if (!state || !Array.isArray(state.assets)) return false;
       let changed = false;
       state.assets.forEach(function (a) {
-        if (isAutoValuedCryptoCategory(a.category) && a.cryptoSymbol && Number(a.cryptoQty) > 0) {
-          const autoKrw = computeCryptoValuationKrw(a.cryptoSymbol, a.cryptoQty, state.exchangeRates);
-          if (autoKrw > 0) {
-            a.currency = 'KRW';
-            if (a.amount !== autoKrw) {
-              a.amount = autoKrw;
+        if (!isMultiHoldingAccount(a)) return;
+        if (Array.isArray(a.holdings)) {
+          a.holdings.forEach(function (h) {
+            const lp = getLiveUnitPriceForHolding(h);
+            if (lp > 0 && h.unitPrice !== lp) {
+              h.unitPrice = lp;
               changed = true;
             }
-            if (a.history && typeof a.history === 'object') {
-              const months = Object.keys(a.history).sort();
-              if (months.length) {
-                const latestM = months[months.length - 1];
-                const rec = a.history[latestM];
-                if (rec) {
-                  const recQty = Number(rec.cryptoQty) > 0 ? Number(rec.cryptoQty) : Number(a.cryptoQty);
-                  const recKrw = computeCryptoValuationKrw(a.cryptoSymbol, recQty, state.exchangeRates);
-                  if (recKrw > 0) {
-                    rec.amount = recKrw;
-                    rec.currency = 'KRW';
-                    rec.krw = recKrw;
-                  }
-                }
-              }
+          });
+        }
+        const bk = computeMultiHoldingBreakdownKrw(a.holdings, a.cashBalance, a.cashCurrency, state.exchangeRates);
+        a.currency = 'KRW';
+        if (a.amount !== bk.totalKrw) {
+          a.amount = bk.totalKrw;
+          changed = true;
+        }
+        if (a.history && typeof a.history === 'object') {
+          const months = Object.keys(a.history).sort();
+          if (months.length) {
+            const latestM = months[months.length - 1];
+            const rec = a.history[latestM];
+            if (rec) {
+              rec.amount = bk.totalKrw;
+              rec.currency = 'KRW';
+              rec.krw = bk.totalKrw;
             }
           }
         }
       });
       return changed;
+    }
+
+    async function fetchSingleStockOrEtfLivePrice(symbol, marketHint) {
+      const sym = String(symbol || '').trim().toUpperCase();
+      if (!sym) return 0;
+
+      const krMatch = sym.match(/^(\d{6})(?:\.(KS|KQ))?$/i);
+      if (krMatch || marketHint === 'KR') {
+        const sixCode = krMatch ? krMatch[1] : '';
+        if (sixCode) {
+          const candidates = sym.endsWith('.KQ') ? [sixCode + '.KQ', sixCode + '.KS'] : [sixCode + '.KS', sixCode + '.KQ'];
+          for (let i = 0; i < candidates.length; i++) {
+            const yRes = await fetchYahooChartViaRelay(candidates[i], '1d', '5d');
+            if (yRes && yRes.meta && Number(yRes.meta.regularMarketPrice) > 0) {
+              const p = Number(yRes.meta.regularMarketPrice);
+              liveSecurityPrices[sym] = p;
+              liveSecurityPrices[candidates[i]] = p;
+              return p;
+            }
+          }
+          try {
+            const naverTarget = 'https://polling.finance.naver.com/api/realtime?query=SERVICE_ITEM:' + sixCode;
+            const relayUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(naverTarget);
+            const nRes = await fetchWithTimeout(relayUrl, 4500);
+            if (nRes && nRes.ok) {
+              const nJson = await nRes.json();
+              const datas = nJson && nJson.result && nJson.result.areas && nJson.result.areas[0] && nJson.result.areas[0].datas;
+              if (datas && datas[0] && Number(datas[0].nv) > 0) {
+                const nv = Number(datas[0].nv);
+                liveSecurityPrices[sym] = nv;
+                liveSecurityPrices[sixCode + '.KS'] = nv;
+                return nv;
+              }
+            }
+          } catch (ignoreNaver) {}
+        }
+      }
+
+      let yahooSym = sym;
+      if (marketHint === 'JP' && /^\d{4}$/.test(sym)) yahooSym = sym + '.T';
+      const yResult = await fetchYahooChartViaRelay(yahooSym, '1d', '5d');
+      if (yResult && yResult.meta && Number(yResult.meta.regularMarketPrice) > 0) {
+        const p = Number(yResult.meta.regularMarketPrice);
+        liveSecurityPrices[sym] = p;
+        liveSecurityPrices[yahooSym] = p;
+        return p;
+      }
+      return 0;
+    }
+
+    async function refreshAllPortfolioQuotes(showManualFeedback) {
+      await refreshCryptoAssetPrices();
+
+      const targetsMap = {};
+      function collectFromList(arr) {
+        (arr || []).forEach(function (h) {
+          if (!h || !h.symbol) return;
+          if (h.market === 'CRYPTO') {
+            const cp = getCryptoUsdPrice(h.symbol);
+            if (cp > 0) liveSecurityPrices[h.symbol] = cp;
+            return;
+          }
+          targetsMap[h.symbol] = h.market || 'US';
+        });
+      }
+      if (state && Array.isArray(state.assets)) {
+        state.assets.forEach(function (a) {
+          if (Array.isArray(a.holdings)) collectFromList(a.holdings);
+        });
+      }
+      collectFromList(draftAssetHoldings);
+      collectFromList(modalDraftHoldings);
+
+      const symbols = Object.keys(targetsMap);
+      if (symbols.length > 0) {
+        await Promise.all(symbols.map(async function (sym) {
+          try {
+            await fetchSingleStockOrEtfLivePrice(sym, targetsMap[sym]);
+          } catch (e) {}
+        }));
+      }
+
+      persistHoldingQuoteCache();
+      const changed = syncStakedCryptoValuationsInMemory();
+      renderDraftHoldingsList();
+      recalcMonthlyModalPortfolio();
+      if (changed) saveState(false);
+
+      if (state && (state.activeTab === 'assets' || state.activeTab === 'dashboard' || state.activeTab === 'journal')) {
+        renderDashboard();
+        renderAssets();
+        populateJrAccountDropdown(true);
+        if (state.activeTab === 'assets') renderAssetTrendSection();
+      }
+      if (showManualFeedback) {
+        showToast('보유 주식·ETF·암호화폐 실시간 시세 및 환율 동기화가 완료되었습니다.');
+      }
     }
 
     async function refreshCryptoAssetPrices() {
@@ -2113,8 +2637,12 @@
         if (!updatedAny) liveCryptoUsdPrices.BTC = Number(MARKET_INDICATORS.btc.price);
       }
 
+      Object.keys(liveCryptoUsdPrices).forEach(function (k) {
+        if (liveCryptoUsdPrices[k] > 0) liveSecurityPrices[k] = liveCryptoUsdPrices[k];
+      });
       syncStakedCryptoValuationsInMemory();
-      updateCryptoFormPreview();
+      renderDraftHoldingsList();
+      recalcMonthlyModalPortfolio();
       if (state && (state.activeTab === 'assets' || state.activeTab === 'dashboard')) {
         renderDashboard();
         renderAssets();
@@ -2172,7 +2700,8 @@
         encodeURIComponent(yahooSymbol) + '?interval=' + intervalStr + '&range=' + rangeStr;
       const relays = [
         'https://api.allorigins.win/raw?url=' + encodeURIComponent(target),
-        'https://corsproxy.io/?' + encodeURIComponent(target)
+        'https://corsproxy.io/?' + encodeURIComponent(target),
+        'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(target)
       ];
       for (let i = 0; i < relays.length; i++) {
         try {
@@ -2462,7 +2991,7 @@
         }
       }));
 
-      refreshCryptoAssetPrices();
+      refreshAllPortfolioQuotes(false);
       if (updatedCount > 0) {
         saveMarketCacheSnapshot();
       }
@@ -3147,7 +3676,8 @@
             updatedDate: latestDate
           };
           syncStakedCryptoValuationsInMemory();
-          updateCryptoFormPreview();
+          renderDraftHoldingsList();
+          recalcMonthlyModalPortfolio();
           saveState();
           renderAll();
           if (showFeedback) {
@@ -3181,7 +3711,8 @@
       state.exchangeRates.updatedDate = '직접 입력';
       state.exchangeRates.updatedAt = Date.now();
       syncStakedCryptoValuationsInMemory();
-      updateCryptoFormPreview();
+      renderDraftHoldingsList();
+      recalcMonthlyModalPortfolio();
       saveState(true);
       renderAll();
       showToast('외화 환산 환율 및 전일 종가 대비 등락이 업데이트되었습니다.');
@@ -3252,6 +3783,7 @@
       if (document.activeElement !== eIn) eIn.value = fx.EUR;
       renderFxChangeBadges(fx);
       populateTxAssetDropdowns(true);
+      populateJrAccountDropdown(true);
 
       const monthInput = document.getElementById('ledgerMonthInput');
       if (monthInput && document.activeElement !== monthInput && monthInput.value !== state.selectedMonth) {
@@ -3815,8 +4347,132 @@
     }
 
     // ==========================================
-    // DAILY TRADING JOURNAL (매매일지) CRUD
+    // DAILY TRADING JOURNAL (매매일지) + ASSET ACCOUNT LINKAGE ENGINE
     // ==========================================
+    function populateJrAccountDropdown(preserveSelection) {
+      const sel = document.getElementById('jrAssetId');
+      if (!sel) return;
+      if (preserveSelection && document.activeElement === sel) return;
+
+      const prev = preserveSelection ? sel.value : '';
+      const investAccounts = (state.assets || []).filter(function (a) {
+        return isMultiHoldingCategory(a.category);
+      });
+
+      let html = '<option value="">미연동 (매매일지만 단독 기록)</option>';
+      if (investAccounts.length) {
+        MULTI_HOLDING_CATEGORIES.forEach(function (cat) {
+          const groupItems = investAccounts.filter(function (a) { return a.category === cat; });
+          if (!groupItems.length) return;
+          const opts = groupItems.map(function (a) {
+            const cCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a.category);
+            const cStr = formatCurrencyNativeAmount(Number(a.cashBalance) || 0, cCurr);
+            const isSel = a.id === prev ? ' selected' : '';
+            return '<option value="' + escapeHtml(a.id) + '"' + isSel + '>[' + escapeHtml(a.owner) + '] ' +
+              escapeHtml(a.name) + ' (예수금 ' + escapeHtml(cStr) + ')</option>';
+          }).join('');
+          html += '<optgroup label="' + escapeHtml(cat) + '">' + opts + '</optgroup>';
+        });
+      }
+      sel.innerHTML = html;
+
+      if (preserveSelection) {
+        sel.value = findAssetById(prev) ? prev : '';
+      } else {
+        const owner = (document.getElementById('jrOwner') && document.getElementById('jrOwner').value) || '승원★';
+        const firstForOwner = investAccounts.find(function (a) { return a.owner === owner; }) || investAccounts[0];
+        sel.value = firstForOwner ? firstForOwner.id : '';
+      }
+      renderJrAccountHoldingsChips();
+    }
+
+    function handleJrOwnerChange() {
+      const owner = document.getElementById('jrOwner').value;
+      const sel = document.getElementById('jrAssetId');
+      const editId = document.getElementById('jrEditId').value;
+      if (sel && !editId) {
+        const curAsset = findAssetById(sel.value);
+        if (!curAsset || curAsset.owner !== owner) {
+          const match = (state.assets || []).find(function (a) {
+            return isMultiHoldingCategory(a.category) && a.owner === owner;
+          });
+          if (match) {
+            sel.value = match.id;
+            handleJrAssetChange();
+            return;
+          }
+        }
+      }
+      recalcJournalPreview();
+    }
+
+    function handleJrAssetChange() {
+      const assetId = document.getElementById('jrAssetId').value;
+      const acc = findAssetById(assetId);
+      if (acc) {
+        document.getElementById('jrOwner').value = acc.owner;
+        const jrMkt = getJournalMarketForAssetCategory(acc.category);
+        document.getElementById('jrMarket').value = jrMkt;
+        const currEl = document.getElementById('jrCurrency');
+        if (acc.category === '미국 개별주식 & 미국 ETF') currEl.value = 'USD';
+        else if (acc.category === '일본 개별주식 & 일본 ETF') currEl.value = 'JPY';
+        else if (isAnyCryptoCategory(acc.category)) currEl.value = acc.cashCurrency || 'KRW';
+        else currEl.value = 'KRW';
+      }
+      renderJrAccountHoldingsChips();
+      recalcJournalPreview();
+    }
+
+    function renderJrAccountHoldingsChips() {
+      const box = document.getElementById('jrAccountHoldingsChips');
+      const sel = document.getElementById('jrAssetId');
+      if (!box || !sel) return;
+      const acc = findAssetById(sel.value);
+      if (!acc) {
+        box.innerHTML = '<span class="text-slate-400">미연동 모드 (계좌 보유수량·예수금은 변동되지 않습니다)</span>';
+        return;
+      }
+      const cCurr = acc.cashCurrency || getDefaultCashCurrencyForCategory(acc.category);
+      const cStr = formatCurrencyNativeAmount(Number(acc.cashBalance) || 0, cCurr);
+      const unitWord = isAnyCryptoCategory(acc.category) ? '개' : '주';
+      const pills = ['<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 font-bold">예수금 ' + escapeHtml(cStr) + '</span>'];
+
+      (acc.holdings || []).forEach(function (h, idx) {
+        const qFmt = Number(h.qty).toLocaleString('ko-KR', { maximumFractionDigits: 6 });
+        pills.push(
+          '<button type="button" onclick="pickJrHoldingChip(\'' + escapeHtml(acc.id) + '\', ' + idx + ')" class="px-2 py-0.5 rounded-md bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold transition">' +
+            escapeHtml(h.symbol) + ' (' + qFmt + unitWord + ')' +
+          '</button>'
+        );
+      });
+      if (!(acc.holdings || []).length) {
+        pills.push('<span class="text-slate-500">보유 종목 없음 (신규 매수 시 자동 추가)</span>');
+      }
+      box.innerHTML = pills.join('');
+    }
+
+    function pickJrHoldingChip(assetId, holdingIdx) {
+      const acc = findAssetById(assetId);
+      if (!acc || !Array.isArray(acc.holdings) || !acc.holdings[holdingIdx]) return;
+      const h = acc.holdings[holdingIdx];
+      document.getElementById('jrTicker').value = h.name || h.symbol;
+      const currEl = document.getElementById('jrCurrency');
+      if (h.currency && ['KRW', 'USD', 'JPY', 'EUR'].indexOf(h.currency) !== -1) {
+        currEl.value = h.currency;
+      }
+      const liveP = getLiveUnitPriceForHolding(h);
+      const priceIn = document.getElementById('jrPrice');
+      if (priceIn && !priceIn.value && liveP > 0) {
+        priceIn.value = liveP;
+      }
+      const avgIn = document.getElementById('jrAvgCost');
+      if (avgIn && (Number(h.avgCost) > 0 || liveP > 0)) {
+        avgIn.value = Number(h.avgCost) > 0 ? h.avgCost : (Number(h.unitPrice) || '');
+      }
+      recalcJournalPreview();
+      document.getElementById('jrQty').focus();
+    }
+
     function handleJrMarketChange() {
       const mkt = document.getElementById('jrMarket').value;
       const curr = document.getElementById('jrCurrency');
@@ -3824,6 +4480,22 @@
       else if (mkt === '일본주식·ETF') curr.value = 'JPY';
       else curr.value = 'KRW';
       recalcJournalPreview();
+    }
+
+    function findMatchingHoldingInAccount(holdingsArr, rawTickerText, explicitSymbol, cat) {
+      if (!Array.isArray(holdingsArr) || !holdingsArr.length) return -1;
+      const meta = resolveSecurityMetadata(explicitSymbol || rawTickerText, cat);
+      const targetSym = String(meta.symbol || '').toUpperCase();
+      const targetKey = normalizeSecuritySearchKey(rawTickerText);
+
+      for (let i = 0; i < holdingsArr.length; i++) {
+        const h = holdingsArr[i];
+        if (String(h.symbol || '').toUpperCase() === targetSym) return i;
+        if (targetKey && (normalizeSecuritySearchKey(h.name) === targetKey || normalizeSecuritySearchKey(h.symbol) === targetKey)) {
+          return i;
+        }
+      }
+      return -1;
     }
 
     function recalcJournalPreview() {
@@ -3856,6 +4528,129 @@
         roiBadge.textContent = '진입 기록';
         roiBadge.className = 'font-bold text-slate-500';
       }
+
+      const impactEl = document.getElementById('jrAccountImpactText');
+      if (!impactEl) return;
+      const assetId = document.getElementById('jrAssetId') ? document.getElementById('jrAssetId').value : '';
+      const acc = findAssetById(assetId);
+      if (!acc || !isMultiHoldingCategory(acc.category)) {
+        impactEl.textContent = '';
+        return;
+      }
+
+      const isBuy = side === '매수' || side === '분할매수';
+      const tickerText = (document.getElementById('jrTicker').value || '').trim();
+      const unitWord = isAnyCryptoCategory(acc.category) ? '개' : '주';
+      const cashCurr = acc.cashCurrency || getDefaultCashCurrencyForCategory(acc.category);
+      const curCash = Number(acc.cashBalance) || 0;
+
+      if (price <= 0 || qty <= 0) {
+        impactEl.textContent = '연동 계좌 [' + acc.name + '] 현재 예수금: ' + formatCurrencyNativeAmount(curCash, cashCurr) + ' — 단가·수량 입력 시 변동 후 예수금이 자동 계산됩니다.';
+        return;
+      }
+
+      const tradeCashInTradeCurr = isBuy ? -(rawTotal + fee) : +(rawTotal - fee);
+      const deltaCash = convertBetweenCurrencies(tradeCashInTradeCurr, curr, cashCurr, state.exchangeRates);
+      const afterCash = (cashCurr === 'KRW' || cashCurr === 'JPY')
+        ? Math.round(curCash + deltaCash)
+        : Math.round((curCash + deltaCash) * 100) / 100;
+
+      const hIdx = tickerText ? findMatchingHoldingInAccount(acc.holdings, tickerText, '', acc.category) : -1;
+      const curQty = hIdx !== -1 ? Number(acc.holdings[hIdx].qty || 0) : 0;
+      const afterQty = Math.max(0, Math.round((curQty + (isBuy ? qty : -qty)) * 1e8) / 1e8);
+
+      impactEl.textContent = '자동 반영 예정 [' + acc.name + ']: 보유수량 ' + curQty + unitWord + ' → ' + afterQty + unitWord +
+        ' · 예수금 ' + formatCurrencyNativeAmount(curCash, cashCurr) + ' → ' + formatCurrencyNativeAmount(afterCash, cashCurr);
+    }
+
+    function applyTradeBalanceEffect(trade, direction) {
+      if (!trade || !trade.assetId) return false;
+      const acc = findAssetById(trade.assetId);
+      if (!acc || !isMultiHoldingCategory(acc.category)) return false;
+
+      const dir = direction === -1 ? -1 : 1;
+      const isBuy = trade.side === '매수' || trade.side === '분할매수';
+      const price = Number(trade.price) || 0;
+      const qty = Number(trade.qty) || 0;
+      const fee = Number(trade.fee) || 0;
+      if (price <= 0 || qty <= 0) return false;
+
+      const tradeMonth = (trade.date && trade.date.slice(0, 7)) || state.selectedMonth || getLocalTodayStr().slice(0, 7);
+
+      state.assets = state.assets.map(function (a) {
+        if (a.id !== trade.assetId) return a;
+
+        const cashCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a.category);
+        const curCash = Number(a.cashBalance) || 0;
+        const cashFlowTradeCurr = isBuy ? -((price * qty) + fee) : +((price * qty) - fee);
+        const cashDelta = convertBetweenCurrencies(cashFlowTradeCurr * dir, trade.currency || 'KRW', cashCurr, state.exchangeRates);
+        const nextCash = (cashCurr === 'KRW' || cashCurr === 'JPY')
+          ? Math.round(curCash + cashDelta)
+          : Math.round((curCash + cashDelta) * 100) / 100;
+
+        const nextHoldings = Array.isArray(a.holdings)
+          ? a.holdings.map(function (h) { return Object.assign({}, h); })
+          : [];
+
+        const qtyDelta = (isBuy ? qty : -qty) * dir;
+        const meta = resolveSecurityMetadata(trade.tickerSymbol || trade.ticker, a.category);
+        const nativeUnitPrice = convertBetweenCurrencies(price, trade.currency || meta.currency, meta.currency, state.exchangeRates);
+        const matchIdx = findMatchingHoldingInAccount(nextHoldings, trade.ticker, trade.tickerSymbol, a.category);
+
+        if (matchIdx !== -1) {
+          const item = nextHoldings[matchIdx];
+          const oldQty = Number(item.qty) || 0;
+          const newQty = Math.round((oldQty + qtyDelta) * 1e8) / 1e8;
+
+          if (isBuy && dir === 1 && newQty > 0) {
+            const oldAvg = Number(item.avgCost) || Number(item.unitPrice) || nativeUnitPrice;
+            const weighted = ((oldQty * oldAvg) + (qty * nativeUnitPrice)) / newQty;
+            item.avgCost = (meta.currency === 'KRW' || meta.currency === 'JPY') ? Math.round(weighted) : Math.round(weighted * 100) / 100;
+          }
+          if (!(getLiveUnitPriceForHolding(item) > 0) && nativeUnitPrice > 0) {
+            item.unitPrice = nativeUnitPrice;
+          }
+          if (newQty <= 1e-9) {
+            nextHoldings.splice(matchIdx, 1);
+          } else {
+            item.qty = newQty;
+          }
+        } else if (qtyDelta > 0) {
+          nextHoldings.push({
+            symbol: meta.symbol,
+            name: meta.name || trade.ticker,
+            market: meta.market,
+            currency: meta.currency,
+            qty: Math.round(qtyDelta * 1e8) / 1e8,
+            unitPrice: meta.unitPrice > 0 ? meta.unitPrice : nativeUnitPrice,
+            avgCost: nativeUnitPrice
+          });
+        }
+
+        const bk = computeMultiHoldingBreakdownKrw(nextHoldings, nextCash, cashCurr, state.exchangeRates);
+        const nextHist = Object.assign({}, a.history || {});
+        const sortedM = Object.keys(nextHist).sort();
+        const latestM = sortedM.length ? sortedM[sortedM.length - 1] : tradeMonth;
+        const targetM = tradeMonth >= latestM ? tradeMonth : latestM;
+        nextHist[targetM] = {
+          amount: bk.totalKrw,
+          currency: 'KRW',
+          krw: bk.totalKrw
+        };
+
+        return Object.assign({}, a, {
+          hasPortfolioHoldings: true,
+          holdings: nextHoldings,
+          cashBalance: nextCash,
+          cashCurrency: cashCurr,
+          currency: 'KRW',
+          amount: bk.totalKrw,
+          history: nextHist,
+          updatedAt: Date.now()
+        });
+      });
+
+      return true;
     }
 
     function handleJournalSubmit(e) {
@@ -3866,14 +4661,40 @@
       const qty = parseFloat(document.getElementById('jrQty').value) || 0;
       if (!ticker || price <= 0 || qty <= 0) return;
 
+      const assetId = document.getElementById('jrAssetId') ? document.getElementById('jrAssetId').value : '';
+      const side = document.getElementById('jrSide').value;
+
+      let oldEntry = null;
+      if (editId) {
+        oldEntry = state.tradeLogs.find(function (j) { return j.id === editId; }) || null;
+        if (oldEntry && !isDemoSampleId(oldEntry.id)) applyTradeBalanceEffect(oldEntry, -1);
+      }
+
+      const currentLinkedAcc = findAssetById(assetId);
+      if (currentLinkedAcc && (side === '매도' || side === '분할매도')) {
+        const hIdx = findMatchingHoldingInAccount(currentLinkedAcc.holdings, ticker, '', currentLinkedAcc.category);
+        const availQty = hIdx !== -1 ? Number(currentLinkedAcc.holdings[hIdx].qty || 0) : 0;
+        if (availQty + 1e-9 < qty) {
+          if (oldEntry && !isDemoSampleId(oldEntry.id)) applyTradeBalanceEffect(oldEntry, 1);
+          showToast('선택 계좌의 해당 종목 보유수량(' + availQty + ')보다 매도 수량(' + qty + ')이 많습니다.');
+          return;
+        }
+      }
+
+      const resolvedMeta = currentLinkedAcc
+        ? resolveSecurityMetadata(ticker, currentLinkedAcc.category, document.getElementById('jrCurrency').value, price)
+        : null;
+
       const entry = {
         id: editId || ('jr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-        date: document.getElementById('jrDate').value || '2026-11-28',
+        date: document.getElementById('jrDate').value || getLocalTodayStr(),
         owner: document.getElementById('jrOwner').value,
+        assetId: currentLinkedAcc ? currentLinkedAcc.id : '',
         market: document.getElementById('jrMarket').value,
-        side: document.getElementById('jrSide').value,
+        side: side,
         currency: document.getElementById('jrCurrency').value,
-        ticker: ticker,
+        ticker: resolvedMeta ? resolvedMeta.name : ticker,
+        tickerSymbol: resolvedMeta ? resolvedMeta.symbol : ticker,
         price: price,
         qty: qty,
         avgCost: parseFloat(document.getElementById('jrAvgCost').value) || 0,
@@ -3885,17 +4706,24 @@
       };
       state.isDemoMode = false;
 
+      const appliedToAcc = applyTradeBalanceEffect(entry, 1);
+
       if (editId) {
         state.tradeLogs = state.tradeLogs.map(function (j) { return j.id === editId ? entry : j; });
-        showToast('매매일지가 수정되었습니다.');
+        showToast(appliedToAcc
+          ? '매매일지 수정 및 연동 계좌(보유수량·예수금·평가금액) 자동 반영 완료!'
+          : '매매일지가 수정되었습니다.');
       } else {
         state.tradeLogs.unshift(entry);
-        showToast('오늘의 매매일지가 저장되었습니다!');
+        showToast(appliedToAcc
+          ? '매매일지 저장 및 연동 계좌(보유수량·예수금·합산 평가금액)에 자동 반영되었습니다!'
+          : '오늘의 매매일지가 저장되었습니다!');
       }
       if (entry.date) state.journalMonth = entry.date.slice(0, 7);
       resetJournalForm();
       saveState(true);
       renderAll();
+      if (appliedToAcc) refreshAllPortfolioQuotes(false);
     }
 
     function editJournal(id) {
@@ -3904,6 +4732,9 @@
       document.getElementById('jrEditId').value = item.id;
       document.getElementById('jrDate').value = item.date;
       document.getElementById('jrOwner').value = item.owner;
+      populateJrAccountDropdown(true);
+      document.getElementById('jrAssetId').value = findAssetById(item.assetId) ? item.assetId : '';
+      renderJrAccountHoldingsChips();
       document.getElementById('jrMarket').value = item.market;
       document.getElementById('jrSide').value = item.side;
       document.getElementById('jrCurrency').value = item.currency;
@@ -3924,7 +4755,7 @@
 
     function resetJournalForm() {
       document.getElementById('jrEditId').value = '';
-      document.getElementById('jrDate').value = '2026-11-28';
+      document.getElementById('jrDate').value = getLocalTodayStr();
       document.getElementById('jrTicker').value = '';
       document.getElementById('jrPrice').value = '';
       document.getElementById('jrQty').value = '';
@@ -3934,6 +4765,8 @@
       document.getElementById('jrNote').value = '';
       document.getElementById('jrCalcTotalText').textContent = '0원';
       document.getElementById('jrCalcRoiBadge').textContent = '0.0%';
+      populateJrAccountDropdown(true);
+      recalcJournalPreview();
       document.getElementById('jrFormHeading').textContent = '오늘의 매매일지 작성';
       document.getElementById('jrSubmitBtn').textContent = '매매일지 저장';
       document.getElementById('cancelJrEditBtn').classList.add('hidden');
@@ -4040,6 +4873,7 @@
               '</p>' +
               '<p class="text-[11px] text-slate-600 mt-0.5">' +
                 '전략: <strong class="text-slate-800">' + escapeHtml(j.setupTag || '-') + '</strong>' +
+                (findAssetById(j.assetId) ? ' · <span class="text-indigo-600 font-semibold">계좌연동: ' + escapeHtml(findAssetById(j.assetId).name) + '</span>' : '') +
               '</p>' +
             '</div>' +
             '<div class="flex items-center gap-2 shrink-0 ml-auto">' +
@@ -4803,10 +5637,36 @@
       state.assets = state.assets.map(function (a) {
         if (a.id !== assetId) return a;
         changed = true;
+
+        if (isMultiHoldingAccount(a)) {
+          const cashCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a.category);
+          const deltaCash = convertKrwDeltaToAssetCurrency(signedDeltaKrw, cashCurr);
+          const nextCash = (cashCurr === 'KRW' || cashCurr === 'JPY')
+            ? Math.round((Number(a.cashBalance || 0) + deltaCash))
+            : Math.round((Number(a.cashBalance || 0) + deltaCash) * 100) / 100;
+          const bk = computeMultiHoldingBreakdownKrw(a.holdings, nextCash, cashCurr, state.exchangeRates);
+
+          const nextHist = Object.assign({}, a.history || {});
+          const sortedM = Object.keys(nextHist).sort();
+          const latestM = sortedM.length ? sortedM[sortedM.length - 1] : (txMonth || state.selectedMonth || getLocalTodayStr().slice(0, 7));
+          const targetM = (txMonth && txMonth >= latestM) ? txMonth : latestM;
+          nextHist[targetM] = {
+            amount: bk.totalKrw,
+            currency: 'KRW',
+            krw: bk.totalKrw
+          };
+          return Object.assign({}, a, {
+            cashBalance: nextCash,
+            cashCurrency: cashCurr,
+            currency: 'KRW',
+            amount: bk.totalKrw,
+            history: nextHist,
+            updatedAt: Date.now()
+          });
+        }
+
         const deltaNative = convertKrwDeltaToAssetCurrency(signedDeltaKrw, a.currency || 'KRW');
         const isDebt = a.category === '대출·부채';
-        // Normal asset: +deltaKrw increases balance, -deltaKrw decreases balance.
-        // Debt account: +deltaKrw (deposit/repayment) reduces debt, -deltaKrw increases debt.
         const rawNext = isDebt ? (Number(a.amount || 0) - deltaNative) : (Number(a.amount || 0) + deltaNative);
         const nextAmt = Math.round(rawNext * 100) / 100;
 
@@ -5314,137 +6174,229 @@
       return txObj;
     }
 
-    function getSelectedFormCryptoSymbol() {
-      const sel = document.getElementById('assetCryptoSymbol');
-      if (!sel) return '';
-      if (sel.value === 'CUSTOM') {
-        return normalizeCryptoSymbol(document.getElementById('assetCryptoCustom').value);
-      }
-      return normalizeCryptoSymbol(sel.value);
+    function populateHoldingPresetSelect(cat) {
+      const sel = document.getElementById('holdingPresetSelect');
+      const symInput = document.getElementById('holdingSymbolInput');
+      if (!sel) return;
+      const mkt = getMarketCodeForAssetCategory(cat);
+      const items = SECURITY_CATALOG.filter(function (s) { return s.market === mkt; });
+
+      let placeholder = '예: VOO, NVDA, AAPL';
+      if (mkt === 'JP') placeholder = '예: 7203(도요타), 1306, 6758';
+      else if (mkt === 'KR') placeholder = '예: 삼성전자, 005930, 360750';
+      else if (mkt === 'CRYPTO') placeholder = '예: BTC, ETH, SOL, XRP';
+      if (symInput) symInput.placeholder = placeholder;
+
+      let html = '<option value="">-- 목록에서 선택 또는 우측 직접입력 --</option>';
+      items.forEach(function (it) {
+        html += '<option value="' + escapeHtml(it.symbol) + '">' + escapeHtml(it.name) + '</option>';
+      });
+      sel.innerHTML = html;
+      sel.value = '';
     }
 
-    function setFormCryptoSymbolUI(sym) {
-      const clean = normalizeCryptoSymbol(sym) || 'BTC';
-      const sel = document.getElementById('assetCryptoSymbol');
-      const customIn = document.getElementById('assetCryptoCustom');
-      if (!sel || !customIn) return;
-      if (KNOWN_CRYPTO_SYMBOLS.indexOf(clean) !== -1) {
-        sel.value = clean;
-        customIn.value = '';
-        customIn.classList.add('hidden');
+    function handleHoldingPresetSelect() {
+      const sel = document.getElementById('holdingPresetSelect');
+      const symInput = document.getElementById('holdingSymbolInput');
+      const qtyInput = document.getElementById('holdingQtyInput');
+      if (!sel || !symInput) return;
+      if (sel.value) {
+        const found = SECURITY_CATALOG.find(function (s) { return s.symbol === sel.value; });
+        symInput.value = found ? found.name : sel.value;
+        if (qtyInput) qtyInput.focus();
+      }
+    }
+
+    function handleHoldingAdderKeydown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addHoldingToDraftList();
+      }
+    }
+
+    function addHoldingToDraftList(silentIfEmpty) {
+      const cat = document.getElementById('assetCategory').value;
+      if (!isMultiHoldingCategory(cat)) return false;
+      const symIn = document.getElementById('holdingSymbolInput');
+      const qtyIn = document.getElementById('holdingQtyInput');
+      const presetSel = document.getElementById('holdingPresetSelect');
+      const rawText = (symIn && symIn.value ? symIn.value.trim() : '') || (presetSel && presetSel.value ? presetSel.value : '');
+      const qty = parseFloat(qtyIn && qtyIn.value);
+
+      if (!rawText && (isNaN(qty) || qty <= 0)) {
+        if (!silentIfEmpty) showToast('추가할 종목(또는 코인)과 보유 수량을 입력해 주세요.');
+        return false;
+      }
+      if (!rawText) {
+        if (!silentIfEmpty) showToast('종목명이나 티커/코드를 입력하거나 선택해 주세요.');
+        return false;
+      }
+      if (isNaN(qty) || qty <= 0) {
+        if (!silentIfEmpty) showToast('보유 수량을 0보다 크게 입력해 주세요.');
+        return false;
+      }
+
+      const meta = resolveSecurityMetadata(rawText, cat);
+      const existingIdx = draftAssetHoldings.findIndex(function (h) {
+        return String(h.symbol).toUpperCase() === String(meta.symbol).toUpperCase();
+      });
+
+      if (existingIdx !== -1) {
+        draftAssetHoldings[existingIdx].qty = Math.round((Number(draftAssetHoldings[existingIdx].qty || 0) + qty) * 1e8) / 1e8;
+        if (!silentIfEmpty) showToast(meta.name + ' 보유 수량이 합산되었습니다.');
       } else {
-        sel.value = 'CUSTOM';
-        customIn.value = clean;
-        customIn.classList.remove('hidden');
+        draftAssetHoldings.push({
+          symbol: meta.symbol,
+          name: meta.name,
+          market: meta.market,
+          currency: meta.currency,
+          qty: qty,
+          unitPrice: meta.unitPrice || 0,
+          avgCost: 0
+        });
+      }
+
+      if (symIn) symIn.value = '';
+      if (qtyIn) qtyIn.value = '';
+      if (presetSel) presetSel.value = '';
+      renderDraftHoldingsList();
+
+      if (meta.market === 'CRYPTO') {
+        refreshCryptoAssetPrices();
+      } else {
+        fetchSingleStockOrEtfLivePrice(meta.symbol, meta.market).then(function (p) {
+          if (p > 0) {
+            draftAssetHoldings.forEach(function (h) {
+              if (h.symbol === meta.symbol) h.unitPrice = p;
+            });
+            persistHoldingQuoteCache();
+            renderDraftHoldingsList();
+          }
+        });
+      }
+      return true;
+    }
+
+    function updateDraftHoldingQty(idx, val) {
+      if (idx < 0 || idx >= draftAssetHoldings.length) return;
+      const n = parseFloat(val);
+      draftAssetHoldings[idx].qty = (!isNaN(n) && n >= 0) ? n : 0;
+      renderDraftHoldingsSummary();
+    }
+
+    function updateDraftHoldingFallbackPrice(idx, val) {
+      if (idx < 0 || idx >= draftAssetHoldings.length) return;
+      const n = parseFloat(val);
+      if (!isNaN(n) && n >= 0) {
+        draftAssetHoldings[idx].unitPrice = n;
+        if (draftAssetHoldings[idx].symbol && n > 0) {
+          liveSecurityPrices[draftAssetHoldings[idx].symbol] = n;
+          persistHoldingQuoteCache();
+        }
+        renderDraftHoldingsSummary();
+      }
+    }
+
+    function removeDraftHolding(idx) {
+      if (idx < 0 || idx >= draftAssetHoldings.length) return;
+      draftAssetHoldings.splice(idx, 1);
+      renderDraftHoldingsList();
+    }
+
+    function renderDraftHoldingsList() {
+      const box = document.getElementById('draftHoldingsList');
+      if (!box) return;
+      const cat = document.getElementById('assetCategory') ? document.getElementById('assetCategory').value : '';
+      if (!isMultiHoldingCategory(cat)) return;
+
+      if (!draftAssetHoldings.length) {
+        box.innerHTML = '<div class="py-3 px-3 rounded-xl bg-white/70 border border-dashed border-indigo-200 text-center text-xs text-slate-500">아직 추가된 보유 종목이 없습니다. 위에서 종목·수량을 입력 후 <strong>[+ 종목 부분 추가]</strong>를 눌러 여러 종목을 담아보세요. (예수금만 있는 계좌도 저장 가능)</div>';
+        renderDraftHoldingsSummary();
+        return;
+      }
+
+      const unitWord = isAnyCryptoCategory(cat) ? '개' : '주';
+      box.innerHTML = draftAssetHoldings.map(function (h, idx) {
+        const unitP = getLiveUnitPriceForHolding(h);
+        const krwVal = computeHoldingKrw(h, state.exchangeRates);
+        const unitPriceInputOrText = unitP > 0
+          ? '<span class="text-[11px] text-slate-500">현재가 ' + escapeHtml(formatCurrencyNativeAmount(unitP, h.currency)) + '</span>'
+          : '<span class="inline-flex items-center gap-1 text-[11px] text-amber-700">단가직접입력: <input type="number" step="any" min="0" value="' + (Number(h.unitPrice) || '') + '" oninput="updateDraftHoldingFallbackPrice(' + idx + ', this.value)" placeholder="단가(' + escapeHtml(h.currency) + ')" class="w-20 rounded border border-amber-300 px-1.5 py-0.5 text-[11px] bg-white"></span>';
+
+        return '<div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-indigo-100 shadow-sm">' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[10.5px] font-bold">' + escapeHtml(h.symbol) + '</span>' +
+              '<span class="text-xs font-bold text-slate-900 truncate">' + escapeHtml(h.name) + '</span>' +
+            '</div>' +
+            '<div class="mt-0.5 flex flex-wrap items-center gap-2">' +
+              unitPriceInputOrText +
+              '<strong id="draftRowKrw_' + idx + '" class="text-xs font-extrabold text-indigo-700">= ' + formatKrw(krwVal) + '</strong>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<input type="number" step="any" min="0" value="' + Number(h.qty) + '" oninput="updateDraftHoldingQty(' + idx + ', this.value)" class="w-20 rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold text-right bg-slate-50 focus:bg-white">' +
+            '<span class="text-xs text-slate-600 font-semibold">' + unitWord + '</span>' +
+            '<button type="button" onclick="removeDraftHolding(' + idx + ')" class="ml-1 px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">삭제</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      renderDraftHoldingsSummary();
+    }
+
+    function renderDraftHoldingsSummary() {
+      const catEl = document.getElementById('assetCategory');
+      if (!catEl || !isMultiHoldingCategory(catEl.value)) return;
+      const cashCurr = document.getElementById('assetCashCurrency').value || 'KRW';
+      const cashBal = parseFloat(document.getElementById('assetCashBalance').value) || 0;
+      const bk = computeMultiHoldingBreakdownKrw(draftAssetHoldings, cashBal, cashCurr, state.exchangeRates);
+
+      draftAssetHoldings.forEach(function (h, idx) {
+        const rowEl = document.getElementById('draftRowKrw_' + idx);
+        if (rowEl) rowEl.textContent = '= ' + formatKrw(computeHoldingKrw(h, state.exchangeRates));
+      });
+
+      const countBadge = document.getElementById('draftHoldingsCountBadge');
+      const totalEl = document.getElementById('draftPortfolioTotalKrw');
+      const subEl = document.getElementById('draftPortfolioBreakdown');
+      if (countBadge) countBadge.textContent = draftAssetHoldings.filter(function (h) { return Number(h.qty) > 0; }).length + '종목';
+      if (totalEl) totalEl.textContent = formatKrw(bk.totalKrw);
+      if (subEl) {
+        const cashForeign = cashCurr !== 'KRW' ? ' (' + formatCurrencyNativeAmount(cashBal, cashCurr) + ')' : '';
+        subEl.textContent = '보유 종목 합계 ' + formatKrw(bk.holdingsKrw) + ' + 예수금 ' + formatKrw(bk.cashKrw) + cashForeign;
       }
     }
 
     function syncAssetFormVisibilityByCategory(cat) {
-      const isExchangeCrypto = cat === '암호화폐(거래소)';
-      const isStakedCrypto = isAutoValuedCryptoCategory(cat);
-      const isAnyCrypto = isAnyCryptoCategory(cat);
-
-      const cryptoWrap = document.getElementById('assetCryptoFieldsWrap');
+      const isMulti = isMultiHoldingCategory(cat);
+      const builderWrap = document.getElementById('assetHoldingsBuilderWrap');
       const currWrap = document.getElementById('assetCurrencyWrap');
       const amtWrap = document.getElementById('assetAmountWrap');
       const memoWrap = document.getElementById('assetMemoWrap');
       const amtInput = document.getElementById('assetAmount');
-      const qtyInput = document.getElementById('assetCryptoQty');
-      const applyBtn = document.getElementById('assetCryptoApplyBtn');
-      const autoLabel = document.getElementById('assetCryptoAutoLabel');
+      const builderTitle = document.getElementById('holdingsBuilderTitle');
 
-      if (cryptoWrap) {
-        if (isAnyCrypto) cryptoWrap.classList.remove('hidden');
-        else cryptoWrap.classList.add('hidden');
-      }
-      if (isStakedCrypto) {
+      if (isMulti) {
+        if (builderWrap) builderWrap.classList.remove('hidden');
         if (currWrap) currWrap.classList.add('hidden');
         if (amtWrap) amtWrap.classList.add('hidden');
         if (memoWrap) memoWrap.className = 'col-span-2 md:col-span-5';
         if (amtInput) amtInput.required = false;
-        if (qtyInput) qtyInput.required = true;
-        if (applyBtn) applyBtn.classList.add('hidden');
-        if (autoLabel) autoLabel.textContent = (cat === '암호화폐(콜드월렛)' ? '콜드월렛 실시간 자동 반영 (원)' : '스테이킹 실시간 자동 반영 (원)');
+        if (builderTitle) {
+          builderTitle.textContent = isAnyCryptoCategory(cat)
+            ? (cat + ' — 코인 종류 · 보유 수량 부분 추가 및 예수금 설정')
+            : (cat + ' — 주식·ETF 종목 · 보유 수량 부분 추가 및 예수금 설정');
+        }
+        populateHoldingPresetSelect(cat);
+        renderDraftHoldingsList();
       } else {
+        if (builderWrap) builderWrap.classList.add('hidden');
         if (currWrap) currWrap.classList.remove('hidden');
         if (amtWrap) amtWrap.classList.remove('hidden');
         if (memoWrap) memoWrap.className = 'col-span-2 md:col-span-2';
         if (amtInput) amtInput.required = true;
-        if (qtyInput) qtyInput.required = false;
-        if (applyBtn) {
-          if (isExchangeCrypto) applyBtn.classList.remove('hidden');
-          else applyBtn.classList.add('hidden');
-        }
-        if (autoLabel) autoLabel.textContent = '보유 코인 실시간 원화 환산 참고액';
       }
-      updateCryptoFormPreview();
-    }
-
-    function handleCryptoSymbolSelectChange() {
-      const sel = document.getElementById('assetCryptoSymbol');
-      const customIn = document.getElementById('assetCryptoCustom');
-      if (sel && customIn) {
-        if (sel.value === 'CUSTOM') {
-          customIn.classList.remove('hidden');
-          customIn.focus();
-        } else {
-          customIn.classList.add('hidden');
-        }
-      }
-      handleCryptoFieldInput();
-    }
-
-    function updateCryptoFormPreview() {
-      const valEl = document.getElementById('assetCryptoAutoValue');
-      const subEl = document.getElementById('assetCryptoAutoSub');
-      const catEl = document.getElementById('assetCategory');
-      if (!valEl || !subEl || !catEl) return;
-      const cat = catEl.value;
-      if (!isAnyCryptoCategory(cat)) return;
-
-      const sym = getSelectedFormCryptoSymbol();
-      const qty = Number(document.getElementById('assetCryptoQty').value) || 0;
-      const usdPrice = getCryptoUsdPrice(sym);
-      const usdKrw = Number((state.exchangeRates && state.exchangeRates.USD) || DEFAULT_FX_RATES.USD);
-
-      if (!sym) {
-        valEl.textContent = '티커 입력 대기';
-        subEl.textContent = '암호화폐 티커(예: BTC, ETH, ARB)를 입력해 주세요.';
-        return;
-      }
-      if (usdPrice <= 0) {
-        valEl.textContent = '시세 조회 대기 중';
-        subEl.textContent = sym + ' 실시간 시세를 확인 중입니다 (잠시 후 자동 반영).';
-        refreshCryptoAssetPrices();
-        return;
-      }
-      const krwVal = Math.round(qty * usdPrice * usdKrw);
-      valEl.textContent = formatKrw(krwVal);
-      const priceFmt = usdPrice >= 100
-        ? '$' + usdPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-        : '$' + usdPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
-      subEl.textContent = '1 ' + sym + ' = ' + priceFmt + ' · 환율 ' + usdKrw.toLocaleString('ko-KR') + '원 자동 연동';
-    }
-
-    function handleCryptoFieldInput() {
-      updateCryptoFormPreview();
-      previewAssetFormReconcile();
-    }
-
-    function applyCalculatedCryptoToAmount() {
-      const sym = getSelectedFormCryptoSymbol();
-      const qty = Number(document.getElementById('assetCryptoQty').value) || 0;
-      const krwVal = computeCryptoValuationKrw(sym, qty, state.exchangeRates);
-      if (krwVal <= 0) {
-        showToast('암호화폐 종류와 보유 수량을 먼저 입력해 주세요.');
-        return;
-      }
-      const currEl = document.getElementById('assetCurrency');
-      const amtEl = document.getElementById('assetAmount');
-      if (currEl) currEl.value = 'KRW';
-      if (amtEl) amtEl.value = krwVal;
-      previewAssetFormReconcile();
-      showToast(sym + ' ' + qty + '개 실시간 환산액(' + formatKrw(krwVal) + ')이 입력되었습니다.');
     }
 
     function previewAssetFormReconcile() {
@@ -5452,7 +6404,7 @@
       const box = document.getElementById('assetReconcileBox');
       if (!box) return;
       const cat = document.getElementById('assetCategory').value;
-      if (!editId || isAutoValuedCryptoCategory(cat)) {
+      if (!editId || isMultiHoldingCategory(cat)) {
         box.classList.add('hidden');
         return;
       }
@@ -5482,18 +6434,37 @@
       previewModalReconcile();
     }
 
-    function handleMonthlyModalCryptoQtyInput() {
-      const assetId = document.getElementById('monthlyRecordAssetId').value;
+    function updateModalHoldingQty(idx, val) {
+      if (idx < 0 || idx >= modalDraftHoldings.length) return;
+      const n = parseFloat(val);
+      modalDraftHoldings[idx].qty = (!isNaN(n) && n >= 0) ? n : 0;
+      recalcMonthlyModalPortfolio();
+    }
+
+    function recalcMonthlyModalPortfolio() {
+      const assetId = document.getElementById('monthlyRecordAssetId') ? document.getElementById('monthlyRecordAssetId').value : '';
       const item = findAssetById(assetId);
-      if (!item || !isAutoValuedCryptoCategory(item.category) || !item.cryptoSymbol) return;
-      const qty = Number(document.getElementById('monthlyModalCryptoQty').value) || 0;
-      const autoKrw = computeCryptoValuationKrw(item.cryptoSymbol, qty, state.exchangeRates);
-      document.getElementById('monthlyModalAmount').value = autoKrw;
-      const hint = document.getElementById('monthlyModalCryptoAutoHint');
-      if (hint) {
-        hint.textContent = item.cryptoSymbol + ' ' + qty.toLocaleString('ko-KR', { maximumFractionDigits: 8 }) +
-          '개 실시간 환산 평가금액: ' + formatKrw(autoKrw) + ' (원화 자동 반영)';
+      if (!item || !isMultiHoldingCategory(item.category)) return;
+      const cashIn = document.getElementById('monthlyModalCashInput');
+      const cashVal = cashIn ? (parseFloat(cashIn.value) || 0) : (Number(item.cashBalance) || 0);
+      const cashCurr = item.cashCurrency || getDefaultCashCurrencyForCategory(item.category);
+      const bk = computeMultiHoldingBreakdownKrw(modalDraftHoldings, cashVal, cashCurr, state.exchangeRates);
+
+      const badgeEl = document.getElementById('monthlyModalLiveTotalBadge');
+      const brkEl = document.getElementById('monthlyModalBreakdownText');
+      const amtInput = document.getElementById('monthlyModalAmount');
+      if (badgeEl) badgeEl.textContent = formatKrw(bk.totalKrw);
+      if (amtInput) amtInput.value = bk.totalKrw;
+      if (brkEl) {
+        const cashForeign = cashCurr !== 'KRW' ? ' (' + formatCurrencyNativeAmount(cashVal, cashCurr) + ')' : '';
+        brkEl.textContent = '종목 실시간 합계 ' + formatKrw(bk.holdingsKrw) + ' + 예수금 ' + formatKrw(bk.cashKrw) + cashForeign + ' = ' + formatKrw(bk.totalKrw);
       }
+    }
+
+    function jumpFromModalToFullAssetEdit() {
+      const assetId = document.getElementById('monthlyRecordAssetId').value;
+      closeMonthlyRecordModal();
+      if (assetId) editAsset(assetId);
     }
 
     function previewModalReconcile() {
@@ -5501,7 +6472,7 @@
       const item = findAssetById(assetId);
       const previewEl = document.getElementById('modalReconcilePreviewText');
       if (!item || !previewEl) return;
-      if (isAutoValuedCryptoCategory(item.category)) return;
+      if (isMultiHoldingCategory(item.category)) return;
       const prevKrw = Math.round(assetToKrw(item));
       const newAmt = Number(document.getElementById('monthlyModalAmount').value) || 0;
       const newKrw = Math.round(convertCurrencyToKrw(newAmt, item.currency, state.exchangeRates));
@@ -5513,9 +6484,14 @@
     function handleAssetCategoryChange() {
       const cat = document.getElementById('assetCategory').value;
       const curr = document.getElementById('assetCurrency');
+      const cashCurrEl = document.getElementById('assetCashCurrency');
       if (cat === '미국 개별주식 & 미국 ETF') curr.value = 'USD';
       else if (cat === '일본 개별주식 & 일본 ETF') curr.value = 'JPY';
       else curr.value = 'KRW';
+
+      if (cashCurrEl && !document.getElementById('assetEditId').value) {
+        cashCurrEl.value = getDefaultCashCurrencyForCategory(cat);
+      }
 
       syncAssetFormVisibilityByCategory(cat);
 
@@ -5529,35 +6505,49 @@
       e.preventDefault();
       const editId = document.getElementById('assetEditId').value;
       const cat = document.getElementById('assetCategory').value;
-      const isExchangeCrypto = cat === '암호화폐(거래소)';
-      const isStakedCrypto = isAutoValuedCryptoCategory(cat);
-      const isAnyCrypto = isAnyCryptoCategory(cat);
-      const cryptoSymbol = isAnyCrypto ? getSelectedFormCryptoSymbol() : '';
-      const cryptoQty = isAnyCrypto ? (Number(document.getElementById('assetCryptoQty').value) || 0) : 0;
+      const isMulti = isMultiHoldingCategory(cat);
+      const name = document.getElementById('assetName').value.trim();
+      if (!name) return;
 
-      if (isStakedCrypto) {
-        if (!cryptoSymbol) {
-          showToast('암호화폐 종류(티커)를 입력해 주세요.');
-          return;
-        }
-        if (cryptoQty <= 0) {
-          showToast('보유 수량을 입력해 주세요.');
-          return;
+      if (isMulti) {
+        const pendingSym = (document.getElementById('holdingSymbolInput').value || '').trim() || document.getElementById('holdingPresetSelect').value;
+        const pendingQty = parseFloat(document.getElementById('holdingQtyInput').value);
+        if (pendingSym && !isNaN(pendingQty) && pendingQty > 0) {
+          addHoldingToDraftList(true);
         }
       }
 
+      const cleanedHoldings = isMulti
+        ? draftAssetHoldings.filter(function (h) { return h && h.symbol && Number(h.qty) > 0; }).map(function (h) {
+            return {
+              symbol: h.symbol,
+              name: h.name || h.symbol,
+              market: h.market || getMarketCodeForAssetCategory(cat),
+              currency: h.currency || 'USD',
+              qty: Number(h.qty),
+              unitPrice: getLiveUnitPriceForHolding(h) || Number(h.unitPrice) || 0,
+              avgCost: Number(h.avgCost) || 0
+            };
+          })
+        : [];
+
+      const cashCurr = isMulti ? (document.getElementById('assetCashCurrency').value || getDefaultCashCurrencyForCategory(cat)) : 'KRW';
+      const cashBal = isMulti ? (parseFloat(document.getElementById('assetCashBalance').value) || 0) : 0;
+
+      if (isMulti && !cleanedHoldings.length && cashBal === 0) {
+        showToast('보유 종목(+ 종목 부분 추가) 또는 계좌 예수금을 1개 이상 입력해 주세요.');
+        return;
+      }
+
       const recMonth = document.getElementById('assetRecordMonth').value || getLocalTodayStr().slice(0, 7);
-      const currency = isStakedCrypto ? 'KRW' : document.getElementById('assetCurrency').value;
-      const amount = isStakedCrypto
-        ? computeCryptoValuationKrw(cryptoSymbol, cryptoQty, state.exchangeRates)
-        : (Number(document.getElementById('assetAmount').value) || 0);
-      const name = document.getElementById('assetName').value.trim();
-      if (!name) return;
+      const bk = isMulti ? computeMultiHoldingBreakdownKrw(cleanedHoldings, cashBal, cashCurr, state.exchangeRates) : null;
+      const currency = isMulti ? 'KRW' : document.getElementById('assetCurrency').value;
+      const amount = isMulti ? bk.totalKrw : (Number(document.getElementById('assetAmount').value) || 0);
 
       if (editId) {
         const prevAsset = findAssetById(editId);
         const prevKrw = prevAsset ? Math.round(assetToKrw(prevAsset)) : 0;
-        const shouldReconcile = !isStakedCrypto && document.getElementById('assetAutoReconcileCheck').checked;
+        const shouldReconcile = !isMulti && document.getElementById('assetAutoReconcileCheck').checked;
         const recDate = document.getElementById('assetReconcileDate').value || (recMonth + '-01');
         let updatedObj = null;
 
@@ -5567,25 +6557,26 @@
           nextHist[recMonth] = {
             amount: amount,
             currency: currency,
-            krw: Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates)),
-            cryptoQty: isAnyCrypto && cryptoQty > 0 ? cryptoQty : undefined
+            krw: Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates))
           };
           const sortedM = Object.keys(nextHist).sort();
           const latestM = sortedM[sortedM.length - 1];
           const latestRec = nextHist[latestM];
-          updatedObj = {
+          updatedObj = Object.assign({}, a, {
             id: a.id,
             owner: document.getElementById('assetOwner').value,
             category: cat,
-            cryptoSymbol: cryptoSymbol,
-            cryptoQty: cryptoQty,
+            hasPortfolioHoldings: isMulti,
+            holdings: cleanedHoldings,
+            cashBalance: cashBal,
+            cashCurrency: cashCurr,
             name: name,
-            currency: isStakedCrypto ? 'KRW' : latestRec.currency,
-            amount: isStakedCrypto ? amount : latestRec.amount,
+            currency: isMulti ? 'KRW' : latestRec.currency,
+            amount: isMulti ? amount : latestRec.amount,
             location: document.getElementById('assetLocation').value.trim(),
             history: nextHist,
             updatedAt: Date.now()
-          };
+          });
           return updatedObj;
         });
 
@@ -5598,8 +6589,8 @@
         if (recTx) {
           const kindKor = recTx.type === 'income' ? '수입' : '지출';
           showToast('실제 잔액 반영 및 가계부(' + kindKor + ' ' + formatKrw(recTx.amount) + ' · 포인트 및 누락사항 보정분) 자동 기재 완료!');
-        } else if (isStakedCrypto) {
-          showToast(cryptoSymbol + ' ' + cryptoQty + '개 실시간 시세(' + formatKrw(amount) + ')가 자동 연동되었습니다.');
+        } else if (isMulti) {
+          showToast(name + ' (보유 ' + cleanedHoldings.length + '종목 + 예수금 합산 ' + formatKrw(amount) + ') 실시간 연동 저장 완료!');
         } else {
           showToast(recMonth + ' 기준 자산·계좌 기록이 저장되었습니다.');
         }
@@ -5608,16 +6599,17 @@
         hist[recMonth] = {
           amount: amount,
           currency: currency,
-          krw: Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates)),
-          cryptoQty: isAnyCrypto && cryptoQty > 0 ? cryptoQty : undefined
+          krw: Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates))
         };
         const initKrwVal = Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates));
         state.assets.push({
           id: 'ast_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           owner: document.getElementById('assetOwner').value,
           category: cat,
-          cryptoSymbol: cryptoSymbol,
-          cryptoQty: cryptoQty,
+          hasPortfolioHoldings: isMulti,
+          holdings: cleanedHoldings,
+          cashBalance: cashBal,
+          cashCurrency: cashCurr,
           name: name,
           currency: currency,
           amount: amount,
@@ -5627,14 +6619,15 @@
           history: hist,
           updatedAt: Date.now()
         });
-        showToast(isStakedCrypto
-          ? (cryptoSymbol + ' ' + cryptoQty + '개 자산이 실시간 원화(' + formatKrw(amount) + ')로 등록되었습니다.')
+        showToast(isMulti
+          ? (name + ' (' + cleanedHoldings.length + '종목 + 예수금 합산 ' + formatKrw(amount) + ') 계좌가 등록되었습니다!')
           : '새 계좌·자산 항목이 등록되었습니다.');
       }
       state.isDemoMode = false;
       resetAssetForm();
       saveState(true);
       renderAll();
+      if (isMulti) refreshAllPortfolioQuotes(false);
     }
 
     function editAsset(id) {
@@ -5648,8 +6641,16 @@
       document.getElementById('assetEditId').value = item.id;
       document.getElementById('assetOwner').value = item.owner;
       document.getElementById('assetCategory').value = item.category;
-      setFormCryptoSymbolUI(item.cryptoSymbol || 'BTC');
-      document.getElementById('assetCryptoQty').value = Number(item.cryptoQty) > 0 ? item.cryptoQty : '';
+
+      if (isMultiHoldingCategory(item.category)) {
+        draftAssetHoldings = Array.isArray(item.holdings)
+          ? item.holdings.map(function (h) { return Object.assign({}, h); })
+          : [];
+        document.getElementById('assetCashCurrency').value = item.cashCurrency || getDefaultCashCurrencyForCategory(item.category);
+        document.getElementById('assetCashBalance').value = typeof item.cashBalance === 'number' ? item.cashBalance : 0;
+      } else {
+        draftAssetHoldings = [];
+      }
       syncAssetFormVisibilityByCategory(item.category);
 
       document.getElementById('assetName').value = item.name;
@@ -5661,8 +6662,12 @@
       document.getElementById('assetReconcileDate').value = todayIso;
       previewAssetFormReconcile();
 
-      document.getElementById('assetFormHeading').textContent = '실제 잔액 업데이트 / 자산 항목 수정';
-      document.getElementById('assetSubmitBtn').textContent = '실제 잔액 및 보정 저장';
+      document.getElementById('assetFormHeading').textContent = isMultiHoldingCategory(item.category)
+        ? '계좌 보유 종목 · 수량 · 예수금 수정'
+        : '실제 잔액 업데이트 / 자산 항목 수정';
+      document.getElementById('assetSubmitBtn').textContent = isMultiHoldingCategory(item.category)
+        ? '보유 종목·예수금 저장'
+        : '실제 잔액 및 보정 저장';
       document.getElementById('cancelAssetEditBtn').classList.remove('hidden');
       document.getElementById('assetForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -5673,9 +6678,17 @@
       document.getElementById('assetRecordMonth').value = getLocalTodayStr().slice(0, 7);
       document.getElementById('assetAmount').value = '';
       document.getElementById('assetLocation').value = '';
-      setFormCryptoSymbolUI('BTC');
-      document.getElementById('assetCryptoQty').value = '';
-      syncAssetFormVisibilityByCategory(document.getElementById('assetCategory').value);
+      draftAssetHoldings = [];
+      const symIn = document.getElementById('holdingSymbolInput');
+      const qtyIn = document.getElementById('holdingQtyInput');
+      if (symIn) symIn.value = '';
+      if (qtyIn) qtyIn.value = '';
+      const curCat = document.getElementById('assetCategory').value;
+      const cashCurrEl = document.getElementById('assetCashCurrency');
+      const cashBalEl = document.getElementById('assetCashBalance');
+      if (cashCurrEl) cashCurrEl.value = getDefaultCashCurrencyForCategory(curCat);
+      if (cashBalEl) cashBalEl.value = 0;
+      syncAssetFormVisibilityByCategory(curCat);
       const recBox = document.getElementById('assetReconcileBox');
       if (recBox) recBox.classList.add('hidden');
       document.getElementById('assetFormHeading').textContent = '자산 및 대출 항목 추가';
@@ -5687,13 +6700,13 @@
       const item = state.assets.find(function (a) { return a.id === assetId; });
       if (!item) return;
       document.getElementById('monthlyRecordAssetId').value = item.id;
-      const isStaked = isAutoValuedCryptoCategory(item.category) && item.cryptoSymbol;
+      const isMulti = isMultiHoldingAccount(item);
       document.getElementById('monthlyModalAccountLabel').textContent =
-        '[' + item.owner + '] ' + item.name + ' (' + item.category + (isStaked ? ' · ' + item.cryptoSymbol : '') + ')';
+        '[' + item.owner + '] ' + item.name + ' (' + item.category + ')';
 
       const amtCol = document.getElementById('monthlyModalAmountCol');
-      const qtyCol = document.getElementById('monthlyModalCryptoQtyCol');
-      const autoHint = document.getElementById('monthlyModalCryptoAutoHint');
+      const portTotalCol = document.getElementById('monthlyModalPortfolioTotalCol');
+      const portBox = document.getElementById('monthlyModalPortfolioBox');
       const modalRecBox = document.getElementById('modalReconcileBox');
 
       const sortedM = Object.keys(item.history || {}).sort();
@@ -5713,23 +6726,45 @@
       }
       document.getElementById('monthlyModalMonth').value = nextDefaultMonth;
 
-      if (isStaked) {
+      if (isMulti) {
         if (amtCol) amtCol.classList.add('hidden');
-        if (qtyCol) qtyCol.classList.remove('hidden');
-        if (autoHint) autoHint.classList.remove('hidden');
+        if (portTotalCol) portTotalCol.classList.remove('hidden');
+        if (portBox) portBox.classList.remove('hidden');
         if (modalRecBox) modalRecBox.classList.add('hidden');
         document.getElementById('monthlyModalAmount').required = false;
-        document.getElementById('monthlyModalCryptoQty').required = true;
-        document.getElementById('monthlyModalCryptoQtyLabel').textContent = '보유 수량 (' + item.cryptoSymbol + ')';
-        document.getElementById('monthlyModalCryptoQty').value = Number(item.cryptoQty) || 0;
-        handleMonthlyModalCryptoQtyInput();
+
+        modalDraftHoldings = (item.holdings || []).map(function (h) { return Object.assign({}, h); });
+        const rowsEl = document.getElementById('monthlyModalHoldingsRows');
+        const unitWord = isAnyCryptoCategory(item.category) ? '개' : '주';
+        if (rowsEl) {
+          if (!modalDraftHoldings.length) {
+            rowsEl.innerHTML = '<p class="text-xs text-slate-500">등록된 보유 종목이 없습니다 (예수금 기준 반영).</p>';
+          } else {
+            rowsEl.innerHTML = modalDraftHoldings.map(function (h, idx) {
+              const up = getLiveUnitPriceForHolding(h);
+              return '<div class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-1.5 border border-indigo-100 text-xs">' +
+                '<div class="min-w-0 flex-1 truncate">' +
+                  '<strong class="text-slate-900">' + escapeHtml(h.name) + '</strong> ' +
+                  '<span class="text-[10.5px] text-slate-500">(' + escapeHtml(formatCurrencyNativeAmount(up, h.currency)) + ')</span>' +
+                '</div>' +
+                '<div class="flex items-center gap-1 shrink-0">' +
+                  '<input type="number" step="any" min="0" value="' + Number(h.qty) + '" oninput="updateModalHoldingQty(' + idx + ', this.value)" class="w-20 rounded border border-slate-300 px-2 py-0.5 text-xs font-bold text-right">' +
+                  '<span class="text-[11px] text-slate-600">' + unitWord + '</span>' +
+                '</div>' +
+              '</div>';
+            }).join('');
+          }
+        }
+        const cashCurr = item.cashCurrency || getDefaultCashCurrencyForCategory(item.category);
+        document.getElementById('monthlyModalCashLabel').textContent = '계좌 예수금 (' + cashCurr + '):';
+        document.getElementById('monthlyModalCashInput').value = Number(item.cashBalance) || 0;
+        recalcMonthlyModalPortfolio();
       } else {
         if (amtCol) amtCol.classList.remove('hidden');
-        if (qtyCol) qtyCol.classList.add('hidden');
-        if (autoHint) autoHint.classList.add('hidden');
+        if (portTotalCol) portTotalCol.classList.add('hidden');
+        if (portBox) portBox.classList.add('hidden');
         if (modalRecBox) modalRecBox.classList.remove('hidden');
         document.getElementById('monthlyModalAmount').required = true;
-        document.getElementById('monthlyModalCryptoQty').required = false;
         document.getElementById('monthlyModalCurrencyLabel').textContent = '실제 잔액 / 평가금액 (' + item.currency + ')';
         document.getElementById('monthlyModalAmount').value = item.amount;
         document.getElementById('modalAutoReconcileCheck').checked = isReconcileDefaultCategory(item.category);
@@ -5761,11 +6796,8 @@
           const tone = diff >= 0 ? 'text-emerald-600' : 'text-rose-600';
           deltaHtml = '<span class="ml-1.5 font-bold ' + tone + '">(' + formatSignedKrw(diff) + ')</span>';
         }
-        const qtyTag = (item.cryptoSymbol && Number(rec.cryptoQty) > 0)
-          ? '<span class="ml-1.5 text-[11px] text-indigo-600 font-semibold">' + escapeHtml(item.cryptoSymbol) + ' ' + Number(rec.cryptoQty).toLocaleString('ko-KR', { maximumFractionDigits: 6 }) + '개</span>'
-          : '';
         return '<div class="py-1.5 flex items-center justify-between">' +
-          '<div><span class="font-mono font-semibold text-slate-700">' + m + '</span>' + qtyTag + '</div>' +
+          '<div><span class="font-mono font-semibold text-slate-700">' + m + '</span></div>' +
           '<div>' +
             '<span class="font-bold text-slate-900">' + formatKrw(krwVal) + '</span>' +
             deltaHtml +
@@ -5785,14 +6817,17 @@
       const prevAsset = findAssetById(assetId);
       if (!assetId || !m || !prevAsset) return;
 
-      const isStaked = isAutoValuedCryptoCategory(prevAsset.category) && prevAsset.cryptoSymbol;
-      const newQty = isStaked ? (Number(document.getElementById('monthlyModalCryptoQty').value) || 0) : (Number(prevAsset.cryptoQty) || 0);
-      const amt = isStaked
-        ? computeCryptoValuationKrw(prevAsset.cryptoSymbol, newQty, state.exchangeRates)
-        : (Number(document.getElementById('monthlyModalAmount').value) || 0);
+      const isMulti = isMultiHoldingAccount(prevAsset);
+      const cashCurr = prevAsset.cashCurrency || getDefaultCashCurrencyForCategory(prevAsset.category);
+      const nextCash = isMulti ? (parseFloat(document.getElementById('monthlyModalCashInput').value) || 0) : 0;
+      const nextHoldings = isMulti
+        ? modalDraftHoldings.filter(function (h) { return h && Number(h.qty) > 0; }).map(function (h) { return Object.assign({}, h); })
+        : [];
+      const bk = isMulti ? computeMultiHoldingBreakdownKrw(nextHoldings, nextCash, cashCurr, state.exchangeRates) : null;
+      const amt = isMulti ? bk.totalKrw : (Number(document.getElementById('monthlyModalAmount').value) || 0);
 
       const prevKrw = Math.round(assetToKrw(prevAsset));
-      const shouldReconcile = !isStaked && document.getElementById('modalAutoReconcileCheck').checked;
+      const shouldReconcile = !isMulti && document.getElementById('modalAutoReconcileCheck').checked;
       const recDate = document.getElementById('modalReconcileDate').value || (m + '-01');
       let updatedAsset = null;
 
@@ -5801,16 +6836,16 @@
         const nextHist = Object.assign({}, a.history || {});
         nextHist[m] = {
           amount: amt,
-          currency: isStaked ? 'KRW' : a.currency,
-          krw: Math.round(convertCurrencyToKrw(amt, isStaked ? 'KRW' : a.currency, state.exchangeRates)),
-          cryptoQty: isStaked ? newQty : (Number(a.cryptoQty) > 0 ? Number(a.cryptoQty) : undefined)
+          currency: isMulti ? 'KRW' : a.currency,
+          krw: Math.round(convertCurrencyToKrw(amt, isMulti ? 'KRW' : a.currency, state.exchangeRates))
         };
         const sortedM = Object.keys(nextHist).sort();
         const latestRec = nextHist[sortedM[sortedM.length - 1]];
         updatedAsset = Object.assign({}, a, {
-          cryptoQty: isStaked && sortedM[sortedM.length - 1] === m ? newQty : a.cryptoQty,
-          currency: isStaked ? 'KRW' : a.currency,
-          amount: isStaked && sortedM[sortedM.length - 1] === m ? amt : latestRec.amount,
+          holdings: isMulti ? nextHoldings : a.holdings,
+          cashBalance: isMulti ? nextCash : a.cashBalance,
+          currency: isMulti ? 'KRW' : a.currency,
+          amount: isMulti ? amt : latestRec.amount,
           history: nextHist,
           updatedAt: Date.now()
         });
@@ -5934,15 +6969,37 @@
 
         const rows = items.map(function (i, itemIdx) {
           const krw = assetToKrw(i);
-          const isCryptoCat = isAnyCryptoCategory(i.category);
-          const fBadgeText = formatForeignBadge(i.amount, i.currency);
+          const isMulti = isMultiHoldingAccount(i);
+          const fBadgeText = !isMulti ? formatForeignBadge(i.amount, i.currency) : '';
           let fSub = fBadgeText
             ? '<span class="text-[11px] text-sky-600 font-semibold ml-1">(' + escapeHtml(fBadgeText) + ')</span>'
             : '';
-          if (isCryptoCat && i.cryptoSymbol && Number(i.cryptoQty) > 0) {
-            const qtyFmt = Number(i.cryptoQty).toLocaleString('ko-KR', { maximumFractionDigits: 8 });
-            const autoTag = isAutoValuedCryptoCategory(i.category) ? ' · 실시간 시세 자동연동' : '';
-            fSub += '<span class="text-[11px] text-indigo-600 font-semibold ml-1">(' + escapeHtml(i.cryptoSymbol) + ' ' + qtyFmt + '개' + autoTag + ')</span>';
+          if (isMulti) {
+            fSub += '<span class="text-[11px] text-indigo-600 font-semibold ml-1">(실시간 시세·예수금 자동합산)</span>';
+          }
+          let portfolioChipsHtml = '';
+          if (isMulti) {
+            const unitWord = isAnyCryptoCategory(i.category) ? '개' : '주';
+            const hPills = (i.holdings || []).map(function (h) {
+              const qFmt = Number(h.qty).toLocaleString('ko-KR', { maximumFractionDigits: 6 });
+              const hKrw = computeHoldingKrw(h, state.exchangeRates);
+              return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50/90 border border-indigo-100 text-[11px] text-slate-700">' +
+                '<strong class="text-indigo-800">' + escapeHtml(h.symbol) + '</strong> ' + qFmt + unitWord +
+                ' <span class="text-slate-400">·</span> <span class="text-slate-600 font-semibold">' + formatKrw(hKrw) + '</span>' +
+              '</span>';
+            });
+            const cCurr = i.cashCurrency || 'KRW';
+            const cBal = Number(i.cashBalance) || 0;
+            if (cBal !== 0 || !hPills.length) {
+              const cKrw = Math.round(convertCurrencyToKrw(cBal, cCurr, state.exchangeRates));
+              const cDisp = cCurr !== 'KRW'
+                ? (formatCurrencyNativeAmount(cBal, cCurr) + ' · ' + formatKrw(cKrw))
+                : formatKrw(cKrw);
+              hPills.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/80 text-[11px] font-semibold text-emerald-800">예수금 ' + escapeHtml(cDisp) + '</span>');
+            }
+            if (hPills.length) {
+              portfolioChipsHtml = '<div class="flex flex-wrap items-center gap-1.5 pt-1">' + hPills.join('') + '</div>';
+            }
           }
           const deltaObj = getLatestAssetDelta(i);
           const badgeTone = i.owner === '승원★' ? 'bg-indigo-50 text-indigo-700' : 'bg-rose-50 text-rose-700';
@@ -5978,6 +7035,7 @@
                 '<button type="button" onclick="openConfirmModal(\'deleteAsset\', \'' + i.id + '\')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button>' +
               '</div>' +
             '</div>' +
+            portfolioChipsHtml +
             (cleanMemo ? '<p class="w-full text-xs text-slate-500 pt-0.5 leading-relaxed break-words">' + escapeHtml(cleanMemo) + '</p>' : '') +
           '</div>';
         }).join('');
@@ -6128,7 +7186,7 @@
         descEl.textContent = '선택한 목표 카드를 삭제하시겠습니까?';
       } else if (actionType === 'deleteJournal') {
         titleEl.textContent = '매매일지 삭제';
-        descEl.textContent = '선택한 매매일지 기록을 삭제하시겠습니까?';
+        descEl.textContent = '선택한 매매일지 기록을 삭제하시겠습니까? (계좌 연동 내역인 경우 변동된 보유수량과 예수금이 원래대로 복구됩니다.)';
       }
       document.getElementById('confirmModal').classList.remove('hidden');
     }
@@ -6189,10 +7247,12 @@
         shouldPush = true;
         showToast('목표 항목이 삭제되었습니다.');
       } else if (pendingConfirm.actionType === 'deleteJournal') {
+        const targetJr = state.tradeLogs.find(function (j) { return j.id === pendingConfirm.targetId; });
+        const revertedJr = targetJr && !isDemoSampleId(targetJr.id) ? applyTradeBalanceEffect(targetJr, -1) : false;
         markItemDeleted(pendingConfirm.targetId);
         state.tradeLogs = state.tradeLogs.filter(function (j) { return j.id !== pendingConfirm.targetId; });
         shouldPush = true;
-        showToast('매매일지가 삭제되었습니다.');
+        showToast(revertedJr ? '매매일지가 삭제되고 연동 계좌의 보유수량·예수금이 복구되었습니다.' : '매매일지가 삭제되었습니다.');
       }
       closeConfirmModal();
       saveState(shouldPush);
@@ -6891,7 +7951,8 @@
       document.getElementById('jrDate').value = todayStr;
       document.getElementById('assetRecordMonth').value = curMonth;
       syncAssetFormVisibilityByCategory(document.getElementById('assetCategory').value);
-      refreshCryptoAssetPrices();
+      populateJrAccountDropdown(false);
+      refreshAllPortfolioQuotes(false);
       bindCandleCanvasHover();
       switchTab(state.activeTab || 'dashboard');
       if (state.fxAutoSync !== false) {
