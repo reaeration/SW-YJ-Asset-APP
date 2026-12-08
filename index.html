@@ -548,22 +548,25 @@
             </div>
 
             <!-- Add Single Holding Sub-Form -->
-            <div class="grid grid-cols-2 md:grid-cols-12 gap-2 items-end bg-white/80 p-2.5 rounded-xl border border-indigo-100">
-              <div class="col-span-2 md:col-span-4">
-                <label for="holdingPresetSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">주요 종목 · 코인 빠른 선택</label>
-                <select id="holdingPresetSelect" onchange="handleHoldingPresetSelect()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
+            <div class="bg-white/85 p-2.5 rounded-xl border border-indigo-100 space-y-2">
+              <div class="grid grid-cols-2 md:grid-cols-12 gap-2 items-end">
+                <div class="col-span-2 md:col-span-4">
+                  <label for="holdingPresetSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">주요 종목 · 코인 빠른 선택</label>
+                  <select id="holdingPresetSelect" onchange="handleHoldingPresetSelect()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
+                </div>
+                <div class="col-span-1 md:col-span-4">
+                  <label for="holdingSymbolInput" class="block text-[11px] font-semibold text-slate-600 mb-1">종목명 또는 티커·종목코드</label>
+                  <input type="text" id="holdingSymbolInput" oninput="scheduleHoldingLiveLookupPreview()" onkeydown="handleHoldingAdderKeydown(event)" placeholder="예: 255220, 005930, VOO, BTC" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white font-semibold">
+                </div>
+                <div class="col-span-1 md:col-span-2">
+                  <label for="holdingQtyInput" class="block text-[11px] font-semibold text-slate-600 mb-1">보유 수량</label>
+                  <input type="number" id="holdingQtyInput" min="0" step="any" onkeydown="handleHoldingAdderKeydown(event)" placeholder="수량 입력" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white font-semibold">
+                </div>
+                <div class="col-span-2 md:col-span-2">
+                  <button type="button" onclick="addHoldingToDraftList()" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ 종목 부분 추가</button>
+                </div>
               </div>
-              <div class="col-span-1 md:col-span-4">
-                <label for="holdingSymbolInput" class="block text-[11px] font-semibold text-slate-600 mb-1">종목명 또는 티커·종목코드</label>
-                <input type="text" id="holdingSymbolInput" onkeydown="handleHoldingAdderKeydown(event)" placeholder="예: VOO, 삼성전자, 005930, BTC" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white font-semibold">
-              </div>
-              <div class="col-span-1 md:col-span-2">
-                <label for="holdingQtyInput" class="block text-[11px] font-semibold text-slate-600 mb-1">보유 수량</label>
-                <input type="number" id="holdingQtyInput" min="0" step="any" onkeydown="handleHoldingAdderKeydown(event)" placeholder="수량 입력" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white font-semibold">
-              </div>
-              <div class="col-span-2 md:col-span-2">
-                <button type="button" onclick="addHoldingToDraftList()" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ 종목 부분 추가</button>
-              </div>
+              <div id="holdingLivePreviewBar" class="hidden text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80"></div>
             </div>
 
             <!-- Added Holdings Table / List -->
@@ -841,7 +844,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-sm md:text-base font-bold text-slate-900">실시간 자동 클라우드 동기화</h2>
-                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v2.9 실시간동기화</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.0 실시간시세검증</span>
                 <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
               </div>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">최초 1회 연결 주소 저장 → 클라우드 자동 업로드<br>동기화는 8초마다 자동 반영</p>
@@ -870,7 +873,7 @@
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">장부 업로드</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v2.9 실시간동기화])</p>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.0 실시간시세검증])</p>
       </section>
     </div>
 
@@ -1045,7 +1048,8 @@
       updatedDate: '2026-12-04'
     };
 
-    const HOLDING_QUOTE_CACHE_KEY = 'family_asset_holding_quotes_v1';
+    const HOLDING_QUOTE_CACHE_KEY = 'family_asset_holding_quotes_v2';
+    try { localStorage.removeItem('family_asset_holding_quotes_v1'); } catch (ignoreOldCache) {}
     const MULTI_HOLDING_CATEGORIES = [
       '미국 개별주식 & 미국 ETF',
       '일본 개별주식 & 일본 ETF',
@@ -1100,32 +1104,33 @@
       { symbol: '8035.T', name: '8035 (도쿄일렉트론)', market: 'JP', currency: 'JPY', price: 27800, aliases: ['8035', '8035.t', '도쿄일렉트론'] },
       { symbol: '6501.T', name: '6501 (히타치제작소)', market: 'JP', currency: 'JPY', price: 4120, aliases: ['6501', '6501.t', '히타치'] },
 
-      // Domestic Korean ETFs & Stocks (KRW)
-      { symbol: '360750.KS', name: 'TIGER 미국S&P500 (360750)', market: 'KR', currency: 'KRW', price: 24140, aliases: ['360750', '360750.ks', 'tiger미국s&p500', '타이거미국s&p500'] },
-      { symbol: '379800.KS', name: 'KODEX 미국S&P500 (379800)', market: 'KR', currency: 'KRW', price: 24350, aliases: ['379800', '379800.ks', 'kodex미국s&p500', '코덱스미국s&p500'] },
-      { symbol: '360200.KS', name: 'ACE 미국S&P500 (360200)', market: 'KR', currency: 'KRW', price: 24080, aliases: ['360200', '360200.ks', 'ace미국s&p500'] },
-      { symbol: '133690.KS', name: 'TIGER 미국나스닥100 (133690)', market: 'KR', currency: 'KRW', price: 148500, aliases: ['133690', '133690.ks', 'tiger미국나스닥100', '타이거미국나스닥100'] },
-      { symbol: '379810.KS', name: 'KODEX 미국나스닥100 (379810)', market: 'KR', currency: 'KRW', price: 22800, aliases: ['379810', '379810.ks', 'kodex미국나스닥100'] },
-      { symbol: '458730.KS', name: 'TIGER 미국배당다우존스 (458730)', market: 'KR', currency: 'KRW', price: 14250, aliases: ['458730', '458730.ks', 'tiger미국배당다우존스', '타미당'] },
-      { symbol: '402970.KS', name: 'ACE 미국배당다우존스 (402970)', market: 'KR', currency: 'KRW', price: 14680, aliases: ['402970', '402970.ks', 'ace미국배당다우존스'] },
-      { symbol: '446720.KS', name: 'SOL 미국배당다우존스 (446720)', market: 'KR', currency: 'KRW', price: 13950, aliases: ['446720', '446720.ks', 'sol미국배당다우존스'] },
-      { symbol: '069500.KS', name: 'KODEX 200 (069500)', market: 'KR', currency: 'KRW', price: 38400, aliases: ['069500', '069500.ks', 'kodex200', '코덱스200'] },
-      { symbol: '381170.KS', name: 'TIGER 미국테크TOP10 (381170)', market: 'KR', currency: 'KRW', price: 26900, aliases: ['381170', '381170.ks', 'tiger미국테크top10'] },
-      { symbol: '459580.KS', name: 'KODEX CD금리액티브 (459580)', market: 'KR', currency: 'KRW', price: 1062500, aliases: ['459580', '459580.ks', 'kodexcd금리', '파킹etf'] },
-      { symbol: '435420.KS', name: 'TIGER 미국나스닥100채권혼합50 (435420)', market: 'KR', currency: 'KRW', price: 13135, aliases: ['435420', '435420.ks', 'tiger미국나스닥100채권혼합50'] },
-      { symbol: '005930.KS', name: '삼성전자 (005930)', market: 'KR', currency: 'KRW', price: 187000, aliases: ['005930', '005930.ks', '삼성전자', '삼전'] },
-      { symbol: '000660.KS', name: 'SK하이닉스 (000660)', market: 'KR', currency: 'KRW', price: 1270000, aliases: ['000660', '000660.ks', 'sk하이닉스', '하이닉스'] },
-      { symbol: '005380.KS', name: '현대차 (005380)', market: 'KR', currency: 'KRW', price: 248000, aliases: ['005380', '005380.ks', '현대차', '현대자동차'] },
-      { symbol: '000270.KS', name: '기아 (000270)', market: 'KR', currency: 'KRW', price: 106500, aliases: ['000270', '000270.ks', '기아', '기아차'] },
-      { symbol: '105560.KS', name: 'KB금융 (105560)', market: 'KR', currency: 'KRW', price: 98400, aliases: ['105560', '105560.ks', 'kb금융'] },
-      { symbol: '055550.KS', name: '신한지주 (055550)', market: 'KR', currency: 'KRW', price: 58200, aliases: ['055550', '055550.ks', '신한지주'] },
-      { symbol: '035420.KS', name: 'NAVER (035420)', market: 'KR', currency: 'KRW', price: 214000, aliases: ['035420', '035420.ks', 'naver', '네이버'] },
-      { symbol: '035720.KS', name: '카카오 (035720)', market: 'KR', currency: 'KRW', price: 44800, aliases: ['035720', '035720.ks', '카카오'] },
-      { symbol: '373220.KS', name: 'LG에너지솔루션 (373220)', market: 'KR', currency: 'KRW', price: 395000, aliases: ['373220', '373220.ks', 'lg에너지솔루션', '엘지에너지솔루션'] },
-      { symbol: '207940.KS', name: '삼성바이오로직스 (207940)', market: 'KR', currency: 'KRW', price: 1025000, aliases: ['207940', '207940.ks', '삼성바이오로직스', '삼바'] },
-      { symbol: '068270.KS', name: '셀트리온 (068270)', market: 'KR', currency: 'KRW', price: 189000, aliases: ['068270', '068270.ks', '셀트리온'] },
-      { symbol: '012450.KS', name: '한화에어로스페이스 (012450)', market: 'KR', currency: 'KRW', price: 382000, aliases: ['012450', '012450.ks', '한화에어로스페이스', '한화에어로'] },
-      { symbol: '247540.KQ', name: '에코프로비엠 (247540)', market: 'KR', currency: 'KRW', price: 138000, aliases: ['247540', '247540.kq', '에코프로비엠'] },
+      // Domestic Korean ETFs & Stocks (KRW — pure 6-char KRX codes, never guessing .KS/.KQ!)
+      { symbol: '360750', name: 'TIGER 미국S&P500 (360750)', market: 'KR', currency: 'KRW', price: 24140, aliases: ['360750', '360750.ks', 'tiger미국s&p500', '타이거미국s&p500'] },
+      { symbol: '379800', name: 'KODEX 미국S&P500 (379800)', market: 'KR', currency: 'KRW', price: 24350, aliases: ['379800', '379800.ks', 'kodex미국s&p500', '코덱스미국s&p500'] },
+      { symbol: '360200', name: 'ACE 미국S&P500 (360200)', market: 'KR', currency: 'KRW', price: 24080, aliases: ['360200', '360200.ks', 'ace미국s&p500'] },
+      { symbol: '133690', name: 'TIGER 미국나스닥100 (133690)', market: 'KR', currency: 'KRW', price: 148500, aliases: ['133690', '133690.ks', 'tiger미국나스닥100', '타이거미국나스닥100'] },
+      { symbol: '379810', name: 'KODEX 미국나스닥100 (379810)', market: 'KR', currency: 'KRW', price: 22800, aliases: ['379810', '379810.ks', 'kodex미국나스닥100'] },
+      { symbol: '458730', name: 'TIGER 미국배당다우존스 (458730)', market: 'KR', currency: 'KRW', price: 14250, aliases: ['458730', '458730.ks', 'tiger미국배당다우존스', '타미당'] },
+      { symbol: '402970', name: 'ACE 미국배당다우존스 (402970)', market: 'KR', currency: 'KRW', price: 14680, aliases: ['402970', '402970.ks', 'ace미국배당다우존스'] },
+      { symbol: '446720', name: 'SOL 미국배당다우존스 (446720)', market: 'KR', currency: 'KRW', price: 13950, aliases: ['446720', '446720.ks', 'sol미국배당다우존스'] },
+      { symbol: '069500', name: 'KODEX 200 (069500)', market: 'KR', currency: 'KRW', price: 38400, aliases: ['069500', '069500.ks', 'kodex200', '코덱스200'] },
+      { symbol: '381170', name: 'TIGER 미국테크TOP10 (381170)', market: 'KR', currency: 'KRW', price: 26900, aliases: ['381170', '381170.ks', 'tiger미국테크top10'] },
+      { symbol: '459580', name: 'KODEX CD금리액티브 (459580)', market: 'KR', currency: 'KRW', price: 1062500, aliases: ['459580', '459580.ks', 'kodexcd금리', '파킹etf'] },
+      { symbol: '435420', name: 'TIGER 미국나스닥100채권혼합50 (435420)', market: 'KR', currency: 'KRW', price: 13135, aliases: ['435420', '435420.ks', 'tiger미국나스닥100채권혼합50'] },
+      { symbol: '005930', name: '삼성전자 (005930)', market: 'KR', currency: 'KRW', price: 187000, aliases: ['005930', '005930.ks', '삼성전자', '삼전'] },
+      { symbol: '000660', name: 'SK하이닉스 (000660)', market: 'KR', currency: 'KRW', price: 1270000, aliases: ['000660', '000660.ks', 'sk하이닉스', '하이닉스'] },
+      { symbol: '005380', name: '현대차 (005380)', market: 'KR', currency: 'KRW', price: 248000, aliases: ['005380', '005380.ks', '현대차', '현대자동차'] },
+      { symbol: '000270', name: '기아 (000270)', market: 'KR', currency: 'KRW', price: 106500, aliases: ['000270', '000270.ks', '기아', '기아차'] },
+      { symbol: '105560', name: 'KB금융 (105560)', market: 'KR', currency: 'KRW', price: 98400, aliases: ['105560', '105560.ks', 'kb금융'] },
+      { symbol: '055550', name: '신한지주 (055550)', market: 'KR', currency: 'KRW', price: 58200, aliases: ['055550', '055550.ks', '신한지주'] },
+      { symbol: '035420', name: 'NAVER (035420)', market: 'KR', currency: 'KRW', price: 214000, aliases: ['035420', '035420.ks', 'naver', '네이버'] },
+      { symbol: '035720', name: '카카오 (035720)', market: 'KR', currency: 'KRW', price: 44800, aliases: ['035720', '035720.ks', '카카오'] },
+      { symbol: '373220', name: 'LG에너지솔루션 (373220)', market: 'KR', currency: 'KRW', price: 395000, aliases: ['373220', '373220.ks', 'lg에너지솔루션', '엘지에너지솔루션'] },
+      { symbol: '207940', name: '삼성바이오로직스 (207940)', market: 'KR', currency: 'KRW', price: 1025000, aliases: ['207940', '207940.ks', '삼성바이오로직스', '삼바'] },
+      { symbol: '068270', name: '셀트리온 (068270)', market: 'KR', currency: 'KRW', price: 189000, aliases: ['068270', '068270.ks', '셀트리온'] },
+      { symbol: '012450', name: '한화에어로스페이스 (012450)', market: 'KR', currency: 'KRW', price: 382000, aliases: ['012450', '012450.ks', '한화에어로스페이스', '한화에어로'] },
+      { symbol: '247540', name: '에코프로비엠 (247540)', market: 'KR', currency: 'KRW', price: 138000, aliases: ['247540', '247540.kq', '에코프로비엠'] },
+      { symbol: '255220', name: 'SG (255220)', market: 'KR', currency: 'KRW', price: 935, aliases: ['255220', '255220.kq', 'sg', '에스지', '에스지이'] },
 
       // Cryptocurrencies (USD spot, auto converted to KRW)
       { symbol: 'BTC', name: 'BTC (비트코인)', market: 'CRYPTO', currency: 'USD', price: 52382.06, aliases: ['btc', '비트코인', 'bitcoin'] },
@@ -1147,8 +1152,18 @@
     ];
 
     let liveSecurityPrices = {};
+    let liveSecurityMeta = {};
+    let holdingPreviewDebounceTimer = null;
+
     SECURITY_CATALOG.forEach(function (item) {
       liveSecurityPrices[item.symbol] = item.price;
+      liveSecurityMeta[item.symbol] = {
+        price: item.price,
+        name: item.name,
+        source: '기본시세',
+        verified: false,
+        updatedAt: 0
+      };
     });
     try {
       const savedQuotesRaw = localStorage.getItem(HOLDING_QUOTE_CACHE_KEY);
@@ -1156,7 +1171,13 @@
         const parsedQ = JSON.parse(savedQuotesRaw);
         if (parsedQ && typeof parsedQ === 'object') {
           Object.keys(parsedQ).forEach(function (k) {
-            if (Number(parsedQ[k]) > 0) liveSecurityPrices[k] = Number(parsedQ[k]);
+            const entry = parsedQ[k];
+            if (entry && typeof entry === 'object' && Number(entry.price) > 0) {
+              liveSecurityPrices[k] = Number(entry.price);
+              liveSecurityMeta[k] = entry;
+            } else if (Number(entry) > 0) {
+              liveSecurityPrices[k] = Number(entry);
+            }
           });
         }
       }
@@ -1767,16 +1788,65 @@
       return null;
     }
 
+    function normalizeKrxCode(rawStr) {
+      const s = String(rawStr || '').trim().toUpperCase().replace(/\.(KS|KQ)$/i, '');
+      // Supports both standard 6-digit KRX codes (005930, 255220) and 2025-2026 alphanumeric 6-char KRX ETF codes (0023J0)
+      const m = s.match(/(?:^|\b)([0-9]{4}[0-9A-Z]{2}|\d{6})(?:\b|$)/);
+      return m ? m[1] : '';
+    }
+
+    function formatStockDisplayName(stockName, codeStr) {
+      const cleanName = String(stockName || '').trim();
+      const cleanCode = String(codeStr || '').trim();
+      if (!cleanName) return cleanCode;
+      if (!cleanCode || cleanName.indexOf(cleanCode) !== -1) return cleanName;
+      return cleanName + ' (' + cleanCode + ')';
+    }
+
+    function recordVerifiedSecurityQuote(symbol, price, stockName, sourceLabel, currencyCode) {
+      const sym = String(symbol || '').trim().toUpperCase();
+      const numP = Number(price);
+      if (!sym || !(numP > 0)) return;
+      liveSecurityPrices[sym] = numP;
+      const prevMeta = liveSecurityMeta[sym] || {};
+      const resolvedName = stockName ? formatStockDisplayName(stockName, sym.replace(/\.T$/i, '')) : (prevMeta.name || sym);
+      liveSecurityMeta[sym] = {
+        price: numP,
+        name: resolvedName,
+        source: sourceLabel || '실시간',
+        currency: currencyCode || prevMeta.currency || '',
+        verified: true,
+        updatedAt: Date.now()
+      };
+    }
+
     function resolveSecurityMetadata(rawInput, categoryOrMarket, explicitCurr, fallbackPrice) {
       const market = ['US', 'JP', 'KR', 'CRYPTO'].indexOf(categoryOrMarket) !== -1
         ? categoryOrMarket
         : getMarketCodeForAssetCategory(categoryOrMarket);
       const trimmed = String(rawInput || '').trim();
+
+      // Check liveSecurityMeta first if user typed a code we already resolved live via Naver/Yahoo!
+      if (market === 'KR') {
+        const directKrx = normalizeKrxCode(trimmed);
+        if (directKrx && liveSecurityMeta[directKrx] && liveSecurityMeta[directKrx].price > 0) {
+          const lm = liveSecurityMeta[directKrx];
+          return {
+            symbol: directKrx,
+            name: lm.name || directKrx,
+            market: 'KR',
+            currency: 'KRW',
+            unitPrice: lm.price
+          };
+        }
+      }
+
       const found = findCatalogSecurity(trimmed, market);
       if (found) {
+        const liveMeta = liveSecurityMeta[found.symbol];
         return {
           symbol: found.symbol,
-          name: found.name,
+          name: (liveMeta && liveMeta.name) ? liveMeta.name : found.name,
           market: found.market,
           currency: found.currency,
           unitPrice: getLiveUnitPriceForHolding(found) || found.price || Number(fallbackPrice) || 0
@@ -1787,18 +1857,17 @@
       let currency = explicitCurr || (market === 'US' || market === 'CRYPTO' ? 'USD' : (market === 'JP' ? 'JPY' : 'KRW'));
 
       if (market === 'KR') {
-        const krCode = trimmed.match(/\b(\d{6})\b/);
-        if (krCode) {
-          symbol = krCode[1] + '.KS';
-        } else if (/^\d{6}\.(KS|KQ)$/i.test(symbol)) {
-          symbol = symbol.toUpperCase();
+        // NEVER blindly append .KS! Keep pure 6-char KRX code so KOSDAQ stocks (like 255220) never hit stale Yahoo .KS ghosts!
+        const krx = normalizeKrxCode(trimmed);
+        if (krx) {
+          symbol = krx;
         }
         currency = 'KRW';
       } else if (market === 'JP') {
-        const jpCode = trimmed.match(/\b(\d{4})\b/);
+        const jpCode = trimmed.match(/\b(\d{4}[A-Z]?)\b/i);
         if (jpCode) {
-          symbol = jpCode[1] + '.T';
-        } else if (/^\d{4}\.T$/i.test(symbol)) {
+          symbol = jpCode[1].toUpperCase() + '.T';
+        } else if (/^\d{4}[A-Z]?\.T$/i.test(symbol)) {
           symbol = symbol.toUpperCase();
         }
         currency = 'JPY';
@@ -1807,9 +1876,9 @@
         if (tk) symbol = tk;
         currency = 'USD';
       } else {
-        const usMatch = trimmed.match(/^([A-Za-z]{1,5}(?:-[A-Za-z])?)\b/);
+        const usMatch = trimmed.match(/^([A-Za-z]{1,5}(?:[.-][A-Za-z])?)\b/);
         if (usMatch && !/[가-힣]/.test(usMatch[1])) {
-          symbol = usMatch[1].toUpperCase();
+          symbol = usMatch[1].toUpperCase().replace('.', '-');
         }
         currency = 'USD';
       }
@@ -1817,10 +1886,11 @@
       const cachedP = market === 'CRYPTO'
         ? getCryptoUsdPrice(symbol)
         : (Number(liveSecurityPrices[symbol]) || 0);
+      const cachedName = (liveSecurityMeta[symbol] && liveSecurityMeta[symbol].name) ? liveSecurityMeta[symbol].name : trimmed;
 
       return {
         symbol: symbol || trimmed,
-        name: trimmed,
+        name: cachedName || symbol,
         market: market,
         currency: currency,
         unitPrice: cachedP > 0 ? cachedP : (Number(fallbackPrice) || 0)
@@ -1829,18 +1899,17 @@
 
     function getLiveUnitPriceForHolding(h) {
       if (!h) return 0;
-      const sym = String(h.symbol || '').trim().toUpperCase();
-      if (h.market === 'CRYPTO' || (KNOWN_CRYPTO_SYMBOLS.indexOf(sym) !== -1 && h.currency === 'USD' && !/\./.test(sym) && h.market !== 'US')) {
-        const cp = getCryptoUsdPrice(sym);
+      const rawSym = String(h.symbol || '').trim().toUpperCase();
+      if (h.market === 'CRYPTO' || (KNOWN_CRYPTO_SYMBOLS.indexOf(rawSym) !== -1 && h.currency === 'USD' && !/\./.test(rawSym) && h.market !== 'US')) {
+        const cp = getCryptoUsdPrice(rawSym);
         if (cp > 0) return cp;
       }
-      if (sym && Number(liveSecurityPrices[sym]) > 0) {
-        return Number(liveSecurityPrices[sym]);
+      const cleanSym = h.market === 'KR' ? (normalizeKrxCode(rawSym) || rawSym) : rawSym;
+      if (cleanSym && Number(liveSecurityPrices[cleanSym]) > 0) {
+        return Number(liveSecurityPrices[cleanSym]);
       }
-      const altBase = sym.replace(/\.(KS|KQ)$/i, '');
-      if (/^\d{6}$/.test(altBase)) {
-        if (Number(liveSecurityPrices[altBase + '.KS']) > 0) return Number(liveSecurityPrices[altBase + '.KS']);
-        if (Number(liveSecurityPrices[altBase + '.KQ']) > 0) return Number(liveSecurityPrices[altBase + '.KQ']);
+      if (rawSym && Number(liveSecurityPrices[rawSym]) > 0) {
+        return Number(liveSecurityPrices[rawSym]);
       }
       return Number(h.unitPrice) || 0;
     }
@@ -2034,8 +2103,8 @@
             name: '[예시] OO증권 CMA·ISA 계좌',
             hasPortfolioHoldings: true,
             holdings: [
-              { symbol: '360750.KS', name: 'TIGER 미국S&P500 (360750)', market: 'KR', currency: 'KRW', qty: 500, unitPrice: 24140, avgCost: 21500 },
-              { symbol: '005930.KS', name: '삼성전자 (005930)', market: 'KR', currency: 'KRW', qty: 30, unitPrice: 187000, avgCost: 165000 }
+              { symbol: '360750', name: 'TIGER 미국S&P500 (360750)', market: 'KR', currency: 'KRW', qty: 500, unitPrice: 24140, avgCost: 21500 },
+              { symbol: '005930', name: '삼성전자 (005930)', market: 'KR', currency: 'KRW', qty: 30, unitPrice: 187000, avgCost: 165000 }
             ],
             cashBalance: 1520000,
             cashCurrency: 'KRW',
@@ -2197,7 +2266,7 @@
             side: '분할매도',
             currency: 'KRW',
             ticker: 'TIGER 미국S&P500 (360750)',
-            tickerSymbol: '360750.KS',
+            tickerSymbol: '360750',
             price: 24270,
             qty: 50,
             avgCost: 21500,
@@ -2221,14 +2290,27 @@
 
       let holdings = Array.isArray(asset.holdings)
         ? asset.holdings.map(function (h) {
-            const meta = resolveSecurityMetadata(h.symbol || h.name, h.market || mktCode, h.currency, h.unitPrice);
+            const hmkt = h.market || mktCode;
+            const hadLegacyKsSuffix = hmkt === 'KR' && /\.(KS|KQ)$/i.test(String(h.symbol || ''));
+            const cleanInput = hmkt === 'KR' ? (normalizeKrxCode(h.symbol || h.name) || h.symbol || h.name) : (h.symbol || h.name);
+            // Do NOT carry over unverified legacy .KS unitPrice (which could have been poisoned by a stale Yahoo .KS ghost like 255220.KS = 2425!)
+            const safeFallback = (hadLegacyKsSuffix && !h.manualPriceLocked) ? 0 : h.unitPrice;
+            const meta = resolveSecurityMetadata(cleanInput, hmkt, h.currency, safeFallback);
+            const liveOrCatalogPrice = Number(liveSecurityPrices[meta.symbol]) || 0;
+            const finalUnitPrice = liveOrCatalogPrice > 0
+              ? liveOrCatalogPrice
+              : (Number(safeFallback) > 0 ? Number(safeFallback) : meta.unitPrice);
+            const resolvedName = (liveSecurityMeta[meta.symbol] && liveSecurityMeta[meta.symbol].name)
+              ? liveSecurityMeta[meta.symbol].name
+              : ((hadLegacyKsSuffix && (!h.name || /\.(KS|KQ)$/i.test(h.name))) ? meta.name : (h.name || meta.name));
             return {
-              symbol: h.symbol || meta.symbol,
-              name: h.name || meta.name,
-              market: h.market || meta.market,
+              symbol: meta.symbol,
+              name: resolvedName,
+              market: hmkt,
               currency: h.currency || meta.currency,
               qty: Number(h.qty) || 0,
-              unitPrice: Number(h.unitPrice) > 0 ? Number(h.unitPrice) : meta.unitPrice,
+              unitPrice: finalUnitPrice,
+              manualPriceLocked: Boolean(h.manualPriceLocked),
               avgCost: Number(h.avgCost) || 0
             };
           }).filter(function (h) { return h.qty > 0; })
@@ -2447,9 +2529,305 @@
       return convertCurrencyToKrw(item.amount, item.currency, state.exchangeRates);
     }
 
+    function parseFormattedPriceNumber(val) {
+      if (typeof val === 'number') return val > 0 ? val : 0;
+      if (!val) return 0;
+      const cleaned = String(val).replace(/,/g, '').trim();
+      const num = parseFloat(cleaned);
+      return (!isNaN(num) && num > 0) ? num : 0;
+    }
+
+    // Fast parallel relay racer: races multiple CORS-safe JSON relays concurrently and aborts slower losers immediately
+    async function fetchJsonViaFastRelay(targetUrl, timeoutMs) {
+      const perTimeout = timeoutMs || 5000;
+      const encoded = encodeURIComponent(targetUrl);
+      const relayUrls = [
+        'https://corsproxy.io/?' + encoded,
+        'https://api.allorigins.win/raw?url=' + encoded,
+        'https://api.codetabs.com/v1/proxy?quest=' + encoded
+      ];
+
+      const controllers = [];
+      function abortAll() {
+        controllers.forEach(function (c) {
+          try { c.abort(); } catch (e) {}
+        });
+      }
+
+      function attemptSingle(url, delayMs, unwrapAllOriginsGet) {
+        return new Promise(function (resolve, reject) {
+          setTimeout(function () {
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            if (ctrl) controllers.push(ctrl);
+            const tid = setTimeout(function () {
+              if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+              reject(new Error('TIMEOUT'));
+            }, perTimeout);
+
+            const opts = { cache: 'no-store' };
+            if (ctrl) opts.signal = ctrl.signal;
+
+            fetch(url, opts).then(function (res) {
+              clearTimeout(tid);
+              if (!res || !res.ok) {
+                reject(new Error('HTTP_ERR'));
+                return;
+              }
+              return res.text();
+            }).then(function (txt) {
+              if (!txt) {
+                reject(new Error('EMPTY'));
+                return;
+              }
+              let parsed = JSON.parse(txt);
+              if (unwrapAllOriginsGet && parsed && typeof parsed.contents === 'string') {
+                parsed = JSON.parse(parsed.contents);
+              }
+              if (parsed && typeof parsed === 'object') {
+                resolve(parsed);
+              } else {
+                reject(new Error('NOT_JSON_OBJ'));
+              }
+            }).catch(function (err) {
+              clearTimeout(tid);
+              reject(err);
+            });
+          }, delayMs);
+        });
+      }
+
+      // Race staggered parallel relays (0ms, 90ms, 180ms) so fast relay wins in ~300ms while backups cover seamlessly
+      const tasks = [
+        attemptSingle(relayUrls[0], 0, false),
+        attemptSingle(relayUrls[1], 90, false),
+        attemptSingle(relayUrls[2], 180, false)
+      ];
+
+      try {
+        const winner = await new Promise(function (resolve, reject) {
+          let failCount = 0;
+          let settled = false;
+          tasks.forEach(function (p) {
+            p.then(function (val) {
+              if (!settled) {
+                settled = true;
+                abortAll();
+                resolve(val);
+              }
+            }).catch(function () {
+              failCount++;
+              if (failCount === tasks.length && !settled) {
+                reject(new Error('ALL_FAST_RELAYS_FAILED'));
+              }
+            });
+          });
+        });
+        return winner;
+      } catch (e) {
+        // Final fallback: allorigins /get JSON envelope
+        try {
+          return await attemptSingle('https://api.allorigins.win/get?url=' + encoded, 0, true);
+        } catch (e2) {
+          return null;
+        }
+      }
+    }
+
+    function isYahooQuoteFresh(metaObj) {
+      if (!metaObj) return false;
+      const t = Number(metaObj.regularMarketTime) || 0;
+      if (t <= 0) return true;
+      const ageSec = (Date.now() / 1000) - t;
+      // Reject ghost/delisted Yahoo tickers that haven't traded in > 14 days (kills 255220.KS = 2425 bug!)
+      return ageSec < (14 * 86400);
+    }
+
+    // Search Naver Finance Autocomplete (resolves Korean stock/ETF names, 6-digit codes, US tickers, and JP codes!)
+    async function searchNaverStockAutoComplete(queryText, targetMarket) {
+      const q = String(queryText || '').trim();
+      if (!q) return null;
+      const url = 'https://m.stock.naver.com/front-api/search/autoComplete?query=' +
+        encodeURIComponent(q) + '&target=stock,index,etf';
+      const json = await fetchJsonViaFastRelay(url, 4500);
+      const items = (json && json.result && Array.isArray(json.result.items))
+        ? json.result.items
+        : (json && Array.isArray(json.items) ? json.items : []);
+      if (!items.length) return null;
+
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (!it) continue;
+        const nation = String(it.nationCode || '').toUpperCase();
+        const typeName = String(it.typeName || '');
+        const itemUrl = String(it.url || '');
+        const isKor = nation === 'KOR' || /(코스피|코스닥|코넥스|ETF|ETN)/i.test(typeName) || itemUrl.indexOf('/domestic/') !== -1;
+        const isUsa = nation === 'USA' || /(나스닥|뉴욕|아멕스|NASDAQ|NYSE|AMEX)/i.test(typeName);
+        const isJpn = nation === 'JPN' || /(도쿄|일본|TSE)/i.test(typeName) || /\.T$/i.test(String(it.reutersCode || ''));
+
+        if (targetMarket === 'KR' && isKor && it.code) {
+          return { code: String(it.code).toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || '', typeName: typeName };
+        }
+        if (targetMarket === 'US' && isUsa && (it.reutersCode || it.code)) {
+          return { code: String(it.code || it.reutersCode).toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || it.code, typeName: typeName };
+        }
+        if (targetMarket === 'JP' && isJpn && (it.reutersCode || it.code)) {
+          return { code: String(it.code || '').toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || (it.code + '.T'), typeName: typeName };
+        }
+      }
+      return null;
+    }
+
+    // Batch-fetch Korean KRX stocks & ETFs (KOSPI + KOSDAQ + KONEX + ETF + ETN) directly from Naver Finance KRX Realtime JSON
+    async function fetchBatchKoreanKrxQuotes(krxCodes) {
+      const cleanCodes = Array.from(new Set(
+        (krxCodes || []).map(function (c) { return normalizeKrxCode(c); }).filter(Boolean)
+      ));
+      const results = {};
+      if (!cleanCodes.length) return results;
+
+      // Batch in chunks of 20 codes per single HTTP request
+      for (let offset = 0; offset < cleanCodes.length; offset += 20) {
+        const chunk = cleanCodes.slice(offset, offset + 20);
+        const batchUrl = 'https://polling.finance.naver.com/api/realtime/domestic/stock/' + chunk.join(',');
+        const json = await fetchJsonViaFastRelay(batchUrl, 5000);
+        const datas = (json && Array.isArray(json.datas))
+          ? json.datas
+          : (json && json.result && Array.isArray(json.result.datas) ? json.result.datas : []);
+
+        datas.forEach(function (row) {
+          if (!row) return;
+          const code = normalizeKrxCode(row.itemCode || row.symbolCode || '');
+          const price = parseFormattedPriceNumber(row.closePrice || row.nv);
+          if (code && price > 0) {
+            const sName = String(row.stockName || '').trim();
+            const mStatus = row.marketStatus === 'OPEN' ? 'KRX 실시간' : 'KRX 종가';
+            recordVerifiedSecurityQuote(code, price, sName, mStatus, 'KRW');
+            results[code] = { symbol: code, price: price, name: formatStockDisplayName(sName, code), source: mStatus };
+          }
+        });
+      }
+
+      // Per-code fallback for any domestic code not returned in batch (e.g., ETNs or special listings, or Yahoo timestamp-verified backup)
+      const missing = cleanCodes.filter(function (c) { return !results[c]; });
+      if (missing.length > 0) {
+        await Promise.all(missing.map(async function (code) {
+          // Fallback A: m.stock.naver.com/api/stock/{code}/basic
+          const basicUrl = 'https://m.stock.naver.com/api/stock/' + code + '/basic';
+          const bJson = await fetchJsonViaFastRelay(basicUrl, 4500);
+          if (bJson) {
+            const bPrice = parseFormattedPriceNumber(bJson.closePrice);
+            if (bPrice > 0) {
+              const bName = String(bJson.stockName || '').trim();
+              recordVerifiedSecurityQuote(code, bPrice, bName, 'KRX 기준가', 'KRW');
+              results[code] = { symbol: code, price: bPrice, name: formatStockDisplayName(bName, code), source: 'KRX 기준가' };
+              return;
+            }
+          }
+
+          // Fallback B: Timestamp-verified PARALLEL Yahoo .KS AND .KQ (rejecting stale >14d ghost tickers & picking newer regularMarketTime!)
+          const [ksRes, kqRes] = await Promise.all([
+            fetchYahooChartViaRelay(code + '.KS', '1d', '5d'),
+            fetchYahooChartViaRelay(code + '.KQ', '1d', '5d')
+          ]);
+          const validCandidates = [ksRes, kqRes].filter(function (r) {
+            return r && r.meta && Number(r.meta.regularMarketPrice) > 0 &&
+              (!r.meta.currency || r.meta.currency === 'KRW') &&
+              isYahooQuoteFresh(r.meta);
+          });
+          if (validCandidates.length > 0) {
+            validCandidates.sort(function (a, b) {
+              return (Number(b.meta.regularMarketTime) || 0) - (Number(a.meta.regularMarketTime) || 0);
+            });
+            const best = validCandidates[0];
+            const yPrice = Math.round(Number(best.meta.regularMarketPrice));
+            const yName = String(best.meta.shortName || best.meta.longName || '').trim();
+            recordVerifiedSecurityQuote(code, yPrice, yName, 'KRX 시세', 'KRW');
+            results[code] = { symbol: code, price: yPrice, name: formatStockDisplayName(yName, code), source: 'KRX 시세' };
+          }
+        }));
+      }
+
+      return results;
+    }
+
+    // Fetch single US / JP / KR stock or ETF live quote + official name (with Yahoo + Naver Worldstock dual failover!)
+    async function fetchSingleStockOrEtfLivePrice(symbolOrQuery, marketHint) {
+      const raw = String(symbolOrQuery || '').trim();
+      if (!raw) return 0;
+      const mkt = marketHint || 'US';
+
+      if (mkt === 'KR') {
+        let krxCode = normalizeKrxCode(raw);
+        let resolvedName = '';
+        if (!krxCode) {
+          const ac = await searchNaverStockAutoComplete(raw, 'KR');
+          if (ac && ac.code) {
+            krxCode = normalizeKrxCode(ac.code) || ac.code;
+            resolvedName = ac.name || '';
+          }
+        }
+        if (!krxCode) return 0;
+        const map = await fetchBatchKoreanKrxQuotes([krxCode]);
+        if (map[krxCode] && map[krxCode].price > 0) {
+          if (resolvedName && (!liveSecurityMeta[krxCode] || liveSecurityMeta[krxCode].name === krxCode)) {
+            recordVerifiedSecurityQuote(krxCode, map[krxCode].price, resolvedName, map[krxCode].source, 'KRW');
+          }
+          return map[krxCode].price;
+        }
+        return 0;
+      }
+
+      // US or JP Stocks & ETFs
+      const expectedCurr = mkt === 'JP' ? 'JPY' : 'USD';
+      let yahooSym = raw.toUpperCase().replace(/\s+/g, '');
+      if (mkt === 'JP' && /^\d{4}[A-Z]?$/i.test(yahooSym)) {
+        yahooSym = yahooSym + '.T';
+      }
+
+      // Tier 1: Yahoo Finance Chart API (with currency & 14-day freshness verification)
+      if (!/[가-힣]/.test(yahooSym)) {
+        const yResult = await fetchYahooChartViaRelay(yahooSym, '1d', '5d');
+        if (yResult && yResult.meta && Number(yResult.meta.regularMarketPrice) > 0 && isYahooQuoteFresh(yResult.meta)) {
+          const metaCurr = String(yResult.meta.currency || expectedCurr).toUpperCase();
+          if (metaCurr === expectedCurr) {
+            const p = Number(yResult.meta.regularMarketPrice);
+            const sName = String(yResult.meta.shortName || yResult.meta.longName || '').trim();
+            recordVerifiedSecurityQuote(yahooSym, p, sName, (mkt === 'JP' ? '도쿄거래소 실시간' : '미국증시 실시간'), expectedCurr);
+            return p;
+          }
+        }
+      }
+
+      // Tier 2 Failover: Naver Finance AutoComplete + Naver Worldstock Realtime API (also supports Korean names like "코스트코", "닌텐도"!)
+      const acWorld = await searchNaverStockAutoComplete(raw.replace(/\.T$/i, ''), mkt);
+      if (acWorld && acWorld.reutersCode) {
+        const wUrl = 'https://polling.finance.naver.com/api/realtime/worldstock/stock/' + encodeURIComponent(acWorld.reutersCode);
+        const wJson = await fetchJsonViaFastRelay(wUrl, 4500);
+        const wDatas = (wJson && Array.isArray(wJson.datas))
+          ? wJson.datas
+          : (wJson && wJson.result && Array.isArray(wJson.result.datas) ? wJson.result.datas : []);
+        if (wDatas.length > 0) {
+          const wp = parseFormattedPriceNumber(wDatas[0].closePrice);
+          if (wp > 0) {
+            const canonSym = mkt === 'JP'
+              ? ((acWorld.code || raw.replace(/\.T$/i, '')).toUpperCase() + '.T')
+              : String(wDatas[0].symbolCode || acWorld.code || yahooSym).toUpperCase();
+            const wName = String(wDatas[0].stockName || acWorld.name || '').trim();
+            recordVerifiedSecurityQuote(canonSym, wp, wName, (mkt === 'JP' ? '일본증시 실시간' : '미국증시 실시간'), expectedCurr);
+            if (yahooSym && yahooSym !== canonSym) {
+              recordVerifiedSecurityQuote(yahooSym, wp, wName, (mkt === 'JP' ? '일본증시 실시간' : '미국증시 실시간'), expectedCurr);
+            }
+            return wp;
+          }
+        }
+      }
+
+      return 0;
+    }
+
     function persistHoldingQuoteCache() {
       try {
-        localStorage.setItem(HOLDING_QUOTE_CACHE_KEY, JSON.stringify(liveSecurityPrices));
+        localStorage.setItem(HOLDING_QUOTE_CACHE_KEY, JSON.stringify(liveSecurityMeta));
       } catch (e) {}
     }
 
@@ -2460,9 +2838,22 @@
         if (!isMultiHoldingAccount(a)) return;
         if (Array.isArray(a.holdings)) {
           a.holdings.forEach(function (h) {
+            // Auto-normalize any remaining KR .KS/.KQ symbol in memory
+            if (h.market === 'KR' && /\.(KS|KQ)$/i.test(String(h.symbol || ''))) {
+              const cleanKrx = normalizeKrxCode(h.symbol);
+              if (cleanKrx) {
+                h.symbol = cleanKrx;
+                changed = true;
+              }
+            }
             const lp = getLiveUnitPriceForHolding(h);
-            if (lp > 0 && h.unitPrice !== lp) {
+            if (lp > 0 && !h.manualPriceLocked && h.unitPrice !== lp) {
               h.unitPrice = lp;
+              changed = true;
+            }
+            const metaInfo = liveSecurityMeta[h.symbol];
+            if (metaInfo && metaInfo.verified && metaInfo.name && (!h.name || h.name === h.symbol || /\.(KS|KQ)$/i.test(h.name))) {
+              h.name = metaInfo.name;
               changed = true;
             }
           });
@@ -2489,67 +2880,27 @@
       return changed;
     }
 
-    async function fetchSingleStockOrEtfLivePrice(symbol, marketHint) {
-      const sym = String(symbol || '').trim().toUpperCase();
-      if (!sym) return 0;
-
-      const krMatch = sym.match(/^(\d{6})(?:\.(KS|KQ))?$/i);
-      if (krMatch || marketHint === 'KR') {
-        const sixCode = krMatch ? krMatch[1] : '';
-        if (sixCode) {
-          const candidates = sym.endsWith('.KQ') ? [sixCode + '.KQ', sixCode + '.KS'] : [sixCode + '.KS', sixCode + '.KQ'];
-          for (let i = 0; i < candidates.length; i++) {
-            const yRes = await fetchYahooChartViaRelay(candidates[i], '1d', '5d');
-            if (yRes && yRes.meta && Number(yRes.meta.regularMarketPrice) > 0) {
-              const p = Number(yRes.meta.regularMarketPrice);
-              liveSecurityPrices[sym] = p;
-              liveSecurityPrices[candidates[i]] = p;
-              return p;
-            }
-          }
-          try {
-            const naverTarget = 'https://polling.finance.naver.com/api/realtime?query=SERVICE_ITEM:' + sixCode;
-            const relayUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(naverTarget);
-            const nRes = await fetchWithTimeout(relayUrl, 4500);
-            if (nRes && nRes.ok) {
-              const nJson = await nRes.json();
-              const datas = nJson && nJson.result && nJson.result.areas && nJson.result.areas[0] && nJson.result.areas[0].datas;
-              if (datas && datas[0] && Number(datas[0].nv) > 0) {
-                const nv = Number(datas[0].nv);
-                liveSecurityPrices[sym] = nv;
-                liveSecurityPrices[sixCode + '.KS'] = nv;
-                return nv;
-              }
-            }
-          } catch (ignoreNaver) {}
-        }
-      }
-
-      let yahooSym = sym;
-      if (marketHint === 'JP' && /^\d{4}$/.test(sym)) yahooSym = sym + '.T';
-      const yResult = await fetchYahooChartViaRelay(yahooSym, '1d', '5d');
-      if (yResult && yResult.meta && Number(yResult.meta.regularMarketPrice) > 0) {
-        const p = Number(yResult.meta.regularMarketPrice);
-        liveSecurityPrices[sym] = p;
-        liveSecurityPrices[yahooSym] = p;
-        return p;
-      }
-      return 0;
-    }
-
     async function refreshAllPortfolioQuotes(showManualFeedback) {
       await refreshCryptoAssetPrices();
 
-      const targetsMap = {};
+      const krCodesSet = {};
+      const foreignTargetsMap = {};
+
       function collectFromList(arr) {
         (arr || []).forEach(function (h) {
           if (!h || !h.symbol) return;
           if (h.market === 'CRYPTO') {
             const cp = getCryptoUsdPrice(h.symbol);
-            if (cp > 0) liveSecurityPrices[h.symbol] = cp;
+            if (cp > 0) recordVerifiedSecurityQuote(h.symbol, cp, h.name || h.symbol, 'Binance 실시간', 'USD');
             return;
           }
-          targetsMap[h.symbol] = h.market || 'US';
+          if (h.market === 'KR') {
+            const c = normalizeKrxCode(h.symbol);
+            if (c) krCodesSet[c] = true;
+            else foreignTargetsMap[h.symbol] = 'KR';
+            return;
+          }
+          foreignTargetsMap[h.symbol] = h.market || 'US';
         });
       }
       if (state && Array.isArray(state.assets)) {
@@ -2560,20 +2911,23 @@
       collectFromList(draftAssetHoldings);
       collectFromList(modalDraftHoldings);
 
-      const symbols = Object.keys(targetsMap);
-      if (symbols.length > 0) {
-        await Promise.all(symbols.map(async function (sym) {
+      const krCodes = Object.keys(krCodesSet);
+      const foreignSymbols = Object.keys(foreignTargetsMap);
+
+      await Promise.all([
+        krCodes.length > 0 ? fetchBatchKoreanKrxQuotes(krCodes) : Promise.resolve(),
+        Promise.all(foreignSymbols.map(async function (sym) {
           try {
-            await fetchSingleStockOrEtfLivePrice(sym, targetsMap[sym]);
+            await fetchSingleStockOrEtfLivePrice(sym, foreignTargetsMap[sym]);
           } catch (e) {}
-        }));
-      }
+        }))
+      ]);
 
       persistHoldingQuoteCache();
       const changed = syncStakedCryptoValuationsInMemory();
       renderDraftHoldingsList();
       recalcMonthlyModalPortfolio();
-      if (changed) saveState(false);
+      if (changed) saveState(true);
 
       if (state && (state.activeTab === 'assets' || state.activeTab === 'dashboard' || state.activeTab === 'journal')) {
         renderDashboard();
@@ -2582,7 +2936,8 @@
         if (state.activeTab === 'assets') renderAssetTrendSection();
       }
       if (showManualFeedback) {
-        showToast('보유 주식·ETF·암호화폐 실시간 시세 및 환율 동기화가 완료되었습니다.');
+        const nowHm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        showToast('국내(KRX)·미국·일본·암호화폐 실시간 시세 검증 및 동기화 완료 (' + nowHm + ')');
       }
     }
 
@@ -2638,7 +2993,9 @@
       }
 
       Object.keys(liveCryptoUsdPrices).forEach(function (k) {
-        if (liveCryptoUsdPrices[k] > 0) liveSecurityPrices[k] = liveCryptoUsdPrices[k];
+        if (liveCryptoUsdPrices[k] > 0) {
+          recordVerifiedSecurityQuote(k, liveCryptoUsdPrices[k], (liveSecurityMeta[k] && liveSecurityMeta[k].name) || k, 'Binance 실시간', 'USD');
+        }
       });
       syncStakedCryptoValuationsInMemory();
       renderDraftHoldingsList();
@@ -2698,23 +3055,10 @@
     async function fetchYahooChartViaRelay(yahooSymbol, intervalStr, rangeStr) {
       const target = 'https://query1.finance.yahoo.com/v8/finance/chart/' +
         encodeURIComponent(yahooSymbol) + '?interval=' + intervalStr + '&range=' + rangeStr;
-      const relays = [
-        'https://api.allorigins.win/raw?url=' + encodeURIComponent(target),
-        'https://corsproxy.io/?' + encodeURIComponent(target),
-        'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(target)
-      ];
-      for (let i = 0; i < relays.length; i++) {
-        try {
-          const res = await fetchWithTimeout(relays[i], 5500);
-          if (!res || !res.ok) continue;
-          const json = await res.json();
-          const result = json && json.chart && json.chart.result && json.chart.result[0];
-          if (result && result.meta && Number(result.meta.regularMarketPrice) > 0) {
-            return result;
-          }
-        } catch (err) {
-          // Try next relay silently
-        }
+      const json = await fetchJsonViaFastRelay(target, 5000);
+      const result = json && json.chart && json.chart.result && json.chart.result[0];
+      if (result && result.meta && Number(result.meta.regularMarketPrice) > 0) {
+        return result;
       }
       return null;
     }
@@ -6195,6 +6539,103 @@
       sel.value = '';
     }
 
+    function setHoldingPreviewMessage(tone, htmlText) {
+      const bar = document.getElementById('holdingLivePreviewBar');
+      if (!bar) return;
+      if (!htmlText) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      bar.classList.remove('hidden');
+      if (tone === 'ok') {
+        bar.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800';
+      } else if (tone === 'warn') {
+        bar.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800';
+      } else {
+        bar.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600';
+      }
+      bar.innerHTML = htmlText;
+    }
+
+    function scheduleHoldingLiveLookupPreview() {
+      if (holdingPreviewDebounceTimer) clearTimeout(holdingPreviewDebounceTimer);
+      const symIn = document.getElementById('holdingSymbolInput');
+      const raw = symIn && symIn.value ? symIn.value.trim() : '';
+      if (!raw) {
+        setHoldingPreviewMessage('idle', '');
+        return;
+      }
+      setHoldingPreviewMessage('loading', '실시간 종목명·시세 확인 중...');
+      holdingPreviewDebounceTimer = setTimeout(function () {
+        runHoldingLiveLookupPreview(raw);
+      }, 320);
+    }
+
+    async function runHoldingLiveLookupPreview(querySnapshot) {
+      const symIn = document.getElementById('holdingSymbolInput');
+      if (!symIn || symIn.value.trim() !== querySnapshot) return;
+      const cat = document.getElementById('assetCategory').value;
+      if (!isMultiHoldingCategory(cat)) return;
+      const mkt = getMarketCodeForAssetCategory(cat);
+
+      if (mkt === 'CRYPTO') {
+        const meta = resolveSecurityMetadata(querySnapshot, cat);
+        let cp = getCryptoUsdPrice(meta.symbol);
+        if (!(cp > 0)) {
+          await refreshCryptoAssetPrices();
+          cp = getCryptoUsdPrice(meta.symbol);
+        }
+        if (symIn.value.trim() !== querySnapshot) return;
+        if (cp > 0) {
+          const krw1 = Math.round(convertCurrencyToKrw(cp, 'USD', state.exchangeRates));
+          setHoldingPreviewMessage('ok', '✓ 코인 시세 확인됨: <strong>' + escapeHtml(meta.name) + '</strong> · 현재가 ' +
+            escapeHtml(formatCurrencyNativeAmount(cp, 'USD')) + ' (약 ' + formatKrw(krw1) + ')');
+        } else {
+          setHoldingPreviewMessage('warn', '실시간 코인 티커(' + escapeHtml(meta.symbol) + ')를 찾지 못했습니다. 영문 심볼(예: BTC, ETH, SOL, XRP)을 확인해 주세요.');
+        }
+        return;
+      }
+
+      // Stock / ETF live lookup
+      let meta = resolveSecurityMetadata(querySnapshot, cat);
+      // If user typed Korean name not in local catalog, resolve via Naver AutoComplete first
+      if (mkt === 'KR' && !normalizeKrxCode(meta.symbol)) {
+        const ac = await searchNaverStockAutoComplete(querySnapshot, 'KR');
+        if (ac && ac.code) {
+          meta.symbol = normalizeKrxCode(ac.code) || ac.code;
+          meta.name = formatStockDisplayName(ac.name, meta.symbol);
+        }
+      } else if ((mkt === 'US' || mkt === 'JP') && /[가-힣]/.test(querySnapshot)) {
+        const acFor = await searchNaverStockAutoComplete(querySnapshot, mkt);
+        if (acFor && (acFor.code || acFor.reutersCode)) {
+          meta.symbol = mkt === 'JP'
+            ? ((acFor.code || acFor.reutersCode.replace(/\.T$/i, '')).toUpperCase() + '.T')
+            : String(acFor.code || acFor.reutersCode.split('.')[0]).toUpperCase();
+          meta.name = formatStockDisplayName(acFor.name, meta.symbol);
+        }
+      }
+
+      const liveP = await fetchSingleStockOrEtfLivePrice(meta.symbol || querySnapshot, mkt);
+      if (!symIn || symIn.value.trim() !== querySnapshot) return;
+
+      const finalMeta = liveSecurityMeta[meta.symbol] || {};
+      const finalPrice = liveP > 0 ? liveP : getLiveUnitPriceForHolding(meta);
+      const finalName = finalMeta.name || meta.name || meta.symbol;
+      const srcTag = finalMeta.verified ? finalMeta.source : '저장 시세';
+
+      if (finalPrice > 0) {
+        persistHoldingQuoteCache();
+        const krwDisp = meta.currency !== 'KRW'
+          ? ' (원화 약 ' + formatKrw(convertCurrencyToKrw(finalPrice, meta.currency, state.exchangeRates)) + ')'
+          : '';
+        setHoldingPreviewMessage('ok', '✓ 종목 확인됨: <strong>' + escapeHtml(finalName) + '</strong> · 현재가 <strong>' +
+          escapeHtml(formatCurrencyNativeAmount(finalPrice, meta.currency)) + '</strong>' + krwDisp + ' [' + escapeHtml(srcTag) + ']');
+      } else {
+        setHoldingPreviewMessage('warn', '실시간 시세를 찾지 못했습니다. 종목코드(국내 6자리·일본 4자리·미국 영문 티커)를 확인하거나 추가 후 단가를 직접 입력할 수 있습니다.');
+      }
+    }
+
     function handleHoldingPresetSelect() {
       const sel = document.getElementById('holdingPresetSelect');
       const symInput = document.getElementById('holdingSymbolInput');
@@ -6203,6 +6644,7 @@
       if (sel.value) {
         const found = SECURITY_CATALOG.find(function (s) { return s.symbol === sel.value; });
         symInput.value = found ? found.name : sel.value;
+        scheduleHoldingLiveLookupPreview();
         if (qtyInput) qtyInput.focus();
       }
     }
@@ -6241,38 +6683,74 @@
         return String(h.symbol).toUpperCase() === String(meta.symbol).toUpperCase();
       });
 
+      let targetRef = null;
       if (existingIdx !== -1) {
         draftAssetHoldings[existingIdx].qty = Math.round((Number(draftAssetHoldings[existingIdx].qty || 0) + qty) * 1e8) / 1e8;
+        targetRef = draftAssetHoldings[existingIdx];
         if (!silentIfEmpty) showToast(meta.name + ' 보유 수량이 합산되었습니다.');
       } else {
-        draftAssetHoldings.push({
+        targetRef = {
           symbol: meta.symbol,
           name: meta.name,
           market: meta.market,
           currency: meta.currency,
           qty: qty,
           unitPrice: meta.unitPrice || 0,
+          isFetchingQuote: !(meta.unitPrice > 0),
           avgCost: 0
-        });
+        };
+        draftAssetHoldings.push(targetRef);
       }
 
       if (symIn) symIn.value = '';
       if (qtyIn) qtyIn.value = '';
       if (presetSel) presetSel.value = '';
+      setHoldingPreviewMessage('idle', '');
       renderDraftHoldingsList();
 
+      // Always verify/update live price & official name right away (including resolving Korean names not in local presets!)
       if (meta.market === 'CRYPTO') {
-        refreshCryptoAssetPrices();
+        refreshCryptoAssetPrices().then(function () {
+          if (targetRef) targetRef.isFetchingQuote = false;
+          renderDraftHoldingsList();
+        });
       } else {
-        fetchSingleStockOrEtfLivePrice(meta.symbol, meta.market).then(function (p) {
-          if (p > 0) {
-            draftAssetHoldings.forEach(function (h) {
-              if (h.symbol === meta.symbol) h.unitPrice = p;
-            });
-            persistHoldingQuoteCache();
+        (async function () {
+          try {
+            if (meta.market === 'KR' && !normalizeKrxCode(targetRef.symbol)) {
+              const ac = await searchNaverStockAutoComplete(rawText, 'KR');
+              if (ac && ac.code) {
+                targetRef.symbol = normalizeKrxCode(ac.code) || ac.code;
+                targetRef.name = formatStockDisplayName(ac.name, targetRef.symbol);
+              }
+            } else if ((meta.market === 'US' || meta.market === 'JP') && /[가-힣]/.test(rawText)) {
+              const acFor = await searchNaverStockAutoComplete(rawText, meta.market);
+              if (acFor && (acFor.code || acFor.reutersCode)) {
+                targetRef.symbol = meta.market === 'JP'
+                  ? ((acFor.code || acFor.reutersCode.replace(/\.T$/i, '')).toUpperCase() + '.T')
+                  : String(acFor.code || acFor.reutersCode.split('.')[0]).toUpperCase();
+                targetRef.name = formatStockDisplayName(acFor.name, targetRef.symbol);
+              }
+            }
+            const p = await fetchSingleStockOrEtfLivePrice(targetRef.symbol, meta.market);
+            targetRef.isFetchingQuote = false;
+            if (p > 0) {
+              targetRef.unitPrice = p;
+              const vMeta = liveSecurityMeta[targetRef.symbol];
+              if (vMeta && vMeta.name) targetRef.name = vMeta.name;
+              persistHoldingQuoteCache();
+              // Also propagate to saved state if user already hit Save while async fetch was in flight!
+              if (syncStakedCryptoValuationsInMemory()) {
+                saveState(true);
+                renderAll();
+              }
+            }
+            renderDraftHoldingsList();
+          } catch (err) {
+            targetRef.isFetchingQuote = false;
             renderDraftHoldingsList();
           }
-        });
+        })();
       }
       return true;
     }
@@ -6289,8 +6767,9 @@
       const n = parseFloat(val);
       if (!isNaN(n) && n >= 0) {
         draftAssetHoldings[idx].unitPrice = n;
+        draftAssetHoldings[idx].manualPriceLocked = n > 0;
         if (draftAssetHoldings[idx].symbol && n > 0) {
-          liveSecurityPrices[draftAssetHoldings[idx].symbol] = n;
+          recordVerifiedSecurityQuote(draftAssetHoldings[idx].symbol, n, draftAssetHoldings[idx].name, '직접입력 단가', draftAssetHoldings[idx].currency);
           persistHoldingQuoteCache();
         }
         renderDraftHoldingsSummary();
@@ -6319,9 +6798,19 @@
       box.innerHTML = draftAssetHoldings.map(function (h, idx) {
         const unitP = getLiveUnitPriceForHolding(h);
         const krwVal = computeHoldingKrw(h, state.exchangeRates);
-        const unitPriceInputOrText = unitP > 0
-          ? '<span class="text-[11px] text-slate-500">현재가 ' + escapeHtml(formatCurrencyNativeAmount(unitP, h.currency)) + '</span>'
-          : '<span class="inline-flex items-center gap-1 text-[11px] text-amber-700">단가직접입력: <input type="number" step="any" min="0" value="' + (Number(h.unitPrice) || '') + '" oninput="updateDraftHoldingFallbackPrice(' + idx + ', this.value)" placeholder="단가(' + escapeHtml(h.currency) + ')" class="w-20 rounded border border-amber-300 px-1.5 py-0.5 text-[11px] bg-white"></span>';
+        const metaInfo = liveSecurityMeta[h.symbol];
+        const srcBadge = (metaInfo && metaInfo.verified)
+          ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">✓ ' + escapeHtml(metaInfo.source) + '</span>'
+          : '';
+
+        let unitPriceInputOrText = '';
+        if (unitP > 0) {
+          unitPriceInputOrText = '<span class="text-[11px] text-slate-600 font-semibold">현재가 ' + escapeHtml(formatCurrencyNativeAmount(unitP, h.currency)) + '</span> ' + srcBadge;
+        } else if (h.isFetchingQuote) {
+          unitPriceInputOrText = '<span class="text-[11px] text-sky-700 font-semibold">실시간 시세 조회 중...</span>';
+        } else {
+          unitPriceInputOrText = '<span class="inline-flex items-center gap-1 text-[11px] text-amber-700 font-semibold">시세 미확인 · 단가입력: <input type="number" step="any" min="0" value="' + (Number(h.unitPrice) || '') + '" oninput="updateDraftHoldingFallbackPrice(' + idx + ', this.value)" placeholder="단가(' + escapeHtml(h.currency) + ')" class="w-24 rounded border border-amber-300 px-1.5 py-0.5 text-[11px] bg-white"></span>';
+        }
 
         return '<div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-indigo-100 shadow-sm">' +
           '<div class="min-w-0 flex-1">' +
@@ -6329,7 +6818,7 @@
               '<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[10.5px] font-bold">' + escapeHtml(h.symbol) + '</span>' +
               '<span class="text-xs font-bold text-slate-900 truncate">' + escapeHtml(h.name) + '</span>' +
             '</div>' +
-            '<div class="mt-0.5 flex flex-wrap items-center gap-2">' +
+            '<div class="mt-0.5 flex flex-wrap items-center gap-1.5">' +
               unitPriceInputOrText +
               '<strong id="draftRowKrw_' + idx + '" class="text-xs font-extrabold text-indigo-700">= ' + formatKrw(krwVal) + '</strong>' +
             '</div>' +
@@ -6525,7 +7014,8 @@
               market: h.market || getMarketCodeForAssetCategory(cat),
               currency: h.currency || 'USD',
               qty: Number(h.qty),
-              unitPrice: getLiveUnitPriceForHolding(h) || Number(h.unitPrice) || 0,
+              unitPrice: h.manualPriceLocked ? (Number(h.unitPrice) || 0) : (getLiveUnitPriceForHolding(h) || Number(h.unitPrice) || 0),
+              manualPriceLocked: Boolean(h.manualPriceLocked),
               avgCost: Number(h.avgCost) || 0
             };
           })
@@ -6683,6 +7173,7 @@
       const qtyIn = document.getElementById('holdingQtyInput');
       if (symIn) symIn.value = '';
       if (qtyIn) qtyIn.value = '';
+      setHoldingPreviewMessage('idle', '');
       const curCat = document.getElementById('assetCategory').value;
       const cashCurrEl = document.getElementById('assetCashCurrency');
       const cashBalEl = document.getElementById('assetCashBalance');
@@ -6982,10 +7473,19 @@
             const unitWord = isAnyCryptoCategory(i.category) ? '개' : '주';
             const hPills = (i.holdings || []).map(function (h) {
               const qFmt = Number(h.qty).toLocaleString('ko-KR', { maximumFractionDigits: 6 });
+              const unitP = getLiveUnitPriceForHolding(h);
               const hKrw = computeHoldingKrw(h, state.exchangeRates);
-              return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50/90 border border-indigo-100 text-[11px] text-slate-700">' +
-                '<strong class="text-indigo-800">' + escapeHtml(h.symbol) + '</strong> ' + qFmt + unitWord +
-                ' <span class="text-slate-400">·</span> <span class="text-slate-600 font-semibold">' + formatKrw(hKrw) + '</span>' +
+              const dispLabel = (h.name && h.name !== h.symbol) ? h.name : h.symbol;
+              const unitTag = unitP > 0
+                ? ('@' + formatCurrencyNativeAmount(unitP, h.currency))
+                : '시세조회중';
+              return '<span class="inline-flex flex-wrap items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50/90 border border-indigo-100 text-[11px] text-slate-700">' +
+                '<strong class="text-indigo-900">' + escapeHtml(dispLabel) + '</strong> ' +
+                '<span>' + qFmt + unitWord + '</span>' +
+                '<span class="text-slate-400">·</span>' +
+                '<span class="text-sky-700 font-semibold">' + escapeHtml(unitTag) + '</span>' +
+                '<span class="text-slate-400">=</span>' +
+                '<span class="text-slate-900 font-bold">' + formatKrw(hKrw) + '</span>' +
               '</span>';
             });
             const cCurr = i.cashCurrency || 'KRW';
