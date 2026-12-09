@@ -844,7 +844,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-sm md:text-base font-bold text-slate-900">실시간 자동 클라우드 동기화</h2>
-                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.1 실시간시세검증</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.2 통합정합성검증</span>
                 <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
               </div>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">최초 1회 연결 주소 저장 → 클라우드 자동 업로드<br>동기화는 8초마다 자동 반영</p>
@@ -873,7 +873,7 @@
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">장부 업로드</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.1 실시간시세검증])</p>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.2 통합정합성검증])</p>
       </section>
     </div>
 
@@ -1813,28 +1813,104 @@
       };
     }
 
+    // Symmetrical canonical ticker extractor: handles "Bank of America Corp (BAC)", "BAC (Bank of America Corp)", "BAC", "삼성전자 (005930)", "NEXT FUNDS TOPIX ETF (1306)", "비트코인 (BTC)" without EVER mistaking the first word of an English company name ("Bank") for a ticker!
+    function extractCanonicalTickerSymbol(rawInput, market) {
+      const trimmed = String(rawInput || '').trim();
+      if (!trimmed) return '';
+
+      if (market === 'KR') {
+        return normalizeKrxCode(trimmed);
+      }
+
+      if (market === 'JP') {
+        // Check trailing "(1306)" or "(1306.T)", leading "1306 (...)", or standalone "1306" / "1306.T"
+        const parenJp = trimmed.match(/\(\s*(\d{4}[A-Za-z]?)(?:\.T)?\s*\)\s*$/i);
+        if (parenJp) return parenJp[1].toUpperCase() + '.T';
+        const leadJp = trimmed.match(/^(\d{4}[A-Za-z]?)(?:\.T)?(?:\s*\(|$)/i);
+        if (leadJp) return leadJp[1].toUpperCase() + '.T';
+        const anyJp = trimmed.match(/\b(\d{4}[A-Za-z]?)(?:\.T)?\b/i);
+        if (anyJp) return anyJp[1].toUpperCase() + '.T';
+        return '';
+      }
+
+      if (market === 'CRYPTO') {
+        const parenCr = trimmed.match(/\(\s*([A-Za-z0-9]{2,10})\s*\)\s*$/);
+        if (parenCr && !/[가-힣]/.test(parenCr[1])) return parenCr[1].toUpperCase();
+        const leadCr = trimmed.match(/^([A-Za-z0-9]{2,10})\s*\(/);
+        if (leadCr && !/[가-힣]/.test(leadCr[1])) return leadCr[1].toUpperCase();
+        if (/^[A-Za-z0-9]{2,10}$/.test(trimmed)) return trimmed.toUpperCase();
+        return '';
+      }
+
+      // US Market:
+      // 1) Trailing parenthesized ticker: e.g. "Bank of America Corp (BAC)" -> "BAC", "Berkshire Hathaway (BRK-B)" -> "BRK-B", "Visa Inc (V)" -> "V"
+      const trailingParenUs = trimmed.match(/\(\s*([A-Za-z]{1,5}(?:[.-][A-Za-z])?)\s*\)\s*$/);
+      if (trailingParenUs && !/[가-힣]/.test(trailingParenUs[1])) {
+        return trailingParenUs[1].toUpperCase().replace('.', '-');
+      }
+      // 2) Leading ticker before parenthesis: e.g. "VOO (뱅가드 S&P500 ETF)" or "BAC (Bank of America)" -> "VOO", "BAC"
+      const leadingParenUs = trimmed.match(/^([A-Za-z]{1,5}(?:[.-][A-Za-z])?)\s*\(/);
+      if (leadingParenUs && !/[가-힣]/.test(leadingParenUs[1])) {
+        return leadingParenUs[1].toUpperCase().replace('.', '-');
+      }
+      // 3) Single-token ticker ONLY (no spaces!): e.g. "BAC", "NVDA", "BRK.B" -> "BAC", "NVDA", "BRK-B"
+      // Multi-word company names without parentheses (like "Bank of America") return '' so we NEVER chop "Bank" into "BANK"!
+      if (/^[A-Za-z]{1,5}(?:[.-][A-Za-z])?$/.test(trimmed)) {
+        return trimmed.toUpperCase().replace('.', '-');
+      }
+      return '';
+    }
+
     function resolveSecurityMetadata(rawInput, categoryOrMarket, explicitCurr, fallbackPrice) {
       const market = ['US', 'JP', 'KR', 'CRYPTO'].indexOf(categoryOrMarket) !== -1
         ? categoryOrMarket
         : getMarketCodeForAssetCategory(categoryOrMarket);
       const trimmed = String(rawInput || '').trim();
+      const defaultCurr = explicitCurr || (market === 'US' || market === 'CRYPTO' ? 'USD' : (market === 'JP' ? 'JPY' : 'KRW'));
 
-      // Check liveSecurityMeta first if user typed a code we already resolved live via Naver/Yahoo!
-      if (market === 'KR') {
-        const directKrx = normalizeKrxCode(trimmed);
-        if (directKrx && liveSecurityMeta[directKrx] && liveSecurityMeta[directKrx].price > 0) {
-          const lm = liveSecurityMeta[directKrx];
-          return {
-            symbol: directKrx,
-            name: lm.name || directKrx,
-            market: 'KR',
-            currency: 'KRW',
-            unitPrice: lm.price
-          };
+      // Step 1: Extract canonical ticker first (handles "Bank of America Corp (BAC)" -> "BAC", "삼성전자 (005930)" -> "005930", "1306" -> "1306.T")
+      const extractedSym = extractCanonicalTickerSymbol(trimmed, market);
+
+      // Step 2: Check existing user holdings in state.assets for exact symbol or display name match (guarantees 1-to-1 consistency between 자산관리 and 매매일지!)
+      if (typeof state !== 'undefined' && state && Array.isArray(state.assets)) {
+        const normQuery = normalizeSecuritySearchKey(trimmed);
+        for (let ai = 0; ai < state.assets.length; ai++) {
+          const acc = state.assets[ai];
+          if (!acc || !Array.isArray(acc.holdings)) continue;
+          for (let hi = 0; hi < acc.holdings.length; hi++) {
+            const h = acc.holdings[hi];
+            if (!h || !h.symbol || (h.market && h.market !== market)) continue;
+            const hSym = String(h.symbol).toUpperCase();
+            if ((extractedSym && hSym === extractedSym) ||
+                (normQuery && (normalizeSecuritySearchKey(h.name) === normQuery || normalizeSecuritySearchKey(hSym) === normQuery))) {
+              const liveP = getLiveUnitPriceForHolding(h);
+              const lm = liveSecurityMeta[hSym];
+              return {
+                symbol: hSym,
+                name: (lm && lm.verified && lm.name) ? lm.name : (h.name || hSym),
+                market: market,
+                currency: h.currency || defaultCurr,
+                unitPrice: liveP > 0 ? liveP : (Number(fallbackPrice) || 0)
+              };
+            }
+          }
         }
       }
 
-      const found = findCatalogSecurity(trimmed, market);
+      // Step 3: Check liveSecurityMeta across ALL markets (KR, US, JP, CRYPTO)
+      if (extractedSym && liveSecurityMeta[extractedSym] && liveSecurityMeta[extractedSym].verified && Number(liveSecurityMeta[extractedSym].price) > 0) {
+        const lm = liveSecurityMeta[extractedSym];
+        return {
+          symbol: extractedSym,
+          name: lm.name || trimmed || extractedSym,
+          market: market,
+          currency: lm.currency || defaultCurr,
+          unitPrice: Number(lm.price)
+        };
+      }
+
+      // Step 4: Check SECURITY_CATALOG aliases/symbols (lookup directory only; never injects unverified static prices!)
+      const found = findCatalogSecurity(extractedSym || trimmed, market) || (extractedSym ? null : findCatalogSecurity(trimmed, market));
       if (found) {
         const liveMeta = (liveSecurityMeta[found.symbol] && liveSecurityMeta[found.symbol].verified)
           ? liveSecurityMeta[found.symbol]
@@ -1849,46 +1925,20 @@
         };
       }
 
-      let symbol = trimmed.toUpperCase().replace(/\s+/g, '');
-      let currency = explicitCurr || (market === 'US' || market === 'CRYPTO' ? 'USD' : (market === 'JP' ? 'JPY' : 'KRW'));
-
-      if (market === 'KR') {
-        // NEVER blindly append .KS! Keep pure 6-char KRX code so KOSDAQ stocks (like 255220) never hit stale Yahoo .KS ghosts!
-        const krx = normalizeKrxCode(trimmed);
-        if (krx) {
-          symbol = krx;
-        }
-        currency = 'KRW';
-      } else if (market === 'JP') {
-        const jpCode = trimmed.match(/\b(\d{4}[A-Z]?)\b/i);
-        if (jpCode) {
-          symbol = jpCode[1].toUpperCase() + '.T';
-        } else if (/^\d{4}[A-Z]?\.T$/i.test(symbol)) {
-          symbol = symbol.toUpperCase();
-        }
-        currency = 'JPY';
-      } else if (market === 'CRYPTO') {
-        const tk = symbol.replace(/[^A-Z0-9]/g, '');
-        if (tk) symbol = tk;
-        currency = 'USD';
-      } else {
-        const usMatch = trimmed.match(/^([A-Za-z]{1,5}(?:[.-][A-Za-z])?)\b/);
-        if (usMatch && !/[가-힣]/.test(usMatch[1])) {
-          symbol = usMatch[1].toUpperCase().replace('.', '-');
-        }
-        currency = 'USD';
-      }
-
+      // Step 5: Construct clean metadata from extracted canonical ticker (or keep raw query if user typed a Korean/full company name to be resolved by AutoComplete)
+      const finalSymbol = extractedSym || trimmed.toUpperCase().replace(/\s+/g, '');
       const cachedP = market === 'CRYPTO'
-        ? getCryptoUsdPrice(symbol)
-        : (Number(liveSecurityPrices[symbol]) || 0);
-      const cachedName = (liveSecurityMeta[symbol] && liveSecurityMeta[symbol].name) ? liveSecurityMeta[symbol].name : trimmed;
+        ? getCryptoUsdPrice(finalSymbol)
+        : ((liveSecurityMeta[finalSymbol] && liveSecurityMeta[finalSymbol].verified) ? Number(liveSecurityMeta[finalSymbol].price) : 0);
+      const cachedName = (liveSecurityMeta[finalSymbol] && liveSecurityMeta[finalSymbol].name)
+        ? liveSecurityMeta[finalSymbol].name
+        : trimmed;
 
       return {
-        symbol: symbol || trimmed,
-        name: cachedName || symbol,
+        symbol: finalSymbol || trimmed,
+        name: cachedName || finalSymbol,
         market: market,
-        currency: currency,
+        currency: defaultCurr,
         unitPrice: cachedP > 0 ? cachedP : (Number(fallbackPrice) || 0)
       };
     }
@@ -2349,19 +2399,59 @@
       }
 
       const m = fallbackMonth || '2026-12';
-      let hist = (asset.history && typeof asset.history === 'object') ? Object.assign({}, asset.history) : {};
+      let hist = {};
+      if (asset.history && typeof asset.history === 'object') {
+        Object.keys(asset.history).forEach(function (hk) {
+          if (asset.history[hk] && typeof asset.history[hk] === 'object') {
+            hist[hk] = Object.assign({}, asset.history[hk]);
+          }
+        });
+      }
+      const currentKrwVal = Math.round(convertCurrencyToKrw(amt, curr, ratesObj));
+      const allHoldingsPriced = !hasPortfolio || holdings.every(function (h) { return Number(h.unitPrice) > 0; });
+
       if (!Object.keys(hist).length) {
+        const baseInitKrw = (typeof asset.initialKrw === 'number' && asset.initialKrw > 0) ? Math.round(asset.initialKrw) : currentKrwVal;
         hist[m] = {
           amount: amt,
           currency: curr,
-          krw: Math.round(convertCurrencyToKrw(amt, curr, ratesObj))
+          krw: currentKrwVal,
+          openingKrw: baseInitKrw
         };
       }
+
       const sortedMonths = Object.keys(hist).sort();
+      sortedMonths.forEach(function (mk, idx) {
+        const entry = hist[mk];
+        const entryCurr = entry.currency || curr;
+        const entryKrw = typeof entry.krw === 'number'
+          ? Math.round(entry.krw)
+          : Math.round(convertCurrencyToKrw(entry.amount, entryCurr, ratesObj));
+        entry.krw = entryKrw;
+
+        if (typeof entry.openingKrw !== 'number' || (hasPortfolio && entry.openingKrw === 0 && currentKrwVal > 0)) {
+          if (idx > 0) {
+            const prevEntry = hist[sortedMonths[idx - 1]];
+            entry.openingKrw = typeof prevEntry.krw === 'number'
+              ? Math.round(prevEntry.krw)
+              : Math.round(convertCurrencyToKrw(prevEntry.amount, prevEntry.currency || curr, ratesObj));
+          } else if (!hasPortfolio && typeof asset.initialKrw === 'number' && asset.initialKrw > 0) {
+            entry.openingKrw = Math.round(asset.initialKrw);
+          } else if (hasPortfolio) {
+            entry.openingKrw = (typeof asset.initialKrw === 'number' && asset.initialKrw > 0 && !asset.openingNeedsInitialQuote)
+              ? Math.round(asset.initialKrw)
+              : (currentKrwVal > 0 ? currentKrwVal : entryKrw);
+          } else {
+            entry.openingKrw = entryKrw;
+          }
+        }
+      });
+
       const latestMonth = sortedMonths[sortedMonths.length - 1];
       const latestEntry = hist[latestMonth];
       let resolvedAmount = hasPortfolio ? amt : (latestEntry ? Number(latestEntry.amount) : amt);
       let resolvedCurrency = hasPortfolio ? 'KRW' : (latestEntry ? (latestEntry.currency || curr) : curr);
+      const needsInitQuote = Boolean(hasPortfolio && holdings.length > 0 && !allHoldingsPriced && (asset.openingNeedsInitialQuote !== false));
 
       return Object.assign({}, asset, {
         owner: normalizeOwnerName(asset.owner),
@@ -2372,6 +2462,7 @@
         cashCurrency: isMultiHoldingCategory(cat) ? cashCurr : 'KRW',
         currency: resolvedCurrency,
         amount: resolvedAmount,
+        openingNeedsInitialQuote: needsInitQuote,
         history: hist
       });
     }
@@ -3112,12 +3203,21 @@
           a.amount = bk.totalKrw;
           changed = true;
         }
+        const allPricedNow = !Array.isArray(a.holdings) || a.holdings.every(function (h) { return Number(h.unitPrice) > 0; });
+        const wasWaitingInitialQuote = Boolean(a.openingNeedsInitialQuote);
+        if (wasWaitingInitialQuote && allPricedNow && bk.totalKrw > 0) {
+          a.initialKrw = bk.totalKrw;
+          a.openingNeedsInitialQuote = false;
+        }
         if (a.history && typeof a.history === 'object') {
           const months = Object.keys(a.history).sort();
           if (months.length) {
             const latestM = months[months.length - 1];
             const rec = a.history[latestM];
             if (rec) {
+              if ((wasWaitingInitialQuote && allPricedNow && bk.totalKrw > 0) || !(rec.openingKrw > 0)) {
+                rec.openingKrw = bk.totalKrw;
+              }
               rec.amount = bk.totalKrw;
               rec.currency = 'KRW';
               rec.krw = bk.totalKrw;
@@ -3175,7 +3275,8 @@
       const changed = syncStakedCryptoValuationsInMemory();
       renderDraftHoldingsList();
       recalcMonthlyModalPortfolio();
-      if (changed) saveState(true);
+      // Save updated live valuations to local cache without spamming background cloud writes; user edits explicitly call saveState(true)
+      if (changed) saveState(false);
 
       if (state && (state.activeTab === 'assets' || state.activeTab === 'dashboard' || state.activeTab === 'journal')) {
         renderDashboard();
@@ -4468,45 +4569,77 @@
       document.getElementById('kpiMonthlyExpense').textContent = formatKrw(mExpense);
       document.getElementById('kpiMonthLabel').textContent = '이번 달 순자산 증가액';
 
-      // Compute monthly net worth increase:
-      // If non-demo assets have prior-month closing history (< selectedMonth), compute true net worth delta (including cashflow + investment/crypto valuation changes);
-      // otherwise (first month of ledger use or demo mode), reflect monthly net cashflow (income - expense).
+      // Compute monthly net worth increase (이번 달 순자산 증가액):
+      // Compares Current Live Net Worth (or month-end closing Net Worth for past months) against that month's 1st-of-month / registration baseline (`openingKrw`, or prior-month closing if new month hasn't saved a [월별기록] snapshot yet).
+      // Works consistently from Month 1 onward, capturing BOTH ledger cashflows (수입 - 지출) AND live stock/ETF/crypto/FX valuation changes!
       let mNetWorthGain = mIncome - mExpense;
-      if (!state.isDemoMode && state.assets.length > 0) {
-        const selM = state.selectedMonth;
-        const hasPriorMonth = state.assets.some(function (a) {
-          return Object.keys(a.history || {}).some(function (hm) { return hm < selM; });
+      if (!state.isDemoMode && state.assets && state.assets.length > 0) {
+        const selM = state.selectedMonth || getLocalTodayStr().slice(0, 7);
+        const curMonthIso = getLocalTodayStr().slice(0, 7);
+        let endNet = 0;
+        let startNet = 0;
+
+        state.assets.forEach(function (a) {
+          const sign = a.category === '대출·부채' ? -1 : 1;
+          const h = a.history || {};
+          const allM = Object.keys(h).sort();
+          if (!allM.length) {
+            const curVal = assetToKrw(a);
+            endNet += sign * curVal;
+            startNet += sign * (typeof a.initialKrw === 'number' ? a.initialKrw : curVal);
+            return;
+          }
+
+          const firstM = allM[0];
+          // Account did not exist yet in a historical past month being viewed
+          if (selM < firstM && selM < curMonthIso) {
+            return;
+          }
+
+          const priorM = allM.filter(function (hm) { return hm < selM; });
+          const uptoM = allM.filter(function (hm) { return hm <= selM; });
+          const afterM = allM.filter(function (hm) { return hm > selM; });
+
+          // 1) Current / End-of-Month Net Worth
+          let itemEndKrw = 0;
+          if (selM >= curMonthIso) {
+            itemEndKrw = assetToKrw(a);
+          } else if (h[selM]) {
+            itemEndKrw = typeof h[selM].krw === 'number'
+              ? h[selM].krw
+              : convertCurrencyToKrw(h[selM].amount, h[selM].currency || a.currency, state.exchangeRates);
+          } else if (afterM.length && typeof h[afterM[0]].openingKrw === 'number') {
+            itemEndKrw = h[afterM[0]].openingKrw;
+          } else if (uptoM.length) {
+            const eRec = h[uptoM[uptoM.length - 1]];
+            itemEndKrw = typeof eRec.krw === 'number'
+              ? eRec.krw
+              : convertCurrencyToKrw(eRec.amount, eRec.currency || a.currency, state.exchangeRates);
+          }
+          endNet += sign * itemEndKrw;
+
+          // 2) Month-Start (월초 1일 / 최초 등록) Baseline Net Worth
+          let itemStartKrw = itemEndKrw;
+          if (h[selM] && typeof h[selM].openingKrw === 'number') {
+            // In demo mode, compare 2026-12 against 2026-11 closing if priorM exists so demo preview shows realistic monthly progress
+            if (state.isDemoMode && priorM.length) {
+              const pDemo = h[priorM[priorM.length - 1]];
+              itemStartKrw = convertCurrencyToKrw(pDemo.amount, pDemo.currency || a.currency, state.exchangeRates);
+            } else {
+              itemStartKrw = h[selM].openingKrw;
+            }
+          } else if (priorM.length) {
+            const pRec = h[priorM[priorM.length - 1]];
+            itemStartKrw = typeof pRec.krw === 'number'
+              ? pRec.krw
+              : convertCurrencyToKrw(pRec.amount, pRec.currency || a.currency, state.exchangeRates);
+          } else if (typeof a.initialKrw === 'number') {
+            itemStartKrw = a.initialKrw;
+          }
+          startNet += sign * itemStartKrw;
         });
-        if (hasPriorMonth) {
-          const curMonthIso = getLocalTodayStr().slice(0, 7);
-          let endNet = 0;
-          let startNet = 0;
-          state.assets.forEach(function (a) {
-            const sign = a.category === '대출·부채' ? -1 : 1;
-            const h = a.history || {};
-            const allM = Object.keys(h).sort();
-            const priorM = allM.filter(function (hm) { return hm < selM; });
-            const uptoM = allM.filter(function (hm) { return hm <= selM; });
 
-            if (selM >= curMonthIso) {
-              endNet += sign * assetToKrw(a);
-            } else if (uptoM.length) {
-              const eRec = h[uptoM[uptoM.length - 1]];
-              endNet += sign * convertCurrencyToKrw(eRec.amount, eRec.currency || a.currency, state.exchangeRates);
-            }
-
-            if (priorM.length) {
-              const pRec = h[priorM[priorM.length - 1]];
-              startNet += sign * convertCurrencyToKrw(pRec.amount, pRec.currency || a.currency, state.exchangeRates);
-            } else if (typeof a.initialKrw === 'number') {
-              startNet += sign * a.initialKrw;
-            } else if (allM.length) {
-              const firstRec = h[allM[0]];
-              startNet += sign * convertCurrencyToKrw(firstRec.amount, firstRec.currency || a.currency, state.exchangeRates);
-            }
-          });
-          mNetWorthGain = Math.round(endNet - startNet);
-        }
+        mNetWorthGain = Math.round(endNet - startNet);
       }
       const kpiNetEl = document.getElementById('kpiMonthlyNet');
       kpiNetEl.textContent = (mNetWorthGain >= 0 ? '+' : '') + formatKrw(mNetWorthGain);
@@ -5038,9 +5171,12 @@
 
       (acc.holdings || []).forEach(function (h, idx) {
         const qFmt = Number(h.qty).toLocaleString('ko-KR', { maximumFractionDigits: 6 });
+        const chipLabel = (h.market === 'KR' && h.name && h.name !== h.symbol)
+          ? h.name
+          : h.symbol;
         pills.push(
           '<button type="button" onclick="pickJrHoldingChip(\'' + escapeHtml(acc.id) + '\', ' + idx + ')" class="px-2 py-0.5 rounded-md bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold transition">' +
-            escapeHtml(h.symbol) + ' (' + qFmt + unitWord + ')' +
+            escapeHtml(chipLabel) + ' (' + qFmt + unitWord + ')' +
           '</button>'
         );
       });
@@ -5050,23 +5186,45 @@
       box.innerHTML = pills.join('');
     }
 
+    function getBoundJrTickerSymbol() {
+      const el = document.getElementById('jrTicker');
+      if (!el) return '';
+      const val = (el.value || '').trim();
+      const bSym = el.getAttribute('data-bound-symbol') || '';
+      const bVal = el.getAttribute('data-bound-value') || '';
+      if (val && bSym && bVal === val) return bSym;
+      return '';
+    }
+
+    function setBoundJrTickerSymbol(sym, displayVal) {
+      const el = document.getElementById('jrTicker');
+      if (!el) return;
+      el.setAttribute('data-bound-symbol', sym || '');
+      el.setAttribute('data-bound-value', displayVal || '');
+    }
+
     function pickJrHoldingChip(assetId, holdingIdx) {
       const acc = findAssetById(assetId);
       if (!acc || !Array.isArray(acc.holdings) || !acc.holdings[holdingIdx]) return;
       const h = acc.holdings[holdingIdx];
-      document.getElementById('jrTicker').value = h.name || h.symbol;
+      const disp = h.name || h.symbol;
+      const tickerEl = document.getElementById('jrTicker');
+      tickerEl.value = disp;
+      // Bind exact holding symbol (e.g. 'BAC') so submitting NEVER re-guesses from company name ("Bank of America Corp (BAC)")!
+      setBoundJrTickerSymbol(h.symbol, disp);
+
       const currEl = document.getElementById('jrCurrency');
       if (h.currency && ['KRW', 'USD', 'JPY', 'EUR'].indexOf(h.currency) !== -1) {
         currEl.value = h.currency;
       }
       const liveP = getLiveUnitPriceForHolding(h);
       const priceIn = document.getElementById('jrPrice');
-      if (priceIn && !priceIn.value && liveP > 0) {
+      if (priceIn && liveP > 0) {
         priceIn.value = liveP;
       }
       const avgIn = document.getElementById('jrAvgCost');
-      if (avgIn && (Number(h.avgCost) > 0 || liveP > 0)) {
-        avgIn.value = Number(h.avgCost) > 0 ? h.avgCost : (Number(h.unitPrice) || '');
+      if (avgIn) {
+        avgIn.value = Number(h.avgCost) > 0 ? h.avgCost : (liveP > 0 ? liveP : '');
       }
       recalcJournalPreview();
       document.getElementById('jrQty').focus();
@@ -5083,15 +5241,36 @@
 
     function findMatchingHoldingInAccount(holdingsArr, rawTickerText, explicitSymbol, cat) {
       if (!Array.isArray(holdingsArr) || !holdingsArr.length) return -1;
+      const directExplicit = String(explicitSymbol || '').trim().toUpperCase();
+      if (directExplicit) {
+        for (let i = 0; i < holdingsArr.length; i++) {
+          if (String(holdingsArr[i].symbol || '').toUpperCase() === directExplicit) return i;
+        }
+      }
+
+      const targetKey = normalizeSecuritySearchKey(rawTickerText);
+      if (targetKey) {
+        for (let i = 0; i < holdingsArr.length; i++) {
+          const h = holdingsArr[i];
+          if (normalizeSecuritySearchKey(h.name) === targetKey || normalizeSecuritySearchKey(h.symbol) === targetKey) {
+            return i;
+          }
+        }
+      }
+
+      const mkt = getMarketCodeForAssetCategory(cat);
+      const extracted = extractCanonicalTickerSymbol(explicitSymbol || rawTickerText, mkt);
+      if (extracted) {
+        for (let i = 0; i < holdingsArr.length; i++) {
+          if (String(holdingsArr[i].symbol || '').toUpperCase() === extracted.toUpperCase()) return i;
+        }
+      }
+
       const meta = resolveSecurityMetadata(explicitSymbol || rawTickerText, cat);
       const targetSym = String(meta.symbol || '').toUpperCase();
-      const targetKey = normalizeSecuritySearchKey(rawTickerText);
-
-      for (let i = 0; i < holdingsArr.length; i++) {
-        const h = holdingsArr[i];
-        if (String(h.symbol || '').toUpperCase() === targetSym) return i;
-        if (targetKey && (normalizeSecuritySearchKey(h.name) === targetKey || normalizeSecuritySearchKey(h.symbol) === targetKey)) {
-          return i;
+      if (targetSym) {
+        for (let i = 0; i < holdingsArr.length; i++) {
+          if (String(holdingsArr[i].symbol || '').toUpperCase() === targetSym) return i;
         }
       }
       return -1;
@@ -5154,7 +5333,7 @@
         ? Math.round(curCash + deltaCash)
         : Math.round((curCash + deltaCash) * 100) / 100;
 
-      const hIdx = tickerText ? findMatchingHoldingInAccount(acc.holdings, tickerText, '', acc.category) : -1;
+      const hIdx = tickerText ? findMatchingHoldingInAccount(acc.holdings, tickerText, getBoundJrTickerSymbol(), acc.category) : -1;
       const curQty = hIdx !== -1 ? Number(acc.holdings[hIdx].qty || 0) : 0;
       const afterQty = Math.max(0, Math.round((curQty + (isBuy ? qty : -qty)) * 1e8) / 1e8);
 
@@ -5231,10 +5410,15 @@
         const sortedM = Object.keys(nextHist).sort();
         const latestM = sortedM.length ? sortedM[sortedM.length - 1] : tradeMonth;
         const targetM = tradeMonth >= latestM ? tradeMonth : latestM;
+        const prevTargetRec = nextHist[targetM];
+        const carryBaseKrw = prevTargetRec && typeof prevTargetRec.openingKrw === 'number'
+          ? prevTargetRec.openingKrw
+          : (sortedM.length && nextHist[latestM] && typeof nextHist[latestM].krw === 'number' ? nextHist[latestM].krw : (Number(a.initialKrw) || bk.totalKrw));
         nextHist[targetM] = {
           amount: bk.totalKrw,
           currency: 'KRW',
-          krw: bk.totalKrw
+          krw: bk.totalKrw,
+          openingKrw: carryBaseKrw
         };
 
         return Object.assign({}, a, {
@@ -5269,10 +5453,17 @@
         if (oldEntry && !isDemoSampleId(oldEntry.id)) applyTradeBalanceEffect(oldEntry, -1);
       }
 
+      const boundSym = getBoundJrTickerSymbol();
       const currentLinkedAcc = findAssetById(assetId);
+      const matchedHoldingIdx = currentLinkedAcc
+        ? findMatchingHoldingInAccount(currentLinkedAcc.holdings, ticker, boundSym, currentLinkedAcc.category)
+        : -1;
+      const matchedHolding = (matchedHoldingIdx !== -1 && currentLinkedAcc && currentLinkedAcc.holdings)
+        ? currentLinkedAcc.holdings[matchedHoldingIdx]
+        : null;
+
       if (currentLinkedAcc && (side === '매도' || side === '분할매도')) {
-        const hIdx = findMatchingHoldingInAccount(currentLinkedAcc.holdings, ticker, '', currentLinkedAcc.category);
-        const availQty = hIdx !== -1 ? Number(currentLinkedAcc.holdings[hIdx].qty || 0) : 0;
+        const availQty = matchedHolding ? Number(matchedHolding.qty || 0) : 0;
         if (availQty + 1e-9 < qty) {
           if (oldEntry && !isDemoSampleId(oldEntry.id)) applyTradeBalanceEffect(oldEntry, 1);
           showToast('선택 계좌의 해당 종목 보유수량(' + availQty + ')보다 매도 수량(' + qty + ')이 많습니다.');
@@ -5280,9 +5471,17 @@
         }
       }
 
-      const resolvedMeta = currentLinkedAcc
-        ? resolveSecurityMetadata(ticker, currentLinkedAcc.category, document.getElementById('jrCurrency').value, price)
-        : null;
+      const resolvedMeta = matchedHolding
+        ? {
+            symbol: matchedHolding.symbol,
+            name: matchedHolding.name || matchedHolding.symbol,
+            market: matchedHolding.market || getMarketCodeForAssetCategory(currentLinkedAcc.category),
+            currency: matchedHolding.currency || document.getElementById('jrCurrency').value,
+            unitPrice: getLiveUnitPriceForHolding(matchedHolding) || price
+          }
+        : (currentLinkedAcc
+            ? resolveSecurityMetadata(boundSym || ticker, currentLinkedAcc.category, document.getElementById('jrCurrency').value, price)
+            : null);
 
       const entry = {
         id: editId || ('jr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
@@ -5338,6 +5537,7 @@
       document.getElementById('jrSide').value = item.side;
       document.getElementById('jrCurrency').value = item.currency;
       document.getElementById('jrTicker').value = item.ticker;
+      setBoundJrTickerSymbol(item.tickerSymbol || '', item.ticker || '');
       document.getElementById('jrPrice').value = item.price;
       document.getElementById('jrQty').value = item.qty;
       document.getElementById('jrAvgCost').value = item.avgCost || '';
@@ -5356,6 +5556,7 @@
       document.getElementById('jrEditId').value = '';
       document.getElementById('jrDate').value = getLocalTodayStr();
       document.getElementById('jrTicker').value = '';
+      setBoundJrTickerSymbol('', '');
       document.getElementById('jrPrice').value = '';
       document.getElementById('jrQty').value = '';
       document.getElementById('jrAvgCost').value = '';
@@ -6249,10 +6450,15 @@
           const sortedM = Object.keys(nextHist).sort();
           const latestM = sortedM.length ? sortedM[sortedM.length - 1] : (txMonth || state.selectedMonth || getLocalTodayStr().slice(0, 7));
           const targetM = (txMonth && txMonth >= latestM) ? txMonth : latestM;
+          const prevMultiRec = nextHist[targetM];
+          const multiOpening = prevMultiRec && typeof prevMultiRec.openingKrw === 'number'
+            ? prevMultiRec.openingKrw
+            : (sortedM.length && nextHist[latestM] && typeof nextHist[latestM].krw === 'number' ? nextHist[latestM].krw : (Number(a.initialKrw) || Math.round(assetToKrw(a))));
           nextHist[targetM] = {
             amount: bk.totalKrw,
             currency: 'KRW',
-            krw: bk.totalKrw
+            krw: bk.totalKrw,
+            openingKrw: multiOpening
           };
           return Object.assign({}, a, {
             cashBalance: nextCash,
@@ -6273,11 +6479,17 @@
         const sortedM = Object.keys(nextHist).sort();
         const latestM = sortedM.length ? sortedM[sortedM.length - 1] : (txMonth || state.selectedMonth || getLocalTodayStr().slice(0, 7));
         const targetM = (txMonth && txMonth >= latestM) ? txMonth : latestM;
+        const prevSimpleRec = nextHist[targetM];
+        const beforeTxKrw = Math.round(convertCurrencyToKrw(Number(a.amount || 0), a.currency || 'KRW', state.exchangeRates));
+        const simpleOpening = prevSimpleRec && typeof prevSimpleRec.openingKrw === 'number'
+          ? prevSimpleRec.openingKrw
+          : (sortedM.length && nextHist[latestM] && typeof nextHist[latestM].krw === 'number' ? nextHist[latestM].krw : (typeof a.initialKrw === 'number' ? a.initialKrw : beforeTxKrw));
 
         nextHist[targetM] = {
           amount: nextAmt,
           currency: a.currency || 'KRW',
-          krw: Math.round(convertCurrencyToKrw(nextAmt, a.currency || 'KRW', state.exchangeRates))
+          krw: Math.round(convertCurrencyToKrw(nextAmt, a.currency || 'KRW', state.exchangeRates)),
+          openingKrw: simpleOpening
         };
 
         return Object.assign({}, a, {
@@ -7320,10 +7532,16 @@
         state.assets = state.assets.map(function (a) {
           if (a.id !== editId) return a;
           const nextHist = Object.assign({}, a.history || {});
+          const newRecKrw = Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates));
+          const existingRec = nextHist[recMonth];
+          const editOpeningKrw = existingRec && typeof existingRec.openingKrw === 'number'
+            ? existingRec.openingKrw
+            : newRecKrw;
           nextHist[recMonth] = {
             amount: amount,
             currency: currency,
-            krw: Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates))
+            krw: newRecKrw,
+            openingKrw: editOpeningKrw
           };
           const sortedM = Object.keys(nextHist).sort();
           const latestM = sortedM[sortedM.length - 1];
@@ -7361,13 +7579,15 @@
           showToast(recMonth + ' 기준 자산·계좌 기록이 저장되었습니다.');
         }
       } else {
+        const initKrwVal = Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates));
+        const hasUnpricedHoldingAtCreate = Boolean(isMulti && cleanedHoldings.some(function (h) { return !(Number(h.unitPrice) > 0); }));
         const hist = {};
         hist[recMonth] = {
           amount: amount,
           currency: currency,
-          krw: Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates))
+          krw: initKrwVal,
+          openingKrw: initKrwVal
         };
-        const initKrwVal = Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates));
         state.assets.push({
           id: 'ast_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           owner: document.getElementById('assetOwner').value,
@@ -7380,6 +7600,7 @@
           currency: currency,
           amount: amount,
           initialKrw: initKrwVal,
+          openingNeedsInitialQuote: hasUnpricedHoldingAtCreate,
           sortOrder: state.assets.length,
           location: document.getElementById('assetLocation').value.trim(),
           history: hist,
@@ -7601,10 +7822,12 @@
       state.assets = state.assets.map(function (a) {
         if (a.id !== assetId) return a;
         const nextHist = Object.assign({}, a.history || {});
+        const snapKrw = Math.round(convertCurrencyToKrw(amt, isMulti ? 'KRW' : a.currency, state.exchangeRates));
         nextHist[m] = {
           amount: amt,
           currency: isMulti ? 'KRW' : a.currency,
-          krw: Math.round(convertCurrencyToKrw(amt, isMulti ? 'KRW' : a.currency, state.exchangeRates))
+          krw: snapKrw,
+          openingKrw: snapKrw
         };
         const sortedM = Object.keys(nextHist).sort();
         const latestRec = nextHist[sortedM[sortedM.length - 1]];
@@ -8339,6 +8562,7 @@
         // Always re-render immediately when cloud data changed (focused text inputs are individually protected!)
         if (beforeSig !== afterSig) {
           renderAll();
+          refreshAllPortfolioQuotes(false);
         } else {
           updateHeaderCloudIndicator();
         }
@@ -8557,7 +8781,21 @@
       const remoteTs = Number(incomingAsset.updatedAt) || 0;
       const newer = remoteTs >= localTs ? incomingAsset : existingAsset;
       const older = remoteTs >= localTs ? existingAsset : incomingAsset;
-      const mergedHist = Object.assign({}, older.history || {}, newer.history || {});
+      const mergedHist = {};
+      const allHistKeys = Object.keys(older.history || {}).concat(Object.keys(newer.history || {}));
+      allHistKeys.forEach(function (mk) {
+        const oRec = (older.history && older.history[mk]) || null;
+        const nRec = (newer.history && newer.history[mk]) || null;
+        if (oRec && nRec) {
+          mergedHist[mk] = Object.assign({}, oRec, nRec, {
+            openingKrw: typeof nRec.openingKrw === 'number'
+              ? nRec.openingKrw
+              : (typeof oRec.openingKrw === 'number' ? oRec.openingKrw : undefined)
+          });
+        } else {
+          mergedHist[mk] = Object.assign({}, nRec || oRec);
+        }
+      });
       return ensureAssetHistory(
         Object.assign({}, older, newer, { history: mergedHist, amount: newer.amount }),
         state.exchangeRates,
