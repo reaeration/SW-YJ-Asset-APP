@@ -844,7 +844,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-sm md:text-base font-bold text-slate-900">실시간 자동 클라우드 동기화</h2>
-                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.2 통합정합성검증</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.3 동기화복구·전종목지원</span>
                 <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
               </div>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">최초 1회 연결 주소 저장 → 클라우드 자동 업로드<br>동기화는 8초마다 자동 반영</p>
@@ -873,7 +873,7 @@
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">장부 업로드</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.2 통합정합성검증])</p>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.3 동기화복구·전종목지원])</p>
       </section>
     </div>
 
@@ -1024,7 +1024,52 @@
 
   <script>
     const STORAGE_KEY = 'family_asset_ledger_v2';
+    const REAL_BACKUP_STORAGE_KEY = 'family_asset_ledger_v2_real_backup';
+    const CLOUD_CONFIG_STORAGE_KEY = 'family_asset_cloud_config_v1';
     const PRECONFIGURED_DB_URL = '';
+    const PRECONFIGURED_DB_ROOM = '';
+    var state = null;
+
+    function loadPersistedCloudConfig() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && typeof parsed.url === 'string' && parsed.url.trim()) {
+            return {
+              url: parsed.url.trim(),
+              room: (typeof parsed.room === 'string' && parsed.room.trim()) ? parsed.room.trim() : (PRECONFIGURED_DB_ROOM || 'sw_yj_family'),
+              cloudAutoSync: typeof parsed.cloudAutoSync === 'boolean' ? parsed.cloudAutoSync : true
+            };
+          }
+        }
+      } catch (ignoreCfgErr) {}
+      if (PRECONFIGURED_DB_URL) {
+        return {
+          url: PRECONFIGURED_DB_URL,
+          room: PRECONFIGURED_DB_ROOM || 'sw_yj_family',
+          cloudAutoSync: true
+        };
+      }
+      return null;
+    }
+
+    function persistCloudConfigToVault(urlStr, roomStr, autoSyncFlag, allowExplicitClear) {
+      try {
+        const cleanUrl = String(urlStr || '').trim();
+        const cleanRoom = String(roomStr || 'sw_yj_family').trim() || 'sw_yj_family';
+        if (cleanUrl) {
+          localStorage.setItem(CLOUD_CONFIG_STORAGE_KEY, JSON.stringify({
+            url: cleanUrl,
+            room: cleanRoom,
+            cloudAutoSync: typeof autoSyncFlag === 'boolean' ? autoSyncFlag : true,
+            updatedAt: Date.now()
+          }));
+        } else if (allowExplicitClear) {
+          localStorage.removeItem(CLOUD_CONFIG_STORAGE_KEY);
+        }
+      } catch (ignoreVaultErr) {}
+    }
     const MKT_CACHE_KEY = 'family_asset_mkt_cache_v1';
     const FX_OPEN_ER_URL = 'https://open.er-api.com/v6/latest/USD';
     const FX_FRANKFURTER_BASE = 'https://api.frankfurter.dev/v1/';
@@ -1091,6 +1136,22 @@
       { symbol: 'PLTR', name: 'PLTR (팔란티어)', market: 'US', currency: 'USD', price: 74.20, aliases: ['pltr', '팔란티어', 'palantir'] },
       { symbol: 'AMD', name: 'AMD (AMD)', market: 'US', currency: 'USD', price: 142.80, aliases: ['amd'] },
       { symbol: 'BRK-B', name: 'BRK-B (버크셔 해서웨이 B)', market: 'US', currency: 'USD', price: 476.00, aliases: ['brk-b', 'brk.b', '버크셔', '버크셔해서웨이'] },
+      { symbol: 'BAC', name: 'Bank of America Corp (BAC)', market: 'US', currency: 'USD', price: 0, aliases: ['bac', 'boa', 'bankofamerica', '뱅크오브아메리카'] },
+      { symbol: 'PL', name: 'Planet Labs PBC (PL)', market: 'US', currency: 'USD', price: 0, aliases: ['pl', 'planetlabs', '플래닛랩스'] },
+      { symbol: 'IONQ', name: 'IonQ Inc (IONQ)', market: 'US', currency: 'USD', price: 0, aliases: ['ionq', '아이온큐'] },
+      { symbol: 'RKLB', name: 'Rocket Lab USA (RKLB)', market: 'US', currency: 'USD', price: 0, aliases: ['rklb', 'rocketlab', '로켓랩'] },
+      { symbol: 'ASTS', name: 'AST SpaceMobile (ASTS)', market: 'US', currency: 'USD', price: 0, aliases: ['asts', 'ast스페이스모바일'] },
+      { symbol: 'LUNR', name: 'Intuitive Machines (LUNR)', market: 'US', currency: 'USD', price: 0, aliases: ['lunr', '인튜이티브머신스'] },
+      { symbol: 'OKLO', name: 'Oklo Inc (OKLO)', market: 'US', currency: 'USD', price: 0, aliases: ['oklo', '오클로'] },
+      { symbol: 'SMR', name: 'NuScale Power (SMR)', market: 'US', currency: 'USD', price: 0, aliases: ['smr', 'nuscale', '뉴스케일파워'] },
+      { symbol: 'SOFI', name: 'SoFi Technologies (SOFI)', market: 'US', currency: 'USD', price: 0, aliases: ['sofi', '소파이'] },
+      { symbol: 'JOBY', name: 'Joby Aviation (JOBY)', market: 'US', currency: 'USD', price: 0, aliases: ['joby', '조비', '조비에비에이션'] },
+      { symbol: 'ACHR', name: 'Archer Aviation (ACHR)', market: 'US', currency: 'USD', price: 0, aliases: ['achr', '아처', '아처에비에이션'] },
+      { symbol: 'HIMS', name: 'Hims & Hers Health (HIMS)', market: 'US', currency: 'USD', price: 0, aliases: ['hims', '힘스앤허스'] },
+      { symbol: 'HOOD', name: 'Robinhood Markets (HOOD)', market: 'US', currency: 'USD', price: 0, aliases: ['hood', 'robinhood', '로빈후드'] },
+      { symbol: 'RDDT', name: 'Reddit Inc (RDDT)', market: 'US', currency: 'USD', price: 0, aliases: ['rddt', 'reddit', '레딧'] },
+      { symbol: 'COIN', name: 'Coinbase Global (COIN)', market: 'US', currency: 'USD', price: 0, aliases: ['coin', 'coinbase', '코인베이스'] },
+      { symbol: 'MSTR', name: 'Strategy Inc (MSTR)', market: 'US', currency: 'USD', price: 0, aliases: ['mstr', '마이크로스트래티지', '스트래티지'] },
 
       // Japan ETFs & Stocks (JPY)
       { symbol: '1306.T', name: 'NEXT FUNDS TOPIX ETF (1306)', market: 'JP', currency: 'JPY', price: 409.6, aliases: ['1306', '1306.t', 'topixetf', '토픽스etf'] },
@@ -1771,13 +1832,7 @@
           }
         }
       }
-      for (let i = 0; i < SECURITY_CATALOG.length; i++) {
-        const item = SECURITY_CATALOG[i];
-        if (preferredMarket && item.market !== preferredMarket) continue;
-        if (q.length >= 2 && normalizeSecuritySearchKey(item.name).indexOf(q) !== -1) {
-          return item;
-        }
-      }
+      // Never run substring .indexOf(q) on catalog display names — prevents 2-3 letter small/mid-cap tickers (e.g. PL, MS, SO, AM, ON) from ever hijacking into AAPL, MSFT, SOXL, AMZN, or TON!
       return null;
     }
 
@@ -1815,8 +1870,11 @@
 
     // Symmetrical canonical ticker extractor: handles "Bank of America Corp (BAC)", "BAC (Bank of America Corp)", "BAC", "삼성전자 (005930)", "NEXT FUNDS TOPIX ETF (1306)", "비트코인 (BTC)" without EVER mistaking the first word of an English company name ("Bank") for a ticker!
     function extractCanonicalTickerSymbol(rawInput, market) {
-      const trimmed = String(rawInput || '').trim();
-      if (!trimmed) return '';
+      const rawTrimmed = String(rawInput || '').trim();
+      if (!rawTrimmed) return '';
+      // Unwrap standalone outer parentheses like "(PL)" -> "PL", "(255220)" -> "255220", "(1306)" -> "1306"
+      const unwrappedOuter = rawTrimmed.match(/^\(\s*([^()]+?)\s*\)$/);
+      const trimmed = unwrappedOuter ? unwrappedOuter[1].trim() : rawTrimmed;
 
       if (market === 'KR') {
         return normalizeKrxCode(trimmed);
@@ -2341,7 +2399,18 @@
             const hadLegacyKsSuffix = hmkt === 'KR' && /\.(KS|KQ)$/i.test(rawSymUpper);
             // Detect pre-split poisoned catalog 1306.T = 3420 from v3.0
             const hadPoisoned1306 = hmkt === 'JP' && /^1306(\.T)?$/i.test(rawSymUpper) && Number(h.unitPrice) === 3420;
-            const cleanInput = hmkt === 'KR' ? (normalizeKrxCode(h.symbol || h.name) || h.symbol || h.name) : (h.symbol || h.name);
+            const parenSymFromName = h.name ? extractCanonicalTickerSymbol(h.name, hmkt) : '';
+            const symWasTruncatedWord = Boolean(
+              hmkt === 'US' &&
+              parenSymFromName &&
+              rawSymUpper &&
+              parenSymFromName !== rawSymUpper &&
+              String(h.name || '').trim().toUpperCase().indexOf(rawSymUpper + ' ') === 0
+            );
+            const preferredSymSource = symWasTruncatedWord ? parenSymFromName : (h.symbol || h.name);
+            const cleanInput = hmkt === 'KR'
+              ? (normalizeKrxCode(h.symbol || h.name) || h.symbol || h.name)
+              : preferredSymSource;
             const safeFallback = (hadLegacyKsSuffix || hadPoisoned1306) ? 0 : h.unitPrice;
             const meta = resolveSecurityMetadata(cleanInput, hmkt, h.currency, safeFallback);
             const verifiedLivePrice = (liveSecurityMeta[meta.symbol] && liveSecurityMeta[meta.symbol].verified)
@@ -2490,7 +2559,12 @@
         merged.goals = base.goals;
       }
       merged.assets = (merged.assets || []).map(function (a) {
-        return ensureAssetHistory(a, merged.exchangeRates, merged.selectedMonth || '2026-11');
+        try {
+          return ensureAssetHistory(a, merged.exchangeRates, merged.selectedMonth || '2026-12');
+        } catch (assetMigErr) {
+          console.warn('[migrateLoadedState asset fallback]', assetMigErr);
+          return a;
+        }
       });
       merged.transactions = (merged.transactions || []).map(function (t) {
         const mappedCat = t.type === 'expense' ? mapLegacyExpenseCategory(t.category, t.merchant) : t.category;
@@ -2514,15 +2588,27 @@
       if (!merged.deletedIds || typeof merged.deletedIds !== 'object') merged.deletedIds = {};
       if (!Array.isArray(merged.assetCategoryOrder)) merged.assetCategoryOrder = ASSET_CATEGORIES.slice();
       if (typeof merged.assetOrderUpdatedAt !== 'number') merged.assetOrderUpdatedAt = 0;
-      if (!merged.cloudConfig) {
-        merged.cloudConfig = { url: PRECONFIGURED_DB_URL || '', room: 'sw_yj_family' };
-      } else if (!merged.cloudConfig.url && PRECONFIGURED_DB_URL) {
-        merged.cloudConfig.url = PRECONFIGURED_DB_URL;
+      const savedCloudVault = loadPersistedCloudConfig();
+      if (!merged.cloudConfig || typeof merged.cloudConfig !== 'object') {
+        merged.cloudConfig = {
+          url: (savedCloudVault && savedCloudVault.url) || PRECONFIGURED_DB_URL || '',
+          room: (savedCloudVault && savedCloudVault.room) || PRECONFIGURED_DB_ROOM || 'sw_yj_family'
+        };
+      } else {
+        if (!merged.cloudConfig.url && savedCloudVault && savedCloudVault.url) {
+          merged.cloudConfig.url = savedCloudVault.url;
+        }
+        if ((!merged.cloudConfig.room || merged.cloudConfig.room === 'sw_yj_family') && savedCloudVault && savedCloudVault.room) {
+          merged.cloudConfig.room = savedCloudVault.room;
+        }
+      }
+      if (savedCloudVault && typeof parsed.cloudAutoSync !== 'boolean' && typeof savedCloudVault.cloudAutoSync === 'boolean') {
+        merged.cloudAutoSync = savedCloudVault.cloudAutoSync;
       }
       return merged;
     }
 
-    let state = loadState();
+    state = loadState();
     let parsedSmsDrafts = [];
     let pendingConfirm = null;
     let doughnutChartInstance = null;
@@ -2540,26 +2626,45 @@
     let cloudLiveStatus = 'idle'; // 'idle' | 'syncing' | 'synced' | 'offline'
 
     function loadState() {
-      try {
-        const rawV2 = localStorage.getItem(STORAGE_KEY);
-        if (rawV2) {
-          const parsed = JSON.parse(rawV2);
-          if (parsed && Array.isArray(parsed.assets)) return migrateLoadedState(parsed);
+      const candidateKeys = [STORAGE_KEY, REAL_BACKUP_STORAGE_KEY, 'family_asset_ledger_v1'];
+      let demoCandidate = null;
+      for (let i = 0; i < candidateKeys.length; i++) {
+        try {
+          const raw = localStorage.getItem(candidateKeys[i]);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.assets)) {
+            const migrated = migrateLoadedState(parsed);
+            if (migrated.isDemoMode === false) {
+              return migrated;
+            }
+            if (!demoCandidate) demoCandidate = migrated;
+          }
+        } catch (e) {
+          console.warn('[loadState key recovery]', candidateKeys[i], e);
         }
-        const rawV1 = localStorage.getItem('family_asset_ledger_v1');
-        if (rawV1) {
-          const parsedV1 = JSON.parse(rawV1);
-          if (parsedV1 && Array.isArray(parsedV1.assets)) return migrateLoadedState(parsedV1);
-        }
-      } catch (e) {
-        // Ignore storage restrictions
       }
-      return createDemoState();
+      if (demoCandidate) return demoCandidate;
+      const freshDemo = createDemoState();
+      const savedVault = loadPersistedCloudConfig();
+      if (savedVault && savedVault.url) {
+        freshDemo.cloudConfig = { url: savedVault.url, room: savedVault.room || 'sw_yj_family' };
+        if (typeof savedVault.cloudAutoSync === 'boolean') freshDemo.cloudAutoSync = savedVault.cloudAutoSync;
+      }
+      return freshDemo;
     }
 
     function saveState(shouldSyncCloud) {
+      if (!state) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        if (state.isDemoMode === false) {
+          localStorage.setItem(REAL_BACKUP_STORAGE_KEY, serialized);
+        }
+        if (state.cloudConfig && state.cloudConfig.url) {
+          persistCloudConfigToVault(state.cloudConfig.url, state.cloudConfig.room, state.cloudAutoSync, false);
+        }
       } catch (e) {
         // Ignore storage restrictions
       }
@@ -2916,10 +3021,13 @@
       return ageSec < (limitDays * 86400);
     }
 
-    // Search Naver Finance Autocomplete (resolves Korean stock/ETF names, 6-digit codes, US tickers, and JP codes!)
+    // Search Naver Finance Autocomplete with STRICT exact-ticker priority & anti-hijack protection for small/mid-caps (e.g. PL -> Planet Labs, NEVER PLTR or AAPL!)
     async function searchNaverStockAutoComplete(queryText, targetMarket) {
-      const q = String(queryText || '').trim();
+      const rawQ = String(queryText || '').trim();
+      const unwrapped = rawQ.match(/^\(\s*([^()]+?)\s*\)$/);
+      const q = (unwrapped ? unwrapped[1] : rawQ).trim();
       if (!q) return null;
+
       const url = 'https://m.stock.naver.com/front-api/search/autoComplete?query=' +
         encodeURIComponent(q) + '&target=stock,index,etf';
       const json = await fetchJsonViaFastRelay(url, 7000, function (d) {
@@ -2930,6 +3038,13 @@
         : (json && Array.isArray(json.items) ? json.items : []);
       if (!items.length) return null;
 
+      const qUpper = q.toUpperCase().replace(/\.T$/i, '');
+      const qNorm = normalizeSecuritySearchKey(q);
+      const isExplicitUsTicker = targetMarket === 'US' && /^[A-Za-z]{1,5}(?:[.-][A-Za-z])?$/.test(q);
+      const isExplicitKrCode = targetMarket === 'KR' && /^([0-9]{4}[0-9A-Za-z]{2}|\d{6})$/.test(q);
+      const isExplicitJpCode = targetMarket === 'JP' && /^\d{4}[A-Za-z]?(?:\.T)?$/i.test(q);
+
+      const candidates = [];
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
         if (!it) continue;
@@ -2942,16 +3057,43 @@
         const isJpn = nation === 'JPN' || /(도쿄|일본|TSE)/i.test(typeName) || /\.T$/i.test(String(it.reutersCode || ''));
 
         if (targetMarket === 'KR' && isKor && it.code) {
-          return { code: String(it.code).toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || '', typeName: typeName, isEtf: isEtfPath };
-        }
-        if (targetMarket === 'US' && isUsa && (it.reutersCode || it.code)) {
-          return { code: String(it.code || it.reutersCode).toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || it.code, typeName: typeName, isEtf: isEtfPath };
-        }
-        if (targetMarket === 'JP' && isJpn && (it.reutersCode || it.code)) {
-          return { code: String(it.code || '').toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || (it.code + '.T'), typeName: typeName, isEtf: isEtfPath };
+          candidates.push({ code: String(it.code).toUpperCase(), name: it.name || it.code, reutersCode: it.reutersCode || '', typeName: typeName, isEtf: isEtfPath });
+        } else if (targetMarket === 'US' && isUsa && (it.reutersCode || it.code)) {
+          const baseCode = String(it.code || String(it.reutersCode || '').split('.')[0]).toUpperCase();
+          candidates.push({ code: baseCode, name: it.name || baseCode, reutersCode: it.reutersCode || it.code, typeName: typeName, isEtf: isEtfPath });
+        } else if (targetMarket === 'JP' && isJpn && (it.reutersCode || it.code)) {
+          const jpBase = String(it.code || String(it.reutersCode || '').replace(/\.T$/i, '')).toUpperCase();
+          candidates.push({ code: jpBase, name: it.name || jpBase, reutersCode: it.reutersCode || (jpBase + '.T'), typeName: typeName, isEtf: isEtfPath });
         }
       }
-      return null;
+      if (!candidates.length) return null;
+
+      // Priority 1: Exact ticker/code match across ALL candidates (guarantees PL -> PL.N Planet Labs even if PLTR/AAPL rank higher!)
+      const qAltDot = qUpper.replace('-', '.');
+      const qAltDash = qUpper.replace('.', '-');
+      for (let i = 0; i < candidates.length; i++) {
+        const c = candidates[i];
+        const cUpper = c.code.toUpperCase();
+        const rBase = String(c.reutersCode || '').split('.')[0].toUpperCase();
+        if (cUpper === qUpper || cUpper === qAltDot || cUpper === qAltDash || rBase === qUpper || rBase === qAltDot) {
+          return c;
+        }
+      }
+
+      // Guard: If user explicitly typed a ticker/code (like PL, IONQ, RKLB, 255220, 1306), NEVER substitute a different ticker from fuzzy autocomplete!
+      if (isExplicitUsTicker || isExplicitKrCode || isExplicitJpCode) {
+        return null;
+      }
+
+      // Priority 2: Exact normalized company name match
+      for (let i = 0; i < candidates.length; i++) {
+        if (normalizeSecuritySearchKey(candidates[i].name) === qNorm) {
+          return candidates[i];
+        }
+      }
+
+      // Priority 3: Best prefix/top match for Korean or multi-word company name search
+      return candidates[0];
     }
 
     // Batch-fetch Korean KRX stocks & ETFs (KOSPI + KOSDAQ + KONEX + ETF + ETN, including trading-halted stocks like 002410!)
@@ -3144,20 +3286,92 @@
         }
       }
 
-      // Tier 2 Failover: Naver Finance AutoComplete + Naver Worldstock Realtime API (both /etf/ and /stock/ paths!)
+      // Tier 2: Direct Naver Worldstock Multi-Exchange Batch Probe for US NYSE (.N), NASDAQ (.O), AMEX (.A), and NYSE Arca ETF (.P)
+      // Directly resolves US small/mid/micro-cap tickers (e.g. PL -> PL.N, RKLB -> RKLB.O, BBAI -> BBAI.N/A) without depending on autocomplete popularity order!
+      if (mkt === 'US' && /^[A-Z]{1,5}(?:[.-][A-Z])?$/.test(yahooSym)) {
+        const dotBase = yahooSym.replace('-', '.');
+        const compactClassSym = yahooSym.replace(/^([A-Z]+)[.-]([A-Z])$/, function (_, p1, p2) { return p1 + p2.toLowerCase(); });
+        const stockBatch = [dotBase + '.N', dotBase + '.O', dotBase + '.A'];
+        if (compactClassSym !== dotBase) stockBatch.push(compactClassSym + '.N', compactClassSym + '.O');
+        const etfBatch = [dotBase + '.P', dotBase + '.O', dotBase + '.N', dotBase + '.A', dotBase + '.Z'];
+        const probeUrls = [
+          'https://polling.finance.naver.com/api/realtime/worldstock/stock/' + stockBatch.join(','),
+          'https://polling.finance.naver.com/api/realtime/worldstock/etf/' + etfBatch.join(',')
+        ];
+        for (let pi = 0; pi < probeUrls.length; pi++) {
+          const pJson = await fetchJsonViaFastRelay(probeUrls[pi], 7000, function (d) {
+            const arr = (d && Array.isArray(d.datas)) ? d.datas : (d && d.result && Array.isArray(d.result.datas) ? d.result.datas : []);
+            return arr.length > 0;
+          });
+          const pRows = (pJson && Array.isArray(pJson.datas))
+            ? pJson.datas
+            : (pJson && pJson.result && Array.isArray(pJson.result.datas) ? pJson.result.datas : []);
+          for (let ri = 0; ri < pRows.length; ri++) {
+            const row = pRows[ri];
+            if (!row) continue;
+            const rowSym = String(row.symbolCode || '').trim().toUpperCase().replace('.', '-');
+            const rowReutersBase = String(row.reutersCode || '').split('.')[0].trim().toUpperCase();
+            const rowPrice = parseFormattedPriceNumber(row.closePrice);
+            if (rowPrice > 0 && (rowSym === yahooSym || rowReutersBase === yahooSym.replace('-', '') || rowSym === dotBase)) {
+              const rowName = String(row.stockNameEng || row.stockName || '').trim();
+              recordVerifiedSecurityQuote(yahooSym, rowPrice, rowName, '미국증시 실시간', 'USD');
+              return rowPrice;
+            }
+          }
+        }
+      }
+
+      // Tier 3 Failover: Exact-safe Naver Finance AutoComplete + Naver Worldstock Realtime API
       const acWorld = await searchNaverStockAutoComplete(raw.replace(/\.T$/i, ''), mkt);
       if (acWorld && acWorld.reutersCode) {
         const wQuote = await fetchNaverWorldstockQuoteByReuters(acWorld.reutersCode, Boolean(acWorld.isEtf));
         if (wQuote && wQuote.price > 0) {
           const canonSym = mkt === 'JP'
             ? ((acWorld.code || raw.replace(/\.T$/i, '')).toUpperCase() + '.T')
-            : String(wQuote.symbolCode || acWorld.code || yahooSym).toUpperCase();
+            : String(wQuote.symbolCode || acWorld.code || yahooSym).toUpperCase().replace('.', '-');
           const wName = String(wQuote.name || acWorld.name || '').trim();
           recordVerifiedSecurityQuote(canonSym, wQuote.price, wName, (mkt === 'JP' ? '도쿄거래소 실시간' : '미국증시 실시간'), expectedCurr);
-          if (yahooSym && yahooSym !== canonSym) {
+          if (yahooSym && yahooSym !== canonSym && !/\s/.test(raw)) {
             recordVerifiedSecurityQuote(yahooSym, wQuote.price, wName, (mkt === 'JP' ? '도쿄거래소 실시간' : '미국증시 실시간'), expectedCurr);
           }
           return wQuote.price;
+        }
+      }
+
+      // Tier 4 Failover: Yahoo Finance Global Search API (covers 10,000+ US/JP small, mid & micro-cap tickers and English company names)
+      const ySearchUrl = 'https://query2.finance.yahoo.com/v1/finance/search?q=' +
+        encodeURIComponent(raw.replace(/^\(\s*|\s*\)$/g, '')) + '&quotesCount=10&newsCount=0';
+      const ySearchJson = await fetchJsonViaFastRelay(ySearchUrl, 7000, function (d) {
+        return Boolean(d && Array.isArray(d.quotes));
+      });
+      if (ySearchJson && Array.isArray(ySearchJson.quotes) && ySearchJson.quotes.length > 0) {
+        const isExplicitTickerQuery = mkt === 'US'
+          ? /^[A-Z]{1,5}(?:[.-][A-Z])?$/.test(yahooSym)
+          : /^\d{4}[A-Z]?\.T$/i.test(yahooSym);
+        let pickedQuote = null;
+        for (let qi = 0; qi < ySearchJson.quotes.length; qi++) {
+          const qt = ySearchJson.quotes[qi];
+          if (!qt || !qt.symbol) continue;
+          const qSym = String(qt.symbol).toUpperCase();
+          if (mkt === 'JP' && !/\.T$/i.test(qSym)) continue;
+          if (mkt === 'US' && /\.[A-Z]+$/i.test(qSym)) continue;
+          if (qSym === yahooSym) {
+            pickedQuote = qt;
+            break;
+          }
+          if (!isExplicitTickerQuery && !pickedQuote && (qt.quoteType === 'EQUITY' || qt.quoteType === 'ETF')) {
+            pickedQuote = qt;
+          }
+        }
+        if (pickedQuote && pickedQuote.symbol) {
+          const targetSym = String(pickedQuote.symbol).toUpperCase();
+          const yChart2 = await fetchYahooChartViaRelay(targetSym, '1d', '5d');
+          if (yChart2 && yChart2.meta && Number(yChart2.meta.regularMarketPrice) > 0) {
+            const p2 = Number(yChart2.meta.regularMarketPrice);
+            const nm2 = String(yChart2.meta.shortName || pickedQuote.shortname || pickedQuote.longname || '').trim();
+            recordVerifiedSecurityQuote(targetSym, p2, nm2, (mkt === 'JP' ? '도쿄거래소 실시간' : '미국증시 실시간'), expectedCurr);
+            return p2;
+          }
         }
       }
 
@@ -7073,7 +7287,7 @@
           meta.symbol = normalizeKrxCode(ac.code) || ac.code;
           meta.name = formatStockDisplayName(ac.name, meta.symbol);
         }
-      } else if ((mkt === 'US' || mkt === 'JP') && /[가-힣]/.test(querySnapshot)) {
+      } else if ((mkt === 'US' || mkt === 'JP') && (/[가-힣]/.test(querySnapshot) || !extractCanonicalTickerSymbol(querySnapshot, mkt))) {
         const acFor = await searchNaverStockAutoComplete(querySnapshot, mkt);
         if (acFor && (acFor.code || acFor.reutersCode)) {
           meta.symbol = mkt === 'JP'
@@ -7190,7 +7404,7 @@
                 targetRef.symbol = normalizeKrxCode(ac.code) || ac.code;
                 targetRef.name = formatStockDisplayName(ac.name, targetRef.symbol);
               }
-            } else if ((meta.market === 'US' || meta.market === 'JP') && /[가-힣]/.test(rawText)) {
+            } else if ((meta.market === 'US' || meta.market === 'JP') && (/[가-힣]/.test(rawText) || !extractCanonicalTickerSymbol(rawText, meta.market))) {
               const acFor = await searchNaverStockAutoComplete(rawText, meta.market);
               if (acFor && (acFor.code || acFor.reutersCode)) {
                 targetRef.symbol = meta.market === 'JP'
@@ -8327,6 +8541,9 @@
     function toggleCloudAutoSync() {
       const checked = document.getElementById('cloudAutoSyncToggle').checked;
       state.cloudAutoSync = checked;
+      if (state.cloudConfig && state.cloudConfig.url) {
+        persistCloudConfigToVault(state.cloudConfig.url, state.cloudConfig.room, checked, false);
+      }
       saveState(false);
       renderAll();
       if (checked) {
@@ -8387,6 +8604,7 @@
       }
 
       state.cloudConfig = { url: cleaned, room: room || 'sw_yj_family' };
+      persistCloudConfigToVault(cleaned, state.cloudConfig.room, state.cloudAutoSync, !cleaned);
       document.getElementById('firebaseUrlInput').value = cleaned;
       saveState(false);
       renderAll();
@@ -8534,6 +8752,7 @@
         }
 
         const beforeSig = JSON.stringify({
+          dm: state.isDemoMode,
           a: state.assets,
           t: state.transactions,
           g: state.goals,
@@ -8547,6 +8766,7 @@
         mergeOrReplacePayload(data, 'merge', true);
 
         const afterSig = JSON.stringify({
+          dm: state.isDemoMode,
           a: state.assets,
           t: state.transactions,
           g: state.goals,
@@ -8719,15 +8939,19 @@
     function downloadStandaloneHtml() {
       saveCloudSettings(true);
       const dbUrl = (state.cloudConfig && state.cloudConfig.url) || '';
-      fetchStandaloneSourceAndDownload(dbUrl);
+      const dbRoom = (state.cloudConfig && state.cloudConfig.room) || '';
+      fetchStandaloneSourceAndDownload(dbUrl, dbRoom);
     }
 
-    function fetchStandaloneSourceAndDownload(dbUrl) {
+    function fetchStandaloneSourceAndDownload(dbUrl, dbRoom) {
       const clone = document.documentElement.cloneNode(true);
       clone.querySelectorAll('canvas').forEach(function (c) {
         c.removeAttribute('width');
         c.removeAttribute('height');
         c.removeAttribute('style');
+      });
+      clone.querySelectorAll('script[src*="allorigins"], script[src*="corsfix"]').forEach(function (s) {
+        s.remove();
       });
       const toastClone = clone.querySelector('#toastBox');
       if (toastClone) toastClone.classList.add('hidden');
@@ -8736,6 +8960,12 @@
         htmlSource = htmlSource.replace(
           /const PRECONFIGURED_DB_URL = '[^']*';/,
           "const PRECONFIGURED_DB_URL = '" + dbUrl.replace(/'/g, '') + "';"
+        );
+      }
+      if (dbRoom) {
+        htmlSource = htmlSource.replace(
+          /const PRECONFIGURED_DB_ROOM = '[^']*';/,
+          "const PRECONFIGURED_DB_ROOM = '" + dbRoom.replace(/'/g, '') + "';"
         );
       }
       const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
@@ -8991,6 +9221,19 @@
         if (state.cloudAutoSync !== false) {
           autoPullFromCloud(false);
         }
+      });
+
+      window.addEventListener('pagehide', function () {
+        try {
+          if (state && !state.isDemoMode) {
+            const snap = JSON.stringify(state);
+            localStorage.setItem(STORAGE_KEY, snap);
+            localStorage.setItem(REAL_BACKUP_STORAGE_KEY, snap);
+          }
+          if (state && state.cloudConfig && state.cloudConfig.url) {
+            persistCloudConfigToVault(state.cloudConfig.url, state.cloudConfig.room, state.cloudAutoSync, false);
+          }
+        } catch (ignoreHideErr) {}
       });
 
       // Pre-refresh latest account balances when user starts typing a transaction on phone or laptop
