@@ -108,18 +108,32 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-4 mt-5 pt-4 border-t border-white/10">
-          <div>
-            <p id="kpiExpenseLabel" class="text-xs text-slate-300">이번 달 지출액</p>
-            <p id="kpiMonthlyExpense" class="text-sm md:text-base font-bold text-amber-300 mt-0.5">0원</p>
-          </div>
-          <div id="kpiMonthlyNetWrap" class="relative cursor-pointer select-none" onmouseenter="showNetWorthGainPopover()" onmouseleave="scheduleHideNetWorthGainPopover()" onclick="toggleNetWorthGainPopover(event)">
-            <div class="inline-flex items-center gap-1">
-              <p id="kpiMonthLabel" class="text-xs text-slate-300 underline decoration-dotted decoration-sky-300/70 underline-offset-4">이번 달 순자산 증가액</p>
-              <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white/15 text-[9.5px] font-bold text-sky-200" title="마우스오버 또는 터치 시 산출 근거 표시">i</span>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-3.5 mt-5 pt-4 border-t border-white/10">
+          <div class="flex flex-col justify-start min-w-0">
+            <div class="flex items-center gap-1 h-4 leading-4">
+              <p id="kpiEarnedLabel" class="text-xs leading-4 text-slate-300 whitespace-nowrap">이번 달 근로소득액</p>
             </div>
-            <p id="kpiMonthlyNet" class="text-sm md:text-base font-bold text-emerald-300 mt-0.5">0원</p>
-            <div id="netWorthGainPopover" onmouseenter="cancelHideNetWorthGainPopover()" onmouseleave="scheduleHideNetWorthGainPopover()" onclick="event.stopPropagation()" class="hidden absolute right-0 sm:left-0 top-full mt-2 z-30 w-72 sm:w-80 rounded-2xl bg-slate-950/95 backdrop-blur border border-sky-400/30 p-3.5 shadow-2xl text-left text-xs text-slate-100 space-y-2"></div>
+            <p id="kpiMonthlyEarned" class="text-sm md:text-base font-bold leading-6 text-sky-300 mt-1 whitespace-nowrap truncate">0원</p>
+          </div>
+          <div class="flex flex-col justify-start min-w-0">
+            <div class="flex items-center gap-1 h-4 leading-4">
+              <p id="kpiSavingsLabel" class="text-xs leading-4 text-slate-300 whitespace-nowrap">이번 달 적금액</p>
+            </div>
+            <p id="kpiMonthlySavings" class="text-sm md:text-base font-bold leading-6 text-cyan-300 mt-1 whitespace-nowrap truncate">0원</p>
+          </div>
+          <div class="flex flex-col justify-start min-w-0">
+            <div class="flex items-center gap-1 h-4 leading-4">
+              <p id="kpiExpenseLabel" class="text-xs leading-4 text-slate-300 whitespace-nowrap">이번 달 지출액</p>
+            </div>
+            <p id="kpiMonthlyExpense" class="text-sm md:text-base font-bold leading-6 text-amber-300 mt-1 whitespace-nowrap truncate">0원</p>
+          </div>
+          <div id="kpiHouseholdSurplusWrap" class="relative flex flex-col justify-start min-w-0 cursor-pointer select-none" onmouseenter="showHouseholdSurplusPopover()" onmouseleave="scheduleHideHouseholdSurplusPopover()" onclick="toggleHouseholdSurplusPopover(event)">
+            <div class="flex items-center gap-1 h-4 leading-4">
+              <p id="kpiSurplusLabel" class="text-xs leading-4 text-slate-300 underline decoration-dotted decoration-sky-300/70 underline-offset-4 whitespace-nowrap">이번 달 가계 흑자액</p>
+              <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white/15 text-[9.5px] font-bold text-sky-200 shrink-0" title="마우스오버 또는 터치 시 가계 흑자액 산출 근거 표시">i</span>
+            </div>
+            <p id="kpiMonthlyHouseholdSurplus" class="text-sm md:text-base font-bold leading-6 text-emerald-300 mt-1 whitespace-nowrap truncate">0원</p>
+            <div id="householdSurplusPopover" onmouseenter="cancelHideHouseholdSurplusPopover()" onmouseleave="scheduleHideHouseholdSurplusPopover()" onclick="event.stopPropagation()" class="hidden absolute right-0 top-full mt-2 z-30 w-72 rounded-2xl bg-slate-950/95 backdrop-blur border border-sky-400/30 p-3.5 shadow-2xl text-left text-xs text-slate-100 space-y-2"></div>
           </div>
         </div>
       </section>
@@ -348,6 +362,49 @@
     <!-- TAB 3: ASSET MANAGEMENT                    -->
     <!-- ========================================== -->
     <div id="view-assets" class="hidden space-y-5">
+
+      <!-- Asset & Investment Performance Summary Banner (Moved from Dashboard so investment fluctuations stay separate from household cashflow!) -->
+      <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-2xl p-4 md:p-5 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-[11px] font-bold">투자 · 자산 성적표</span>
+            <h2 id="assetTabPerfTitle" class="text-xs md:text-sm font-bold text-slate-100">실시간 자산 · 투자 평가 요약</h2>
+          </div>
+          <span class="text-[11px] text-slate-300">주가·코인·환율 실시간 변동 반영</span>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-3.5 pt-3.5">
+          <div id="kpiMonthlyNetWrap" class="relative flex flex-col justify-start min-w-0 cursor-pointer select-none" onmouseenter="showNetWorthGainPopover()" onmouseleave="scheduleHideNetWorthGainPopover()" onclick="toggleNetWorthGainPopover(event)">
+            <div class="flex items-center gap-1 h-4 leading-4">
+              <p id="kpiMonthLabel" class="text-xs leading-4 text-sky-200 font-semibold underline decoration-dotted decoration-sky-300/80 underline-offset-4 whitespace-nowrap">이번 달 순자산 증가액</p>
+              <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white/15 text-[9.5px] font-bold text-sky-200 shrink-0" title="마우스오버 또는 터치 시 계좌별 증감 근거 표시">i</span>
+              <button type="button" id="toggleNetGainHideBtn" onclick="toggleDeviceHideNetWorthGain(event)" class="inline-flex items-center justify-center w-4 h-4 rounded-full hover:bg-white/15 text-slate-300 hover:text-white transition shrink-0" title="이 기기에서만 순자산 증가액 숨기기/보이기">
+                <i id="toggleNetGainHideIcon" data-lucide="eye" class="w-3 h-3"></i>
+              </button>
+            </div>
+            <p id="kpiMonthlyNet" class="text-sm md:text-base font-extrabold leading-6 text-emerald-300 mt-1 whitespace-nowrap truncate">0원</p>
+            <div id="netWorthGainPopover" onmouseenter="cancelHideNetWorthGainPopover()" onmouseleave="scheduleHideNetWorthGainPopover()" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-2 z-30 w-72 sm:w-80 rounded-2xl bg-slate-950/95 backdrop-blur border border-sky-400/30 p-3.5 shadow-2xl text-left text-xs text-slate-100 space-y-2"></div>
+          </div>
+          <div class="flex flex-col justify-start min-w-0">
+            <div class="flex items-center gap-1 h-4 leading-4">
+              <p class="text-xs leading-4 text-slate-300 whitespace-nowrap">월초(등록) 기준 순자산</p>
+            </div>
+            <p id="assetTabStartNetWorth" class="text-sm md:text-base font-bold leading-6 text-slate-200 mt-1 whitespace-nowrap truncate">0원</p>
+          </div>
+          <div class="flex flex-col justify-start min-w-0">
+            <div class="flex items-center gap-1 h-4 leading-4">
+              <p class="text-xs leading-4 text-slate-300 whitespace-nowrap">현재 실시간 순자산</p>
+            </div>
+            <p id="assetTabCurrentNetWorth" class="text-sm md:text-base font-bold leading-6 text-white mt-1 whitespace-nowrap truncate">0원</p>
+          </div>
+          <div class="flex flex-col justify-start min-w-0">
+            <div class="flex items-center gap-1 h-4 leading-4">
+              <p class="text-xs leading-4 text-slate-300 whitespace-nowrap">총 자산 / 대출·부채</p>
+            </div>
+            <p id="assetTabGrossDebtSummary" class="text-xs md:text-sm font-bold leading-6 text-indigo-200 mt-1 whitespace-nowrap truncate">0원 / 0원</p>
+          </div>
+        </div>
+      </section>
 
       <!-- 3-Currency Live Exchange Rate Bar -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-3">
@@ -848,7 +905,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-sm md:text-base font-bold text-slate-900">실시간 자동 클라우드 동기화</h2>
-                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.4 아이콘·연금·매매일지개선</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.6 살림·투자성적표분리</span>
                 <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
               </div>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">최초 1회 연결 주소 저장 → 클라우드 자동 업로드<br>동기화는 8초마다 자동 반영</p>
@@ -877,7 +934,7 @@
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">장부 업로드</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.4 아이콘·연금·매매일지개선])</p>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.6 살림·투자성적표분리])</p>
       </section>
 
       <!-- Home Screen Icon & App Name Customizer -->
@@ -1055,6 +1112,7 @@
     const REAL_BACKUP_STORAGE_KEY = 'family_asset_ledger_v2_real_backup';
     const CLOUD_CONFIG_STORAGE_KEY = 'family_asset_cloud_config_v1';
     const APP_TITLE_STORAGE_KEY = 'family_asset_custom_app_title_v1';
+    const HIDE_NET_GAIN_STORAGE_KEY = 'family_asset_hide_net_gain_v1';
     const PRECONFIGURED_DB_URL = '';
     const PRECONFIGURED_DB_ROOM = '';
     const PRECONFIGURED_APP_TITLE = '';
@@ -1365,8 +1423,8 @@
     ];
     const PAYMENT_WITHDRAW_CATEGORIES = ['입출금통장', '충전 페이류'];
     const RECONCILE_DEFAULT_CATEGORIES = ['입출금통장', '충전 페이류', '현금', '예금&적금'];
-    const INCOME_CATEGORIES = ['급여·상여', '배당·이자·스테이킹', '부수입·용돈', '정산·환급', '기타'];
-    const TRANSFER_CATEGORIES = ['부부·생활비 송금', '저축·투자계좌 이체', '모임통장·회비', '경조사·용돈 송금', '더치페이·정산', '기타'];
+    const INCOME_CATEGORIES = ['급여·상여', '부수입', '배당·이자', '기타'];
+    const TRANSFER_CATEGORIES = ['부부 간 송금', '저축관련 이체', '투자계좌 이체', '모임통장·회비', '현금결제·정산', '기타'];
 
     // Exact ordered asset categories requested by user
     const ASSET_CATEGORIES = [
@@ -1843,6 +1901,36 @@
         return /(식당|배달|스타벅스|카페|외식)/.test(m) ? '외식비' : '문화생활 · 여행';
       }
       return '기타';
+    }
+
+    function mapLegacyTransactionCategory(tx) {
+      if (!tx || typeof tx !== 'object') return '기타';
+      const cat = String(tx.category || '').trim();
+      if (tx.type === 'expense') {
+        return mapLegacyExpenseCategory(cat, tx.merchant);
+      }
+      if (tx.type === 'income') {
+        if (INCOME_CATEGORIES.indexOf(cat) !== -1) return cat;
+        if (cat === '부수입·용돈') return '부수입';
+        if (cat === '배당·이자·스테이킹') return '배당·이자';
+        if (cat === '정산·환급') return '기타';
+        return '기타';
+      }
+      if (tx.type === 'transfer') {
+        if (TRANSFER_CATEGORIES.indexOf(cat) !== -1) return cat;
+        if (cat === '부부·생활비 송금') return '부부 간 송금';
+        if (cat === '저축·투자계좌 이체') {
+          const hint = String(tx.merchant || '') + ' ' + String(tx.method || '') + ' ' + String(tx.memo || '');
+          if (/(투자|증권|주식|ETF|코인|업비트|키움|미래에셋|연금)/i.test(hint) && !/적금/.test(hint)) {
+            return '투자계좌 이체';
+          }
+          return '저축관련 이체';
+        }
+        if (cat === '더치페이·정산') return '현금결제·정산';
+        if (cat === '경조사·용돈 송금') return '기타';
+        return '기타';
+      }
+      return cat || '기타';
     }
 
     function normalizeCryptoSymbol(sym) {
@@ -2465,13 +2553,13 @@
           }
         ],
         transactions: [
-          { id: 'demo_t1', type: 'income', owner: '승원★', date: '2026-12-01', category: '급여·상여', merchant: '[예시] 월초 급여 입금', assetId: 'demo_a0', toAssetId: '', method: '[예시] 토스뱅크 입출금통장', memo: '정기급여 입금', amount: 4200000 },
-          { id: 'demo_t2', type: 'income', owner: '유진☆', date: '2026-12-01', category: '급여·상여', merchant: '[예시] 월초 급여 입금', assetId: 'demo_a5', toAssetId: '', method: '[예시] 카카오뱅크 입출금통장', memo: '정기급여 입금', amount: 3600000 },
-          { id: 'demo_t3', type: 'transfer', owner: '승원★', date: '2026-12-01', category: '부부·생활비 송금', merchant: '[예시] 유진☆ 생활비 계좌 송금', assetId: 'demo_a0', toAssetId: 'demo_a5', method: '[예시] 토스뱅크 입출금통장 → [예시] 카카오뱅크 입출금통장', memo: '12월 부부 공동 생활비 이체', amount: 1500000 },
+          { id: 'demo_t1', type: 'income', owner: '승원★', date: '2026-12-01', category: '급여·상여', merchant: '[예시] 월초 급여 입금', assetId: 'demo_a0', toAssetId: '', method: '[예시] 토스뱅크 입출금통장', memo: '급여', amount: 4200000 },
+          { id: 'demo_t2', type: 'income', owner: '유진☆', date: '2026-12-01', category: '급여·상여', merchant: '[예시] 월초 급여 입금', assetId: 'demo_a5', toAssetId: '', method: '[예시] 카카오뱅크 입출금통장', memo: '급여', amount: 3600000 },
+          { id: 'demo_t3', type: 'transfer', owner: '승원★', date: '2026-12-01', category: '부부 간 송금', merchant: '[예시] 유진☆ 생활비 계좌 송금', assetId: 'demo_a0', toAssetId: 'demo_a5', method: '[예시] 토스뱅크 입출금통장 → [예시] 카카오뱅크 입출금통장', memo: '12월 부부 공동 생활비 이체', amount: 1500000 },
           { id: 'demo_t4', type: 'expense', owner: '유진☆', date: '2026-12-02', category: '식자재', merchant: '[예시] 이마트 주간 장보기', assetId: 'demo_a5', toAssetId: '', method: '[예시] 카카오뱅크 입출금통장', memo: '식재료 구매', amount: 118500 },
           { id: 'demo_t5', type: 'expense', owner: '승원★', date: '2026-12-02', category: '관리비', merchant: '[예시] 아파트 관리비·도시가스', assetId: 'demo_a0', toAssetId: '', method: '[예시] 토스뱅크 입출금통장', memo: '관리비 자동출금', amount: 264000 },
           { id: 'demo_t6', type: 'expense', owner: '승원★', date: '2026-12-03', category: '생활용품 · 쇼핑', merchant: '[예시] 네이버쇼핑 생필품 구매', assetId: 'demo_npay', toAssetId: '', method: '[예시] 네이버페이 머니', memo: '세제·생활용품 구입', amount: 67900 },
-          { id: 'demo_t7', type: 'transfer', owner: '유진☆', date: '2026-12-03', category: '저축·투자계좌 이체', merchant: '[예시] 정기적금 계좌 이체', assetId: 'demo_a5', toAssetId: 'demo_a5b', method: '[예시] 카카오뱅크 입출금통장 → [예시] OO은행 정기적금계좌', memo: '매월 정기적금 납입', amount: 800000 }
+          { id: 'demo_t7', type: 'transfer', owner: '유진☆', date: '2026-12-03', category: '저축관련 이체', merchant: '[예시] 정기적금 계좌 이체', assetId: 'demo_a5', toAssetId: 'demo_a5b', method: '[예시] 카카오뱅크 입출금통장 → [예시] OO은행 정기적금계좌', memo: '매월 정기적금 납입', amount: 800000 }
         ],
         tradeLogs: [
           {
@@ -2700,7 +2788,7 @@
         }
       });
       merged.transactions = (merged.transactions || []).map(function (t) {
-        const mappedCat = t.type === 'expense' ? mapLegacyExpenseCategory(t.category, t.merchant) : t.category;
+        const mappedCat = mapLegacyTransactionCategory(t);
         return Object.assign({}, t, {
           owner: normalizeOwnerName(t.owner),
           category: mappedCat,
@@ -4796,15 +4884,39 @@
     }
 
     let netWorthPopoverHideTimer = null;
+    let surplusPopoverHideTimer = null;
     let deferredPwaPrompt = null;
 
-    function showNetWorthGainPopover() {
-      if (netWorthPopoverHideTimer) {
-        clearTimeout(netWorthPopoverHideTimer);
-        netWorthPopoverHideTimer = null;
+    function showHouseholdSurplusPopover() {
+      if (surplusPopoverHideTimer) {
+        clearTimeout(surplusPopoverHideTimer);
+        surplusPopoverHideTimer = null;
       }
-      const el = document.getElementById('netWorthGainPopover');
+      const el = document.getElementById('householdSurplusPopover');
       if (el) el.classList.remove('hidden');
+    }
+
+    function cancelHideHouseholdSurplusPopover() {
+      if (surplusPopoverHideTimer) {
+        clearTimeout(surplusPopoverHideTimer);
+        surplusPopoverHideTimer = null;
+      }
+    }
+
+    function scheduleHideHouseholdSurplusPopover() {
+      if (surplusPopoverHideTimer) clearTimeout(surplusPopoverHideTimer);
+      surplusPopoverHideTimer = setTimeout(function () {
+        const el = document.getElementById('householdSurplusPopover');
+        if (el) el.classList.add('hidden');
+      }, 180);
+    }
+
+    function toggleHouseholdSurplusPopover(e) {
+      if (e) e.stopPropagation();
+      const el = document.getElementById('householdSurplusPopover');
+      if (!el) return;
+      if (el.classList.contains('hidden')) showHouseholdSurplusPopover();
+      else el.classList.add('hidden');
     }
 
     function cancelHideNetWorthGainPopover() {
@@ -4822,12 +4934,95 @@
       }, 180);
     }
 
+    function isDeviceNetWorthGainHidden() {
+      try {
+        return localStorage.getItem(HIDE_NET_GAIN_STORAGE_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function toggleDeviceHideNetWorthGain(e) {
+      if (e) e.stopPropagation();
+      const nextHidden = !isDeviceNetWorthGainHidden();
+      try {
+        localStorage.setItem(HIDE_NET_GAIN_STORAGE_KEY, nextHidden ? '1' : '0');
+      } catch (err) {}
+      if (nextHidden) {
+        const pop = document.getElementById('netWorthGainPopover');
+        if (pop) pop.classList.add('hidden');
+      }
+      renderDashboard();
+      if (window.lucide) window.lucide.createIcons();
+      showToast(nextHidden
+        ? '이 기기에서 이번 달 순자산 증가액을 숨겼습니다. (눈 아이콘을 누르면 다시 표시)'
+        : '이번 달 순자산 증가액이 다시 표시됩니다.');
+    }
+
+    function showNetWorthGainPopover() {
+      if (isDeviceNetWorthGainHidden()) return;
+      if (netWorthPopoverHideTimer) {
+        clearTimeout(netWorthPopoverHideTimer);
+        netWorthPopoverHideTimer = null;
+      }
+      const el = document.getElementById('netWorthGainPopover');
+      if (el) el.classList.remove('hidden');
+    }
+
     function toggleNetWorthGainPopover(e) {
       if (e) e.stopPropagation();
+      if (isDeviceNetWorthGainHidden()) {
+        toggleDeviceHideNetWorthGain(e);
+        return;
+      }
       const el = document.getElementById('netWorthGainPopover');
       if (!el) return;
       if (el.classList.contains('hidden')) showNetWorthGainPopover();
       else el.classList.add('hidden');
+    }
+
+    // Check whether a monthly transaction counts toward 이번 달 근로소득액:
+    // 1) Income deposited into KakaoBank (카카오뱅크) with memo marked as '출장비', OR
+    // 2) Income deposited into salary/bank account with memo marked as '급여'
+    function isEarnedLaborIncomeTransaction(t) {
+      if (!t || t.type !== 'income' || t.isReconcileAdjustment) return false;
+      const linkedAcc = findAssetById(t.assetId);
+      const accContext = ((linkedAcc ? linkedAcc.name : '') + ' ' + String(t.method || '')).trim();
+      const memoText = String(t.memo || '').trim();
+      const merchantText = String(t.merchant || '').trim();
+
+      // Rule A: 카카오뱅크 입금 + 메모 '출장비' (also tolerates '출장비' in 수입처/내용 if memo was left blank)
+      const isKakaoDeposit = /(카카오뱅크|카뱅)/i.test(accContext + ' ' + merchantText);
+      const hasBizTripMemo = /출장비/.test(memoText) || (!memoText && /출장비/.test(merchantText));
+      if (isKakaoDeposit && hasBizTripMemo) {
+        return true;
+      }
+
+      // Rule B: 급여 통장(입출금통장 등) + 메모 '급여' (also tolerates '급여' in 수입처/내용 on 급여통장 if memo was left blank)
+      if (/급여/.test(memoText)) {
+        return true;
+      }
+      if (!memoText && /급여/.test(merchantText) && (/(급여|금여)/.test(accContext) || t.category === '급여·상여')) {
+        return true;
+      }
+      return false;
+    }
+
+    // Check whether a monthly transaction counts toward 이번 달 적금액:
+    // Sum of transfers (송금) sent INTO an installment savings account (적금계좌)
+    function isInstallmentSavingsTransfer(t) {
+      if (!t || t.type !== 'transfer' || t.isReconcileAdjustment) return false;
+      const toAcc = findAssetById(t.toAssetId);
+      if (toAcc) {
+        const toName = String(toAcc.name || '');
+        if (/적금/.test(toName)) return true;
+        if (toAcc.category === '예금&적금' && !/예금/.test(toName)) return true;
+        if (toAcc.category === '예금&적금' && (/적금/.test(String(t.merchant || '') + ' ' + String(t.memo || '')) || t.category === '저축관련 이체')) return true;
+        return false;
+      }
+      // Unlinked transfer fallback: transfer explicitly mentioning 적금 in recipient/method/memo
+      const textHint = String(t.merchant || '') + ' ' + String(t.method || '') + ' ' + String(t.memo || '');
+      return /적금/.test(textHint);
     }
 
     let cached512IconDataUrl = '';
@@ -5026,15 +5221,24 @@
       });
       let mIncome = 0;
       let mExpense = 0;
+      let mEarnedIncome = 0;
+      let mInstallmentSavings = 0;
       const expCatTotals = {};
 
       monthTx.forEach(function (t) {
         const amt = Number(t.amount) || 0;
         if (t.type === 'income') {
           mIncome += amt;
+          if (isEarnedLaborIncomeTransaction(t)) {
+            mEarnedIncome += amt;
+          }
         } else if (t.type === 'expense') {
           mExpense += amt;
           expCatTotals[t.category] = (expCatTotals[t.category] || 0) + amt;
+        } else if (t.type === 'transfer') {
+          if (isInstallmentSavingsTransfer(t)) {
+            mInstallmentSavings += amt;
+          }
         }
       });
 
@@ -5043,9 +5247,44 @@
       document.getElementById('kpiNetWorthCompact').textContent = '(' + formatCompactKrw(netWorth) + ')';
 
       const mNum = state.selectedMonth.split('-')[1] || '12';
+      const earnedEl = document.getElementById('kpiMonthlyEarned');
+      const savingsEl = document.getElementById('kpiMonthlySavings');
+      if (earnedEl) earnedEl.textContent = formatKrw(mEarnedIncome);
+      if (savingsEl) savingsEl.textContent = formatKrw(mInstallmentSavings);
       document.getElementById('kpiExpenseLabel').textContent = '이번 달 지출액';
       document.getElementById('kpiMonthlyExpense').textContent = formatKrw(mExpense);
-      document.getElementById('kpiMonthLabel').textContent = '이번 달 순자산 증가액';
+
+      // Dashboard 4th slot: 이번 달 가계 흑자액 (총수입 - 총지출 확정 살림 현금흐름, 주가·환율 등락 제외!)
+      const mHouseholdSurplus = Math.round(mIncome - mExpense);
+      const surplusEl = document.getElementById('kpiMonthlyHouseholdSurplus');
+      if (surplusEl) {
+        surplusEl.textContent = (mHouseholdSurplus >= 0 ? '+' : '') + formatKrw(mHouseholdSurplus);
+        surplusEl.className = 'text-sm md:text-base font-bold leading-6 mt-1 whitespace-nowrap truncate ' +
+          (mHouseholdSurplus >= 0 ? 'text-emerald-300' : 'text-rose-300');
+      }
+      const surplusPopEl = document.getElementById('householdSurplusPopover');
+      if (surplusPopEl) {
+        const sTone = mHouseholdSurplus >= 0 ? 'text-emerald-300' : 'text-rose-300';
+        const otherInc = Math.max(0, mIncome - mEarnedIncome);
+        surplusPopEl.innerHTML =
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="font-bold text-sky-200">' + Number(mNum) + '월 가계 흑자액 (수입 − 지출)</span>' +
+            '<strong class="' + sTone + '">' + (mHouseholdSurplus >= 0 ? '+' : '') + formatKrw(mHouseholdSurplus) + '</strong>' +
+          '</div>' +
+          '<div class="space-y-1 pt-1.5 border-t border-white/10 text-[11px]">' +
+            '<div class="flex items-center justify-between"><span class="text-slate-300">이번 달 총수입</span><strong class="text-emerald-300">+' + formatKrw(mIncome) + '</strong></div>' +
+            (otherInc > 0
+              ? '<div class="flex items-center justify-between text-[10.5px] text-slate-400 pl-2"><span>· 근로소득 ' + formatKrw(mEarnedIncome) + ' + 기타수입 ' + formatKrw(otherInc) + '</span></div>'
+              : '') +
+            '<div class="flex items-center justify-between"><span class="text-slate-300">이번 달 총지출</span><strong class="text-amber-300">-' + formatKrw(mExpense) + '</strong></div>' +
+            '<p class="text-[10.5px] text-slate-400 pt-1">주식·코인·환율 평가 등락을 제외한 우리 부부의 순수 확정 살림 흑자액입니다. (투자 등락 포함 순자산 증가액은 [자산관리] 탭 상단에서 확인)</p>' +
+          '</div>';
+      }
+
+      const monthLabelEl = document.getElementById('kpiMonthLabel');
+      if (monthLabelEl) monthLabelEl.textContent = '이번 달 순자산 증가액';
+      const perfTitleEl = document.getElementById('assetTabPerfTitle');
+      if (perfTitleEl) perfTitleEl.textContent = Number(mNum) + '월 자산 · 투자 실시간 평가 요약';
 
       // Compute monthly net worth increase (이번 달 순자산 증가액):
       // Compares Current Live Net Worth (or month-end closing Net Worth for past months) against that month's 1st-of-month / registration baseline (`openingKrw`, or prior-month closing if new month hasn't saved a [월별기록] snapshot yet).
@@ -5133,8 +5372,26 @@
       }
 
       const kpiNetEl = document.getElementById('kpiMonthlyNet');
-      kpiNetEl.textContent = (mNetWorthGain >= 0 ? '+' : '') + formatKrw(mNetWorthGain);
-      kpiNetEl.className = 'text-sm md:text-base font-bold mt-0.5 ' + (mNetWorthGain >= 0 ? 'text-emerald-300' : 'text-rose-300');
+      const hideNetGainNow = isDeviceNetWorthGainHidden();
+      const hideIconEl = document.getElementById('toggleNetGainHideIcon');
+      if (hideIconEl) {
+        hideIconEl.setAttribute('data-lucide', hideNetGainNow ? 'eye-off' : 'eye');
+      }
+      if (kpiNetEl) {
+        if (hideNetGainNow) {
+          kpiNetEl.textContent = '숨김 (터치해 보기)';
+          kpiNetEl.className = 'text-xs md:text-sm font-semibold leading-6 mt-1 text-slate-400 whitespace-nowrap truncate';
+        } else {
+          kpiNetEl.textContent = (mNetWorthGain >= 0 ? '+' : '') + formatKrw(mNetWorthGain);
+          kpiNetEl.className = 'text-sm md:text-base font-extrabold leading-6 mt-1 whitespace-nowrap truncate ' + (mNetWorthGain >= 0 ? 'text-emerald-300' : 'text-rose-300');
+        }
+      }
+      const startNetEl = document.getElementById('assetTabStartNetWorth');
+      const curNetEl = document.getElementById('assetTabCurrentNetWorth');
+      const grossDebtEl = document.getElementById('assetTabGrossDebtSummary');
+      if (startNetEl) startNetEl.textContent = formatKrw(breakdownStartNet);
+      if (curNetEl) curNetEl.textContent = formatKrw(breakdownEndNet);
+      if (grossDebtEl) grossDebtEl.textContent = formatCompactKrw(totalAssets) + ' / -' + formatCompactKrw(totalDebt);
 
       const popEl = document.getElementById('netWorthGainPopover');
       if (popEl) {
@@ -6530,7 +6787,7 @@
               type: txType,
               owner: defaultOwner,
               date: dateStr,
-              category: txType === 'income' ? '기타' : (txType === 'transfer' ? '부부·생활비 송금' : guessCategoryFromText(merchant)),
+              category: txType === 'income' ? '기타' : (txType === 'transfer' ? '부부 간 송금' : guessCategoryFromText(merchant)),
               merchant: merchant.slice(0, 40),
               assetId: '',
               toAssetId: '',
@@ -6794,8 +7051,18 @@
 
       let category = '기타';
       if (txType === 'expense') category = guessCategoryFromText(merchant + ' ' + clean);
-      else if (txType === 'transfer') category = /적금|투자|증권/.test(clean) ? '저축·투자계좌 이체' : '부부·생활비 송금';
-      else if (txType === 'income') category = /급여|월급/.test(clean) ? '급여·상여' : '기타';
+      else if (txType === 'transfer') {
+        if (/투자|증권|주식|코인|업비트|키움|미래에셋/.test(clean) && !/적금/.test(clean)) category = '투자계좌 이체';
+        else if (/적금|저축|예금|청약/.test(clean)) category = '저축관련 이체';
+        else if (/모임|회비/.test(clean)) category = '모임통장·회비';
+        else if (/정산|더치페이/.test(clean)) category = '현금결제·정산';
+        else category = '부부 간 송금';
+      } else if (txType === 'income') {
+        if (/급여|월급|상여/.test(clean)) category = '급여·상여';
+        else if (/배당|이자/.test(clean)) category = '배당·이자';
+        else if (/부수입|당근|중고/.test(clean)) category = '부수입';
+        else category = '기타';
+      }
 
       return {
         tempId: 'sms_' + Math.random().toString(36).slice(2, 9),
@@ -9504,7 +9771,7 @@
         return ensureAssetHistory(a, state.exchangeRates, state.selectedMonth);
       });
       const normTx = incoming.transactions.filter(filterReal).map(function (t) {
-        const mappedCat = t.type === 'expense' ? mapLegacyExpenseCategory(t.category, t.merchant) : t.category;
+        const mappedCat = mapLegacyTransactionCategory(t);
         return Object.assign({}, t, {
           owner: normalizeOwnerName(t.owner),
           category: mappedCat,
@@ -9613,6 +9880,11 @@
         const pop = document.getElementById('netWorthGainPopover');
         if (pop && !pop.classList.contains('hidden') && wrap && typeof wrap.contains === 'function' && !wrap.contains(ev.target)) {
           pop.classList.add('hidden');
+        }
+        const sWrap = document.getElementById('kpiHouseholdSurplusWrap');
+        const sPop = document.getElementById('householdSurplusPopover');
+        if (sPop && !sPop.classList.contains('hidden') && sWrap && typeof sWrap.contains === 'function' && !sWrap.contains(ev.target)) {
+          sPop.classList.add('hidden');
         }
       });
       restoreMarketCacheSnapshot();
