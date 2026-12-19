@@ -999,7 +999,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-sm md:text-base font-bold text-slate-900">실시간 자동 클라우드 동기화</h2>
-                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.8 카드집계일·공휴일이연·카테고리확장</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.9 카드품목연동·이중결제방지</span>
                 <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
               </div>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">최초 1회 연결 주소 저장 → 클라우드 자동 업로드<br>동기화는 8초마다 자동 반영</p>
@@ -1028,7 +1028,7 @@
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">장부 업로드</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.8 카드집계일·공휴일이연·카테고리확장])</p>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.9 카드품목연동·이중결제방지])</p>
       </section>
 
       <!-- Home Screen Icon & App Name Customizer -->
@@ -1181,6 +1181,49 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeGoalModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">취소</button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Credit Card Itemized Expense Modal (Adds to 가계부 지출내역 + 카드 누적액 simultaneously!) -->
+  <div id="quickCardExpenseModal" class="hidden fixed inset-0 z-40 bg-slate-950/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">신용카드 구매 물품 · 사용내역 추가</h3>
+        <button type="button" onclick="closeQuickCardExpenseModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">닫기</button>
+      </div>
+      <form id="quickCardExpenseForm" onsubmit="submitQuickCardExpenseModal(event)" class="space-y-3">
+        <input type="hidden" id="qceCardId" value="">
+        <div id="qceCardBanner" class="text-xs font-bold text-sky-900 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 leading-relaxed"></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="qceDate" class="block text-xs font-semibold text-slate-700 mb-1">카드 사용일</label>
+            <input type="date" id="qceDate" required onchange="updateQuickCardExpenseDuePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+          </div>
+          <div>
+            <label for="qceCategory" class="block text-xs font-semibold text-slate-700 mb-1">지출 카테고리</label>
+            <select id="qceCategory" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="qceMerchant" class="block text-xs font-semibold text-slate-700 mb-1">구매 물품 / 사용처</label>
+            <input type="text" id="qceMerchant" required placeholder="예: 쿠팡 생필품 / 넷플릭스" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label for="qceAmount" class="block text-xs font-semibold text-slate-700 mb-1">결제 금액 (원)</label>
+            <input type="number" id="qceAmount" required min="1" step="1" placeholder="45000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
+          </div>
+        </div>
+        <div>
+          <label for="qceMemo" class="block text-xs font-semibold text-slate-700 mb-1">메모 (선택)</label>
+          <input type="text" id="qceMemo" placeholder="예: 세제·휴지 구매, 3개월 무이자 할부 등" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+        </div>
+        <p id="qceDuePreview" class="text-[11px] text-amber-900 bg-amber-50/80 border border-amber-200 rounded-xl px-3 py-2 leading-relaxed"></p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeQuickCardExpenseModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">가계부 지출 + 카드누적 저장</button>
         </div>
       </form>
     </div>
@@ -1550,7 +1593,7 @@
       '기타'
     ];
     const PAYMENT_WITHDRAW_CATEGORIES = ['입출금통장', '충전 페이류', '신용카드'];
-    const RECONCILE_DEFAULT_CATEGORIES = ['입출금통장', '충전 페이류', '현금', '예금&적금'];
+    const RECONCILE_DEFAULT_CATEGORIES = ['입출금통장', '충전 페이류', '현금', '예금&적금', '신용카드'];
     const INCOME_CATEGORIES = ['급여·상여', '부수입', '배당·이자', '기타'];
     const TRANSFER_CATEGORIES = ['부부 간 송금', '입출금계좌 이체', '페이충전', '저축관련 이체', '투자계좌 이체', '모임통장·회비', '현금결제·정산', '기타'];
 
@@ -2714,7 +2757,7 @@
           { id: 'demo_t2', type: 'income', owner: '유진☆', date: '2026-12-01', category: '급여·상여', merchant: '[예시] 월초 급여 입금', assetId: 'demo_a5', toAssetId: '', method: '[예시] 카카오뱅크 입출금통장', memo: '급여', amount: 3600000 },
           { id: 'demo_t3', type: 'transfer', owner: '승원★', date: '2026-12-01', category: '부부 간 송금', merchant: '[예시] 유진☆ 생활비 계좌 송금', assetId: 'demo_a0', toAssetId: 'demo_a5', method: '[예시] 토스뱅크 입출금통장 → [예시] 카카오뱅크 입출금통장', memo: '12월 부부 공동 생활비 이체', amount: 1500000 },
           { id: 'demo_t4', type: 'expense', owner: '유진☆', date: '2026-12-02', category: '식자재', merchant: '[예시] 이마트 주간 장보기', assetId: 'demo_a5', toAssetId: '', method: '[예시] 카카오뱅크 입출금통장', memo: '식재료 구매', amount: 118500 },
-          { id: 'demo_t5', type: 'expense', owner: '승원★', date: '2026-12-02', category: '관리비', merchant: '[예시] 아파트 관리비·도시가스', assetId: 'demo_a0', toAssetId: '', method: '[예시] 토스뱅크 입출금통장', memo: '관리비 자동출금', amount: 264000 },
+          { id: 'demo_t5', type: 'expense', owner: '승원★', date: '2026-12-02', category: '관리비', merchant: '[예시] 아파트 관리비·도시가스', assetId: 'demo_cc1', toAssetId: '', method: '[예시] 현대카드 M', memo: '신용카드 자동납부 (12/22 출금예정)', amount: 264000 },
           { id: 'demo_t6', type: 'expense', owner: '승원★', date: '2026-12-03', category: '생활용품 · 쇼핑', merchant: '[예시] 네이버쇼핑 생필품 구매', assetId: 'demo_npay', toAssetId: '', method: '[예시] 네이버페이 머니', memo: '세제·생활용품 구입', amount: 67900 },
           { id: 'demo_t7', type: 'transfer', owner: '유진☆', date: '2026-12-03', category: '저축관련 이체', merchant: '[예시] 정기적금 계좌 이체', assetId: 'demo_a5', toAssetId: 'demo_a5b', method: '[예시] 카카오뱅크 입출금통장 → [예시] OO은행 정기적금계좌', memo: '매월 정기적금 납입', amount: 800000 }
         ],
@@ -7215,11 +7258,13 @@
     function isNonPaymentInfoLine(line) {
       const s = String(line || '').trim();
       if (!s) return true;
-      // Ignore pure reward/accrual/discount/balance/cancel notice lines in Naver Pay & card screenshots
-      if (/(적립\s*예정|적립예정|적립\s*완료|구매\s*적립|리뷰\s*적립|최대\s*[0-9,]+\s*원\s*적립|멤버십\s*적립|보유\s*포인트|잔여\s*포인트|잔액|누적|한도|가능금액|결제취소|승인취소|주문취소)/.test(s) && !/(결제완료|결제금액|실결제)/.test(s)) {
+      if (/(결제취소|승인취소|주문취소)/.test(s)) return true;
+      // Allow real card/bank approval & payment SMS lines even when they also include trailing '누적 310,000원' or '잔액 1,200,000원'!
+      const hasRealPaymentSignal = /(결제완료|결제금액|실결제|승인|일시불|할부|출금|입금|송금|이체)/.test(s);
+      if (/(적립\s*예정|적립예정|적립\s*완료|구매\s*적립|리뷰\s*적립|최대\s*[0-9,]+\s*원\s*적립|멤버십\s*적립|보유\s*포인트|잔여\s*포인트|잔액|누적|한도|가능금액)/.test(s) && !hasRealPaymentSignal) {
         return true;
       }
-      if (/^(포인트|혜택|할인|쿠폰할인|즉시할인|배달팁)\s*[:：+-]?\s*[0-9,]+\s*원?$/.test(s)) {
+      if (/^(포인트|혜택|할인|쿠폰할인|즉시할인|배달팁|누적|잔액|한도)\s*[:：+-]?\s*[0-9,]+\s*원?$/.test(s)) {
         return true;
       }
       return false;
@@ -7852,11 +7897,12 @@
         }
       });
       state.isDemoMode = false;
+      ensureLedgerFiltersShowNewTx(null);
       const count = parsedSmsDrafts.length;
       clearSmsInput();
       saveState(true);
       renderAll();
-      showToast(count + '건 등록 완료' + (linkedCount ? ' (연동 계좌 잔액 자동 반영)' : '') + '!');
+      showToast(count + '건 가계부 등록 완료' + (linkedCount ? ' (계좌·카드 누적액 자동 반영)' : '') + '!');
     }
 
     function syncTxCategoryOptions() {
@@ -7935,13 +7981,46 @@
       } else {
         touchedBalance = applyTxBalanceEffect(txObj, 1);
         state.transactions.unshift(txObj);
-        showToast(touchedBalance ? '가계부에 저장되고 선택 계좌 잔액에 자동 반영되었습니다.' : '가계부에 저장되었습니다.');
+        if (fromAsset && isCreditCardCategory(fromAsset.category) && txObj.type === 'expense') {
+          const sched = getScheduledWithdrawalForSwipeDate(fromAsset, txObj.date);
+          const dueTxt = sched ? (sched.shortLabel + ' 출금예정') : '결제일 일괄출금';
+          showToast('가계부 지출 품목 등록 + ' + fromAsset.name + ' 누적액 반영 완료! (' + dueTxt + ' · 이중지출 없음)');
+        } else {
+          showToast(touchedBalance ? '가계부에 저장되고 선택 계좌 잔액에 자동 반영되었습니다.' : '가계부에 저장되었습니다.');
+        }
       }
       state.isDemoMode = false;
       if (txObj.date) state.selectedMonth = txObj.date.slice(0, 7);
-      resetTxForm();
+      ensureLedgerFiltersShowNewTx(txObj);
+      resetTxForm(true);
       saveState(true);
       renderAll();
+    }
+
+    function ensureLedgerFiltersShowNewTx(txObj) {
+      if (txObj) {
+        if (state.ledgerTypeTab && state.ledgerTypeTab !== 'all' && state.ledgerTypeTab !== txObj.type) {
+          state.ledgerTypeTab = 'all';
+        }
+        const aFilter = document.getElementById('ledgerAssetFilter');
+        if (aFilter && aFilter.value && aFilter.value !== 'ALL') {
+          if (aFilter.value === 'UNLINKED' && (txObj.assetId || txObj.toAssetId)) {
+            aFilter.value = 'ALL';
+          } else if (aFilter.value !== 'UNLINKED' && aFilter.value !== txObj.assetId && aFilter.value !== txObj.toAssetId) {
+            aFilter.value = 'ALL';
+          }
+        }
+        const cFilter = document.getElementById('ledgerCategoryFilter');
+        if (cFilter && cFilter.value && cFilter.value !== 'ALL' && cFilter.value !== txObj.category) {
+          cFilter.value = 'ALL';
+        }
+      } else {
+        state.ledgerTypeTab = 'all';
+        const aFilter = document.getElementById('ledgerAssetFilter');
+        const cFilter = document.getElementById('ledgerCategoryFilter');
+        if (aFilter) aFilter.value = 'ALL';
+        if (cFilter) cFilter.value = 'ALL';
+      }
     }
 
     function editTx(id) {
@@ -7970,15 +8049,21 @@
       document.getElementById('txForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function resetTxForm() {
+    function resetTxForm(keepSelectedPaymentMethod) {
+      const prevMethodId = keepSelectedPaymentMethod ? (document.getElementById('txMethod').value || '') : '';
+      const prevDateVal = keepSelectedPaymentMethod ? (document.getElementById('txDate').value || '') : '';
       document.getElementById('txEditId').value = '';
       document.getElementById('txType').value = 'expense';
       syncTxCategoryOptions();
       const owner = document.getElementById('txOwner').value || '승원★';
-      populateTxAssetDropdowns(false);
-      document.getElementById('txMethod').value = getDefaultAssetIdForOwner(owner);
+      populateTxAssetDropdowns(Boolean(keepSelectedPaymentMethod));
+      if (keepSelectedPaymentMethod && prevMethodId && findAssetById(prevMethodId)) {
+        document.getElementById('txMethod').value = prevMethodId;
+      } else {
+        document.getElementById('txMethod').value = getDefaultAssetIdForOwner(owner);
+      }
       document.getElementById('txToAssetId').value = '';
-      document.getElementById('txDate').value = getLocalTodayStr();
+      document.getElementById('txDate').value = prevDateVal || getLocalTodayStr();
       document.getElementById('txMerchant').value = '';
       document.getElementById('txAmount').value = '';
       document.getElementById('txMemo').value = '';
@@ -8058,7 +8143,14 @@
       // Full-width 결제수단 & 메모 placed OUTSIDE and BELOW the top flex row so memo NEVER wraps prematurely in front of the amount!
       container.innerHTML = list.map(function (t) {
         const badgeColor = t.owner === '승원★' ? 'bg-indigo-50 text-indigo-700' : 'bg-rose-50 text-rose-700';
+        const txFromAsset = findAssetById(t.assetId);
+        const txToAsset = findAssetById(t.toAssetId);
+        const isCreditSwipe = t.type === 'expense' && txFromAsset && isCreditCardCategory(txFromAsset.category);
+        const isCardBillSettle = t.type === 'transfer' && (t.isCardBillingSettlement || (txToAsset && isCreditCardCategory(txToAsset.category)));
         let typeBadge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">지출</span>';
+        if (isCreditSwipe) {
+          typeBadge += '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">카드사용·통장미출금</span>';
+        }
         let amtColor = 'text-slate-900';
         let prefix = '-';
         if (t.type === 'income') {
@@ -8067,6 +8159,9 @@
           prefix = '+';
         } else if (t.type === 'transfer') {
           typeBadge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700">송금</span>';
+          if (isCardBillSettle) {
+            typeBadge += '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200/80">카드대금출금·지출합산제외</span>';
+          }
           amtColor = 'text-amber-700';
           prefix = '⇄ ';
         }
@@ -8555,6 +8650,116 @@
       document.getElementById('cardSettleModal').classList.remove('hidden');
     }
 
+    let expandedCardPurchaseMap = {};
+
+    function toggleCardPurchasesAccordion(cardId) {
+      expandedCardPurchaseMap[cardId] = !expandedCardPurchaseMap[cardId];
+      renderAssets();
+    }
+
+    function viewCreditCardPurchasesInLedger(cardId) {
+      const card = findAssetById(cardId);
+      if (!card) return;
+      state.ledgerTypeTab = 'all';
+      switchTab('ledger');
+      populateLedgerAssetFilter();
+      const aFilter = document.getElementById('ledgerAssetFilter');
+      const cFilter = document.getElementById('ledgerCategoryFilter');
+      if (aFilter) aFilter.value = card.id;
+      if (cFilter) cFilter.value = 'ALL';
+      renderLedger();
+      showToast(card.name + ' 사용·정산 내역을 가계부에서 조회합니다.');
+    }
+
+    function openQuickCardExpenseModal(cardId) {
+      const card = findAssetById(cardId);
+      if (!card || !isCreditCardCategory(card.category)) return;
+      document.getElementById('qceCardId').value = card.id;
+      const catSel = document.getElementById('qceCategory');
+      catSel.innerHTML = EXPENSE_CATEGORIES.map(function (c) {
+        return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+      }).join('');
+      document.getElementById('qceDate').value = getLocalTodayStr();
+      document.getElementById('qceMerchant').value = '';
+      document.getElementById('qceAmount').value = '';
+      document.getElementById('qceMemo').value = '';
+      const bDayStr = card.billingDay === 31 ? '말일' : ((card.billingDay || 22) + '일');
+      const cDayNum = resolveCardCutoffDay(card);
+      const cDayStr = cDayNum > 0 ? ((cDayNum === 31 ? '말일' : (cDayNum + '일')) + ' 집계마감 → ') : '';
+      document.getElementById('qceCardBanner').textContent =
+        '[' + card.owner + '] ' + card.name + ' (' + cDayStr + '매월 ' + bDayStr + ' 결제 · 현재 누적 미결제 ' + formatKrw(card.amount) + ')';
+      updateQuickCardExpenseDuePreview();
+      document.getElementById('quickCardExpenseModal').classList.remove('hidden');
+      setTimeout(function () {
+        const mIn = document.getElementById('qceMerchant');
+        if (mIn && typeof mIn.focus === 'function') mIn.focus();
+      }, 40);
+    }
+
+    function updateQuickCardExpenseDuePreview() {
+      const cardId = document.getElementById('qceCardId').value;
+      const card = findAssetById(cardId);
+      const dateVal = document.getElementById('qceDate').value || getLocalTodayStr();
+      const prevEl = document.getElementById('qceDuePreview');
+      if (!card || !prevEl) return;
+      const sched = getScheduledWithdrawalForSwipeDate(card, dateVal);
+      const linkedB = findAssetById(card.linkedBankId);
+      const bankTxt = linkedB ? linkedB.name : '연동 출금계좌';
+      if (sched) {
+        prevEl.innerHTML =
+          '💡 <strong>가계부 지출 품목 + 카드 누적액 동시 기록</strong>: 구매 물품이 <strong>가계부 지출내역(' + escapeHtml(dateVal) + ')</strong>에 바로 등록되며, ' +
+          '실제 돈은 <strong>' + escapeHtml(sched.shortLabel) + '</strong>에 ' + escapeHtml(bankTxt) + '에서 출금됩니다(결제일에는 송금 정산만 되어 <strong>이중 지출 절대 없음</strong>).';
+      } else {
+        prevEl.textContent = '구매 물품이 가계부 지출내역과 신용카드 누적 결제예정액에 동시에 등록되며 결제일에는 이중 지출 없이 통장 출금만 반영됩니다.';
+      }
+    }
+
+    function closeQuickCardExpenseModal() {
+      document.getElementById('quickCardExpenseModal').classList.add('hidden');
+    }
+
+    function submitQuickCardExpenseModal(e) {
+      e.preventDefault();
+      const cardId = document.getElementById('qceCardId').value;
+      const card = findAssetById(cardId);
+      if (!card) return;
+      const dateVal = document.getElementById('qceDate').value || getLocalTodayStr();
+      const catVal = document.getElementById('qceCategory').value || EXPENSE_CATEGORIES[0];
+      const merchantVal = (document.getElementById('qceMerchant').value || '').trim();
+      const amtVal = Math.round(Number(document.getElementById('qceAmount').value) || 0);
+      const memoVal = (document.getElementById('qceMemo').value || '').trim();
+      if (!merchantVal || amtVal <= 0) return;
+
+      const txObj = {
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'expense',
+        owner: card.owner,
+        date: dateVal,
+        category: catVal,
+        merchant: merchantVal,
+        amount: amtVal,
+        assetId: card.id,
+        toAssetId: '',
+        method: card.name,
+        memo: memoVal,
+        updatedAt: Date.now()
+      };
+
+      state.isDemoMode = false;
+      applyTxBalanceEffect(txObj, 1);
+      state.transactions.unshift(txObj);
+      if (dateVal) state.selectedMonth = dateVal.slice(0, 7);
+      ensureLedgerFiltersShowNewTx(txObj);
+      expandedCardPurchaseMap[card.id] = true;
+
+      closeQuickCardExpenseModal();
+      saveState(true);
+      renderAll();
+      const sched = getScheduledWithdrawalForSwipeDate(card, dateVal);
+      const dueTxt = sched ? (' · ' + sched.shortLabel + ' 출금예정') : '';
+      showToast('[' + merchantVal + ' ' + formatKrw(amtVal) + '] 가계부 지출내역 등록 및 ' + card.name + ' 누적액 반영 완료' + dueTxt + '!');
+    }
+
     function closeCardSettleModal() {
       document.getElementById('cardSettleModal').classList.add('hidden');
     }
@@ -8613,13 +8818,14 @@
 
       const txDate = reconcileDateStr || getLocalTodayStr();
       const txType = diffKrw > 0 ? 'income' : 'expense';
+      const isCardTarget = isCreditCardCategory(assetObj.category);
       const txObj = {
         id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         type: txType,
         owner: assetObj.owner,
         date: txDate,
         category: '기타',
-        merchant: '포인트 및 누락사항 보정분',
+        merchant: isCardTarget ? (assetObj.name + ' 미기입 카드사용분 보정') : '포인트 및 누락사항 보정분',
         amount: Math.abs(diffKrw),
         assetId: assetObj.id,
         toAssetId: '',
@@ -9047,7 +9253,7 @@
       const box = document.getElementById('assetReconcileBox');
       if (!box) return;
       const cat = document.getElementById('assetCategory').value;
-      if (!editId || isMultiHoldingCategory(cat) || isCreditCardCategory(cat)) {
+      if (!editId || isMultiHoldingCategory(cat)) {
         box.classList.add('hidden');
         return;
       }
@@ -9058,10 +9264,10 @@
       }
       box.classList.remove('hidden');
       const prevKrw = Math.round(assetToKrw(existing));
-      const newCurr = document.getElementById('assetCurrency').value || existing.currency || 'KRW';
+      const newCurr = isCreditCardCategory(cat) ? 'KRW' : (document.getElementById('assetCurrency').value || existing.currency || 'KRW');
       const newAmt = Number(document.getElementById('assetAmount').value) || 0;
       const newKrw = Math.round(convertCurrencyToKrw(newAmt, newCurr, state.exchangeRates));
-      const isDebt = cat === '대출·부채';
+      const isDebt = isLiabilityCategory(cat);
       const enabled = document.getElementById('assetAutoReconcileCheck').checked;
       document.getElementById('assetReconcilePreviewText').textContent =
         buildReconcilePreviewMessage(prevKrw, newKrw, isDebt, enabled);
@@ -9211,7 +9417,7 @@
       if (editId) {
         const prevAsset = findAssetById(editId);
         const prevKrw = prevAsset ? Math.round(assetToKrw(prevAsset)) : 0;
-        const shouldReconcile = !isMulti && !isCard && document.getElementById('assetAutoReconcileCheck').checked;
+        const shouldReconcile = !isMulti && document.getElementById('assetAutoReconcileCheck').checked;
         const recDate = document.getElementById('assetReconcileDate').value || (recMonth + '-01');
         let updatedObj = null;
 
@@ -9641,6 +9847,57 @@
       renderAll();
     }
 
+    function buildCreditCardPurchaseSummaryHtml(card) {
+      if (!card || !isCreditCardCategory(card.category)) return '';
+      const cardSwipes = (state.transactions || []).filter(function (t) {
+        return t && t.type === 'expense' && t.assetId === card.id;
+      }).sort(function (a, b) {
+        return String(b.date || '').localeCompare(String(a.date || ''));
+      });
+      const st = getUpcomingCreditCardCycleStatus(card);
+      const isOpen = Boolean(expandedCardPurchaseMap[card.id]);
+
+      if (!cardSwipes.length) {
+        return '<div class="pt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">' +
+          '<span>아직 품목별로 기입된 카드 구매내역이 없습니다. 우측 <strong>[+ 카드지출]</strong> 또는 <strong>가계부 탭</strong>에서 구매 물품을 추가해 보세요.</span>' +
+        '</div>';
+      }
+
+      const recentSlice = cardSwipes.slice(0, 12);
+      const listHtml = isOpen
+        ? '<div class="mt-2 rounded-xl bg-amber-50/50 border border-amber-200/80 divide-y divide-amber-100/90 px-3 py-1.5 space-y-0.5">' +
+            recentSlice.map(function (tx) {
+              const isThisCycle = String(tx.date || '') <= st.win.cutoffDateIso;
+              const cyclePill = isThisCycle
+                ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">' + escapeHtml(st.win.actualShortLabel) + ' 결제분</span>'
+                : '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">차월 결제분</span>';
+              return '<div class="py-1.5 flex items-center justify-between gap-2 text-xs">' +
+                '<div class="min-w-0 flex flex-wrap items-center gap-1.5">' +
+                  '<span class="text-[11px] text-slate-500 font-mono">' + escapeHtml(String(tx.date || '').slice(5)) + '</span>' +
+                  '<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-600">' + escapeHtml(tx.category) + '</span>' +
+                  '<strong class="text-slate-900 font-bold break-words">' + escapeHtml(tx.merchant) + '</strong>' +
+                  cyclePill +
+                '</div>' +
+                '<span class="font-extrabold text-slate-900 shrink-0">' + formatKrw(tx.amount) + '</span>' +
+              '</div>';
+            }).join('') +
+            (cardSwipes.length > 12
+              ? '<div class="pt-1.5 text-right"><button type="button" onclick="viewCreditCardPurchasesInLedger(\'' + card.id + '\')" class="text-[11px] font-bold text-sky-700 hover:underline">외 ' + (cardSwipes.length - 12) + '건 가계부에서 전체 보기 →</button></div>'
+              : '') +
+          '</div>'
+        : '';
+
+      return '<div class="pt-1">' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+          '<button type="button" onclick="toggleCardPurchasesAccordion(\'' + card.id + '\')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 transition">' +
+            '<span>카드 구매 물품 내역 ' + cardSwipes.length + '건 ' + (isOpen ? '접기 ▴' : '펼쳐보기 ▾') + '</span>' +
+          '</button>' +
+          '<button type="button" onclick="viewCreditCardPurchasesInLedger(\'' + card.id + '\')" class="text-[11px] font-semibold text-sky-700 hover:underline">가계부 탭에서 필터 조회 →</button>' +
+        '</div>' +
+        listHtml +
+      '</div>';
+    }
+
     function renderAssets() {
       const container = document.getElementById('assetCategoriesContainer');
       if (!state.assets.length) {
@@ -9743,15 +10000,17 @@
                 fSub +
                 (isCardCat ? '' : inlineDelta) +
               '</div>' +
-              '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
                 (isCardCat
-                  ? '<button type="button" onclick="openCardSettleModal(\'' + i.id + '\')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-[11px] font-bold text-amber-900">결제출금</button>'
+                  ? '<button type="button" onclick="openQuickCardExpenseModal(\'' + i.id + '\')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-[11px] font-bold text-white shadow-sm">+ 카드지출</button>' +
+                    '<button type="button" onclick="openCardSettleModal(\'' + i.id + '\')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-[11px] font-bold text-amber-900">결제출금</button>'
                   : '<button type="button" onclick="openMonthlyRecordModal(\'' + i.id + '\')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-[11px] font-bold text-sky-700">월별기록</button>') +
                 '<button type="button" onclick="editAsset(\'' + i.id + '\')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">수정</button>' +
                 '<button type="button" onclick="openConfirmModal(\'deleteAsset\', \'' + i.id + '\')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button>' +
               '</div>' +
             '</div>' +
             portfolioChipsHtml +
+            (isCardCat ? buildCreditCardPurchaseSummaryHtml(i) : '') +
             (cleanMemo ? '<p class="w-full text-xs text-slate-500 pt-0.5 leading-relaxed break-words">' + escapeHtml(cleanMemo) + '</p>' : '') +
           '</div>';
         }).join('');
