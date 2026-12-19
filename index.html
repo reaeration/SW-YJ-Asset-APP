@@ -250,7 +250,7 @@
           <h3 id="txFormHeading" class="text-sm font-bold text-slate-900">지출·수입·송금 입력</h3>
           <button type="button" id="cancelTxEditBtn" onclick="resetTxForm()" class="hidden text-xs font-semibold text-rose-600">수정 취소</button>
         </div>
-        <form id="txForm" onsubmit="handleTxSubmit(event)" class="grid grid-cols-2 md:grid-cols-6 gap-2.5">
+        <form id="txForm" onsubmit="handleTxSubmit(event)" class="grid grid-cols-2 md:grid-cols-7 gap-2.5">
           <input type="hidden" id="txEditId" value="">
           <div>
             <label for="txType" class="block text-xs font-medium text-slate-600 mb-1">구분</label>
@@ -273,27 +273,44 @@
           </div>
           <div>
             <label for="txCategory" class="block text-xs font-medium text-slate-600 mb-1">카테고리</label>
-            <select id="txCategory" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
+            <select id="txCategory" onchange="handleTxCategoryChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white"></select>
           </div>
-          <div>
+          <div class="col-span-2 md:col-span-1">
             <label id="txMerchantLabel" for="txMerchant" class="block text-xs font-medium text-slate-600 mb-1">사용처 / 내용</label>
-            <input type="text" id="txMerchant" required placeholder="예: 이마트 장보기 / 유진☆ 생활비" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="text" id="txMerchant" required placeholder="예: 이마트 장보기 / SCHD 배당" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
           </div>
           <div>
-            <label for="txAmount" class="block text-xs font-medium text-slate-600 mb-1">금액 (원)</label>
-            <input type="number" id="txAmount" required min="1" step="1" placeholder="50000" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            <label for="txCurrency" class="block text-xs font-medium text-slate-600 mb-1">통화</label>
+            <select id="txCurrency" onchange="handleTxCurrencyChange(false)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+              <option value="KRW" selected>KRW (원)</option>
+              <option value="USD">USD ($ 달러)</option>
+              <option value="JPY">JPY (¥ 엔)</option>
+              <option value="EUR">EUR (€ 유로)</option>
+            </select>
           </div>
-          <div id="txAssetWrap" class="col-span-2 md:col-span-6 pt-1">
+          <div>
+            <label id="txAmountLabel" for="txAmount" class="block text-xs font-medium text-slate-600 mb-1">금액 (원)</label>
+            <input type="number" id="txAmount" required min="1" step="1" oninput="updateTxFxPreview()" placeholder="50000" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+          </div>
+          <div id="txFxPreviewWrap" class="hidden col-span-2 md:col-span-7 p-3 rounded-xl bg-sky-50/80 border border-sky-200/90 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <label id="txCustomFxRateLabel" for="txCustomFxRate" class="font-bold text-sky-950">적용 환율 (1 USD 기준 원화):</label>
+              <input type="number" id="txCustomFxRate" step="0.01" min="1" oninput="updateTxFxPreview()" class="w-28 rounded-lg border border-sky-300 px-2.5 py-1 text-xs font-bold bg-white text-slate-900">
+              <button type="button" onclick="resetTxCustomFxRateToLive()" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-100 border border-sky-200 text-[11px] font-semibold text-sky-700">최신환율 적용</button>
+            </div>
+            <p id="txFxConvertedReadout" class="font-bold text-sky-900">원화 환산 반영액: 0원 (작성 시점 환율로 고정 기록)</p>
+          </div>
+          <div id="txAssetWrap" class="col-span-2 md:col-span-7 pt-1">
             <label id="txMethodLabel" for="txMethod" class="block text-xs font-medium text-slate-600 mb-1">결제수단(출금대상)</label>
             <select id="txMethod" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
           </div>
-          <div id="txToAssetWrap" class="hidden col-span-2 md:col-span-6">
+          <div id="txToAssetWrap" class="hidden col-span-2 md:col-span-7">
             <label for="txToAssetId" class="block text-xs font-medium text-slate-600 mb-1">입금 계좌 (내·부부 계좌 이체 시 선택)</label>
             <select id="txToAssetId" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
           </div>
-          <div id="txMemoWrap" class="col-span-2 md:col-span-4 pt-0.5">
+          <div id="txMemoWrap" class="col-span-2 md:col-span-5 pt-0.5">
             <label for="txMemo" class="block text-xs font-medium text-slate-600 mb-1">메모</label>
-            <input type="text" id="txMemo" placeholder="예: 주말 장보기, 포인트 차감결제, 할부 등 직접 입력" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="text" id="txMemo" placeholder="예: SCHD 세후 배당금, 주말 장보기, 할부 등 직접 입력" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
           </div>
           <div id="txSubmitWrap" class="col-span-2 md:col-span-2 flex items-end pt-0.5">
             <button type="submit" id="txSubmitBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">가계부에 저장</button>
@@ -999,7 +1016,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-sm md:text-base font-bold text-slate-900">실시간 자동 클라우드 동기화</h2>
-                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.9 카드품목연동·이중결제방지</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v4.0 가계부외화·배당예수금연동</span>
                 <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
               </div>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">최초 1회 연결 주소 저장 → 클라우드 자동 업로드<br>동기화는 8초마다 자동 반영</p>
@@ -1028,7 +1045,7 @@
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">장부 업로드</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.9 카드품목연동·이중결제방지])</p>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v4.0 가계부외화·배당예수금연동])</p>
       </section>
 
       <!-- Home Screen Icon & App Name Customizer -->
@@ -1593,6 +1610,19 @@
       '기타'
     ];
     const PAYMENT_WITHDRAW_CATEGORIES = ['입출금통장', '충전 페이류', '신용카드'];
+    const INCOME_DEPOSIT_CATEGORIES = [
+      '입출금통장',
+      '미국 개별주식 & 미국 ETF',
+      '일본 개별주식 & 일본 ETF',
+      '국내 개별주식 & 국내 ETF',
+      '연금저축펀드',
+      '암호화폐(거래소)',
+      '암호화폐(스테이킹)',
+      '예금&적금',
+      '충전 페이류',
+      '현금',
+      '신용카드'
+    ];
     const RECONCILE_DEFAULT_CATEGORIES = ['입출금통장', '충전 페이류', '현금', '예금&적금', '신용카드'];
     const INCOME_CATEGORIES = ['급여·상여', '부수입', '배당·이자', '기타'];
     const TRANSFER_CATEGORIES = ['부부 간 송금', '입출금계좌 이체', '페이충전', '저축관련 이체', '투자계좌 이체', '모임통장·회비', '현금결제·정산', '기타'];
@@ -7302,15 +7332,37 @@
         .replace(/(잔액|누적|한도|가능금액|보유\s*포인트|적립예정|적립완료|포인트\s*적립|혜택|즉시할인|쿠폰할인|할인금액|포인트\s*사용)\s*[:：]?\s*[+-]?\s*[0-9,]+\s*(?:원|P|p)?/g, ' ')
         .replace(/[0-9,]+\s*(?:원|P|p)\s*(?:적립예정|적립완료|적립|할인)/g, ' ');
 
-      // Prefer explicit 결제금액 / 실결제금액 if present
+      // Prefer explicit 결제금액 / 실결제금액 in KRW, or USD/JPY/EUR foreign dividend/payment notifications when no KRW '원' is present
       let amount = 0;
+      let detectedForeignCurr = 'KRW';
+      let detectedForeignAmt = 0;
+      let detectedFxRate = 1;
       const explicitPaid = withoutNoise.match(/(?:실결제금액|실결제|결제금액|결제완료|승인금액)\s*[:：]?\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{2,})\s*원?/);
       if (explicitPaid) {
         amount = parseInt(explicitPaid[1].replace(/,/g, ''), 10);
       } else {
         const allWonMatches = Array.from(withoutNoise.matchAll(/([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{2,})\s*원/g));
-        if (!allWonMatches.length) return null;
-        amount = parseInt(allWonMatches[0][1].replace(/,/g, ''), 10);
+        if (allWonMatches.length) {
+          amount = parseInt(allWonMatches[0][1].replace(/,/g, ''), 10);
+        } else {
+          const usdMatch = withoutNoise.match(/(?:USD|US\$|\$)\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)|([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(?:USD|달러)/i);
+          const jpyMatch = withoutNoise.match(/(?:JPY|¥|￥)\s*([0-9]+(?:,[0-9]{3})*)|([0-9]+(?:,[0-9]{3})*)\s*(?:JPY|엔)/i);
+          const eurMatch = withoutNoise.match(/(?:EUR|€)\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)|([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(?:EUR|유로)/i);
+          if (usdMatch) {
+            detectedForeignCurr = 'USD';
+            detectedForeignAmt = parseFloat((usdMatch[1] || usdMatch[2]).replace(/,/g, ''));
+          } else if (jpyMatch) {
+            detectedForeignCurr = 'JPY';
+            detectedForeignAmt = parseFloat((jpyMatch[1] || jpyMatch[2]).replace(/,/g, ''));
+          } else if (eurMatch) {
+            detectedForeignCurr = 'EUR';
+            detectedForeignAmt = parseFloat((eurMatch[1] || eurMatch[2]).replace(/,/g, ''));
+          }
+          if (detectedForeignCurr !== 'KRW' && detectedForeignAmt > 0) {
+            detectedFxRate = getLiveFxBasisRateForCurrency(detectedForeignCurr);
+            amount = computeFrozenKrwFromTxCurrency(detectedForeignAmt, detectedForeignCurr, detectedFxRate);
+          }
+        }
       }
       if (!amount || amount <= 0) return null;
 
@@ -7372,7 +7424,10 @@
         category: category,
         merchant: merchant.slice(0, 40),
         method: method,
-        amount: amount
+        amount: amount,
+        originalCurrency: detectedForeignCurr,
+        originalAmount: detectedForeignCurr !== 'KRW' ? detectedForeignAmt : amount,
+        appliedFxRate: detectedFxRate
       };
     }
 
@@ -7465,27 +7520,37 @@
       return Math.round(Number(asset.amount || 0)).toLocaleString('ko-KR') + '원';
     }
 
-    // onlyWithdrawCats=true restricts strictly to ['입출금통장', '충전 페이류'] as requested
-    function buildRegisteredAssetOptionsHtml(selectedId, emptyOptionLabel, onlyWithdrawCats) {
+    // filterMode: true/'withdraw' -> PAYMENT_WITHDRAW_CATEGORIES; 'income' -> INCOME_DEPOSIT_CATEGORIES (includes 증권·연금 외화/원화 예수금 입금!); false/'all' -> all accounts
+    function buildRegisteredAssetOptionsHtml(selectedId, emptyOptionLabel, filterMode) {
       const topEmpty = '<option value="">' + escapeHtml(emptyOptionLabel || '미선택 (계좌 잔액 변동 없음)') + '</option>';
-      const allowedCats = onlyWithdrawCats
-        ? PAYMENT_WITHDRAW_CATEGORIES
-        : ['입출금통장', '충전 페이류', '예금&적금', '현금'].concat(
-            ASSET_CATEGORIES.filter(function (c) { return ['입출금통장', '충전 페이류', '예금&적금', '현금'].indexOf(c) === -1; })
-          );
+      let allowedCats = null;
+      if (filterMode === 'income') {
+        allowedCats = INCOME_DEPOSIT_CATEGORIES;
+      } else if (filterMode === true || filterMode === 'withdraw') {
+        allowedCats = PAYMENT_WITHDRAW_CATEGORIES;
+      } else {
+        allowedCats = ['입출금통장', '충전 페이류', '예금&적금', '현금'].concat(
+          ASSET_CATEGORIES.filter(function (c) { return ['입출금통장', '충전 페이류', '예금&적금', '현금'].indexOf(c) === -1; })
+        );
+      }
 
       const eligibleAssets = (state.assets || []).filter(function (a) {
         return allowedCats.indexOf(a.category) !== -1;
       });
 
       if (!eligibleAssets.length) {
-        return '<option value="">등록된 입출금통장·신용카드·페이 없음 (자산관리 탭에서 추가)</option>';
+        return '<option value="">등록된 계좌·카드·페이 없음 (자산관리 탭에서 추가)</option>';
       }
 
       const groupsHtml = allowedCats.map(function (cat) {
         const items = eligibleAssets.filter(function (a) { return a.category === cat; });
         if (!items.length) return '';
-        const groupTitle = cat === '신용카드' ? '신용카드 (사용액 누적 → 결제일 통장출금)' : cat;
+        let groupTitle = cat;
+        if (cat === '신용카드') {
+          groupTitle = filterMode === 'income' ? '신용카드 (결제취소·캐시백 차감)' : '신용카드 (사용액 누적 → 결제일 통장출금)';
+        } else if (isMultiHoldingCategory(cat) && (filterMode === 'income' || !filterMode)) {
+          groupTitle = cat + ' (계좌 예수금 입금·출금)';
+        }
         const opts = items.map(function (a) {
           const isSel = a.id === selectedId ? ' selected' : '';
           const balStr = formatAssetCurrentBalanceShort(a);
@@ -7495,6 +7560,10 @@
             const cDayNum = resolveCardCutoffDay(a);
             const cDayTxt = cDayNum > 0 ? ((cDayNum === 31 ? '말일' : (cDayNum + '일')) + ' 마감 → ') : '';
             label = '[' + a.owner + '] ' + a.name + ' (누적 미결제 ' + balStr + ' · ' + cDayTxt + '매월 ' + bDay + ' 결제)';
+          } else if (isMultiHoldingAccount(a)) {
+            const cCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a.category);
+            const cBal = Number(a.cashBalance) || 0;
+            label = '[' + a.owner + '] ' + a.name + ' (예수금 ' + formatCurrencyNativeAmount(cBal, cCurr) + ')';
           }
           return '<option value="' + escapeHtml(a.id) + '"' + isSel + '>' + escapeHtml(label) + '</option>';
         }).join('');
@@ -7524,8 +7593,13 @@
       const filterEl = document.getElementById('ledgerAssetFilter');
       if (!filterEl) return;
       const prev = filterEl.value || 'ALL';
+      const usedAssetIds = {};
+      (state.transactions || []).forEach(function (t) {
+        if (t && t.assetId) usedAssetIds[t.assetId] = true;
+        if (t && t.toAssetId) usedAssetIds[t.toAssetId] = true;
+      });
       const payAssets = (state.assets || []).filter(function (a) {
-        return PAYMENT_WITHDRAW_CATEGORIES.indexOf(a.category) !== -1;
+        return PAYMENT_WITHDRAW_CATEGORIES.indexOf(a.category) !== -1 || Boolean(usedAssetIds[a.id]);
       });
       let html = '<option value="ALL">전체 결제수단</option>';
       payAssets.forEach(function (a) {
@@ -7577,6 +7651,11 @@
       const toSelEl = document.getElementById('txToAssetId');
       if (!selEl || !toSelEl) return;
 
+      const txType = (document.getElementById('txType') && document.getElementById('txType').value) || 'expense';
+      const isIncomeMode = txType === 'income';
+      const allowedPrimaryCats = isIncomeMode ? INCOME_DEPOSIT_CATEGORIES : PAYMENT_WITHDRAW_CATEGORIES;
+      const filterMode = isIncomeMode ? 'income' : 'withdraw';
+
       const owner = (document.getElementById('txOwner') && document.getElementById('txOwner').value) || '승원★';
       const editId = (document.getElementById('txEditId') && document.getElementById('txEditId').value) || '';
 
@@ -7585,7 +7664,7 @@
         targetAssetId = getDefaultAssetIdForOwner(owner);
       }
       const foundTarget = findAssetById(targetAssetId);
-      if (!foundTarget || PAYMENT_WITHDRAW_CATEGORIES.indexOf(foundTarget.category) === -1) {
+      if (!foundTarget || allowedPrimaryCats.indexOf(foundTarget.category) === -1) {
         targetAssetId = !editId ? getDefaultAssetIdForOwner(owner) : '';
       }
 
@@ -7594,9 +7673,9 @@
         targetToAssetId = '';
       }
 
-      // Strictly show ONLY 입출금통장 & 충전 페이류 in payment/withdrawal dropdown (skip rebuilding an actively open select)
       if (!preserveSelection || document.activeElement !== selEl) {
-        selEl.innerHTML = buildRegisteredAssetOptionsHtml(targetAssetId, '미선택 (계좌 잔액 변동 없음)', true);
+        const emptyLbl = isIncomeMode ? '미선택 (계좌·예수금 잔액 변동 없음)' : '미선택 (계좌 잔액 변동 없음)';
+        selEl.innerHTML = buildRegisteredAssetOptionsHtml(targetAssetId, emptyLbl, filterMode);
         selEl.value = targetAssetId || '';
       }
       if (!preserveSelection || document.activeElement !== toSelEl) {
@@ -7636,9 +7715,10 @@
       return Math.round(deltaKrw);
     }
 
-    function adjustSingleAssetByKrw(assetId, signedDeltaKrw, txMonth) {
-      if (!assetId || !signedDeltaKrw) return false;
+    function adjustSingleAssetByKrw(assetId, signedDeltaKrw, txMonth, nativeCurr, signedDeltaNative) {
+      if (!assetId || (!signedDeltaKrw && !signedDeltaNative)) return false;
       let changed = false;
+      const hasExactNative = Boolean(nativeCurr && nativeCurr !== 'KRW' && typeof signedDeltaNative === 'number' && !isNaN(signedDeltaNative) && signedDeltaNative !== 0);
 
       state.assets = state.assets.map(function (a) {
         if (a.id !== assetId) return a;
@@ -7646,7 +7726,9 @@
 
         if (isMultiHoldingAccount(a)) {
           const cashCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a.category);
-          const deltaCash = convertKrwDeltaToAssetCurrency(signedDeltaKrw, cashCurr);
+          const deltaCash = (hasExactNative && cashCurr === nativeCurr)
+            ? signedDeltaNative
+            : convertKrwDeltaToAssetCurrency(signedDeltaKrw, cashCurr);
           const nextCash = (cashCurr === 'KRW' || cashCurr === 'JPY')
             ? Math.round((Number(a.cashBalance || 0) + deltaCash))
             : Math.round((Number(a.cashBalance || 0) + deltaCash) * 100) / 100;
@@ -7676,7 +7758,10 @@
           });
         }
 
-        const deltaNative = convertKrwDeltaToAssetCurrency(signedDeltaKrw, a.currency || 'KRW');
+        const acctCurr = a.currency || 'KRW';
+        const deltaNative = (hasExactNative && acctCurr === nativeCurr)
+          ? signedDeltaNative
+          : convertKrwDeltaToAssetCurrency(signedDeltaKrw, acctCurr);
         const isDebt = isLiabilityCategory(a.category);
         const rawNext = isDebt ? (Number(a.amount || 0) - deltaNative) : (Number(a.amount || 0) + deltaNative);
         const nextAmt = Math.round(rawNext * 100) / 100;
@@ -7712,26 +7797,28 @@
     function applyTxBalanceEffect(tx, direction) {
       if (!tx || tx.isReconcileAdjustment) return false;
       const amt = Math.round(Number(tx.amount) || 0);
-      if (amt <= 0) return false;
+      const origCurr = (tx.originalCurrency && tx.originalCurrency !== 'KRW') ? tx.originalCurrency : '';
+      const origAmt = origCurr ? (Number(tx.originalAmount) || 0) : 0;
+      if (amt <= 0 && origAmt <= 0) return false;
       const dir = direction === -1 ? -1 : 1;
       const txMonth = (tx.date && tx.date.slice(0, 7)) || state.selectedMonth;
 
       let touched = false;
       if (tx.type === 'income') {
         if (tx.assetId) {
-          touched = adjustSingleAssetByKrw(tx.assetId, amt * dir, txMonth) || touched;
+          touched = adjustSingleAssetByKrw(tx.assetId, amt * dir, txMonth, origCurr, origAmt * dir) || touched;
         }
       } else if (tx.type === 'transfer') {
         if (tx.assetId) {
-          touched = adjustSingleAssetByKrw(tx.assetId, -amt * dir, txMonth) || touched;
+          touched = adjustSingleAssetByKrw(tx.assetId, -amt * dir, txMonth, origCurr, -origAmt * dir) || touched;
         }
         if (tx.toAssetId && tx.toAssetId !== tx.assetId) {
-          touched = adjustSingleAssetByKrw(tx.toAssetId, amt * dir, txMonth) || touched;
+          touched = adjustSingleAssetByKrw(tx.toAssetId, amt * dir, txMonth, origCurr, origAmt * dir) || touched;
         }
       } else {
         // expense
         if (tx.assetId) {
-          touched = adjustSingleAssetByKrw(tx.assetId, -amt * dir, txMonth) || touched;
+          touched = adjustSingleAssetByKrw(tx.assetId, -amt * dir, txMonth, origCurr, -origAmt * dir) || touched;
         }
       }
       return touched;
@@ -7790,7 +7877,9 @@
       container.classList.remove('hidden');
       list.innerHTML = parsedSmsDrafts.map(function (d, idx) {
         if (d.assetId === undefined) {
-          d.assetId = guessAssetIdFromSms(d.method, d.owner);
+          d.assetId = (d.type === 'income' && d.originalCurrency && d.originalCurrency !== 'KRW')
+            ? (findPreferredAccountForForeignIncome(d.owner, d.originalCurrency) || guessAssetIdFromSms(d.method, d.owner))
+            : guessAssetIdFromSms(d.method, d.owner);
         }
         if (d.memo === undefined) {
           d.memo = d.method && d.method !== '앱푸시·카드' ? d.method : '';
@@ -7799,7 +7888,10 @@
         const optionsHtml = cats.map(function (c) {
           return '<option value="' + c + '"' + (c === d.category ? ' selected' : '') + '>' + c + '</option>';
         }).join('');
-        const assetOptionsHtml = buildRegisteredAssetOptionsHtml(d.assetId, '미선택 (잔액 미반영)', true);
+        const assetOptionsHtml = buildRegisteredAssetOptionsHtml(d.assetId, '미선택 (잔액 미반영)', d.type === 'income' ? 'income' : 'withdraw');
+        const smsAmtDisp = (d.originalCurrency && d.originalCurrency !== 'KRW' && Number(d.originalAmount) > 0)
+          ? (formatCurrencyNativeAmount(d.originalAmount, d.originalCurrency) + ' (' + formatKrw(d.amount) + ')')
+          : formatKrw(d.amount);
 
         return '<div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200/80 text-xs space-y-2">' +
           '<div class="flex flex-wrap items-center justify-between gap-2">' +
@@ -7807,7 +7899,7 @@
               '<span class="font-bold text-slate-900">' + escapeHtml(d.merchant) + '</span> ' +
               '<span class="text-slate-500">(' + d.date + ' · ' + escapeHtml(d.owner) + ')</span>' +
             '</div>' +
-            '<span class="font-extrabold text-sky-800">' + formatKrw(d.amount) + '</span>' +
+            '<span class="font-extrabold text-sky-800">' + escapeHtml(smsAmtDisp) + '</span>' +
           '</div>' +
           '<div class="grid grid-cols-1 sm:grid-cols-4 gap-1.5">' +
             '<select onchange="updateSmsDraftType(' + idx + ', this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold bg-white">' +
@@ -7888,6 +7980,9 @@
           method: linkedAsset ? linkedAsset.name : '미선택',
           memo: (d.memo || '').trim(),
           amount: d.amount,
+          originalCurrency: d.originalCurrency || 'KRW',
+          originalAmount: Number(d.originalAmount) > 0 ? Number(d.originalAmount) : d.amount,
+          appliedFxRate: Number(d.appliedFxRate) > 0 ? Number(d.appliedFxRate) : 1,
           updatedAt: Date.now()
         };
         state.transactions.unshift(txObj);
@@ -7903,6 +7998,135 @@
       saveState(true);
       renderAll();
       showToast(count + '건 가계부 등록 완료' + (linkedCount ? ' (계좌·카드 누적액 자동 반영)' : '') + '!');
+    }
+
+    function getLiveFxBasisRateForCurrency(curr) {
+      const fx = (state && state.exchangeRates) || DEFAULT_FX_RATES;
+      if (curr === 'USD') return Number(fx.USD) || DEFAULT_FX_RATES.USD;
+      if (curr === 'JPY') return Number(fx.JPY100) || DEFAULT_FX_RATES.JPY100;
+      if (curr === 'EUR') return Number(fx.EUR) || DEFAULT_FX_RATES.EUR;
+      return 1;
+    }
+
+    function computeFrozenKrwFromTxCurrency(rawAmt, curr, customRateNum) {
+      const n = Number(rawAmt) || 0;
+      if (n <= 0) return 0;
+      if (!curr || curr === 'KRW') return Math.round(n);
+      const rate = (Number(customRateNum) > 0) ? Number(customRateNum) : getLiveFxBasisRateForCurrency(curr);
+      if (curr === 'JPY') return Math.max(1, Math.round(n * (rate / 100)));
+      return Math.max(1, Math.round(n * rate));
+    }
+
+    function findPreferredAccountForForeignIncome(owner, curr) {
+      const list = (state && state.assets) || [];
+      if (curr === 'USD') {
+        const ownUs = list.find(function (a) {
+          return a.owner === owner && (a.category === '미국 개별주식 & 미국 ETF' || (a.category === '입출금통장' && a.currency === 'USD'));
+        });
+        if (ownUs) return ownUs.id;
+        const anyUs = list.find(function (a) {
+          return a.category === '미국 개별주식 & 미국 ETF' || (a.category === '입출금통장' && a.currency === 'USD');
+        });
+        if (anyUs) return anyUs.id;
+      } else if (curr === 'JPY') {
+        const ownJp = list.find(function (a) {
+          return a.owner === owner && (a.category === '일본 개별주식 & 일본 ETF' || (a.category === '입출금통장' && a.currency === 'JPY'));
+        });
+        if (ownJp) return ownJp.id;
+        const anyJp = list.find(function (a) {
+          return a.category === '일본 개별주식 & 일본 ETF' || (a.category === '입출금통장' && a.currency === 'JPY');
+        });
+        if (anyJp) return anyJp.id;
+      } else if (curr === 'EUR') {
+        const ownEur = list.find(function (a) { return a.owner === owner && a.category === '입출금통장' && a.currency === 'EUR'; });
+        if (ownEur) return ownEur.id;
+      }
+      return '';
+    }
+
+    function handleTxCategoryChange() {
+      const typeEl = document.getElementById('txType');
+      const catEl = document.getElementById('txCategory');
+      const currEl = document.getElementById('txCurrency');
+      const editId = document.getElementById('txEditId') ? document.getElementById('txEditId').value : '';
+      if (!editId && typeEl && typeEl.value === 'income' && catEl && catEl.value === '배당·이자' && currEl && currEl.value !== 'KRW') {
+        const owner = (document.getElementById('txOwner') && document.getElementById('txOwner').value) || '승원★';
+        const matchId = findPreferredAccountForForeignIncome(owner, currEl.value);
+        const selEl = document.getElementById('txMethod');
+        if (matchId && selEl) selEl.value = matchId;
+      }
+    }
+
+    function handleTxCurrencyChange(keepCustomRate) {
+      const currEl = document.getElementById('txCurrency');
+      const amtEl = document.getElementById('txAmount');
+      const amtLbl = document.getElementById('txAmountLabel');
+      const fxWrap = document.getElementById('txFxPreviewWrap');
+      const rateLbl = document.getElementById('txCustomFxRateLabel');
+      const rateIn = document.getElementById('txCustomFxRate');
+      if (!currEl || !amtEl) return;
+
+      const curr = currEl.value || 'KRW';
+      if (curr === 'KRW') {
+        if (amtLbl) amtLbl.textContent = '금액 (원)';
+        amtEl.step = '1';
+        amtEl.min = '1';
+        amtEl.placeholder = '50000';
+        if (fxWrap) fxWrap.classList.add('hidden');
+      } else {
+        const symMap = { USD: '$ 달러', JPY: '¥ 엔', EUR: '€ 유로' };
+        if (amtLbl) amtLbl.textContent = '외화 금액 (' + (symMap[curr] || curr) + ')';
+        if (curr === 'JPY') {
+          amtEl.step = '1';
+          amtEl.min = '1';
+          amtEl.placeholder = '예: 2400';
+        } else {
+          amtEl.step = '0.01';
+          amtEl.min = '0.01';
+          amtEl.placeholder = '예: 18.45';
+        }
+        if (rateLbl) {
+          rateLbl.textContent = curr === 'JPY'
+            ? '적용 환율 (100 JPY 기준 원화):'
+            : ('적용 환율 (1 ' + curr + ' 기준 원화):');
+        }
+        if (rateIn && (!keepCustomRate || !(Number(rateIn.value) > 0))) {
+          rateIn.value = getLiveFxBasisRateForCurrency(curr);
+        }
+        if (fxWrap) fxWrap.classList.remove('hidden');
+
+        // When entering foreign-currency dividend/income, auto-suggest matching US/JP brokerage or FX account!
+        const editId = document.getElementById('txEditId') ? document.getElementById('txEditId').value : '';
+        const txType = document.getElementById('txType') ? document.getElementById('txType').value : 'expense';
+        const txCat = document.getElementById('txCategory') ? document.getElementById('txCategory').value : '';
+        if (!editId && txType === 'income' && txCat === '배당·이자') {
+          const owner = (document.getElementById('txOwner') && document.getElementById('txOwner').value) || '승원★';
+          const prefId = findPreferredAccountForForeignIncome(owner, curr);
+          const selEl = document.getElementById('txMethod');
+          if (prefId && selEl) selEl.value = prefId;
+        }
+      }
+      updateTxFxPreview();
+    }
+
+    function resetTxCustomFxRateToLive() {
+      const curr = (document.getElementById('txCurrency') && document.getElementById('txCurrency').value) || 'KRW';
+      const rateIn = document.getElementById('txCustomFxRate');
+      if (rateIn && curr !== 'KRW') {
+        rateIn.value = getLiveFxBasisRateForCurrency(curr);
+      }
+      updateTxFxPreview();
+    }
+
+    function updateTxFxPreview() {
+      const curr = (document.getElementById('txCurrency') && document.getElementById('txCurrency').value) || 'KRW';
+      const readout = document.getElementById('txFxConvertedReadout');
+      if (!readout || curr === 'KRW') return;
+      const rawAmt = Number(document.getElementById('txAmount') && document.getElementById('txAmount').value) || 0;
+      const rateVal = Number(document.getElementById('txCustomFxRate') && document.getElementById('txCustomFxRate').value) || getLiveFxBasisRateForCurrency(curr);
+      const krw = computeFrozenKrwFromTxCurrency(rawAmt, curr, rateVal);
+      const nativeDisp = rawAmt > 0 ? formatCurrencyNativeAmount(rawAmt, curr) : formatCurrencyNativeAmount(0, curr);
+      readout.textContent = nativeDisp + ' → 원화 환산 반영액: ' + formatKrw(krw) + ' (작성 시점 환율로 고정 기록)';
     }
 
     function syncTxCategoryOptions() {
@@ -7925,7 +8149,7 @@
         submitWrap.className = 'col-span-2 md:col-span-2 flex items-end pt-0.5';
       } else if (type === 'income') {
         mLabel.textContent = '수입처 / 내용';
-        assetLabel.textContent = '결제수단(입금대상)';
+        assetLabel.textContent = '입금 계좌 (통장 · 증권 외화/원화 예수금 · 페이)';
         toAssetWrap.classList.add('hidden');
         submitWrap.className = 'col-span-2 md:col-span-2 flex items-end pt-0.5';
       } else {
@@ -7935,12 +8159,27 @@
         submitWrap.className = 'col-span-2 md:col-span-2 flex items-end pt-0.5';
       }
       populateTxAssetDropdowns(true);
+      handleTxCategoryChange();
     }
 
     function handleTxSubmit(e) {
       e.preventDefault();
       const editId = document.getElementById('txEditId').value;
       const type = document.getElementById('txType').value;
+      const txCurr = (document.getElementById('txCurrency') && document.getElementById('txCurrency').value) || 'KRW';
+      const rawInputAmt = Number(document.getElementById('txAmount').value) || 0;
+      if (rawInputAmt <= 0) return;
+
+      const appliedRate = txCurr === 'KRW'
+        ? 1
+        : (Number(document.getElementById('txCustomFxRate') && document.getElementById('txCustomFxRate').value) || getLiveFxBasisRateForCurrency(txCurr));
+      const cleanOrigAmt = txCurr === 'KRW'
+        ? Math.round(rawInputAmt)
+        : (txCurr === 'JPY' ? Math.round(rawInputAmt * 100) / 100 : Math.round(rawInputAmt * 100) / 100);
+      const frozenKrwAmt = txCurr === 'KRW'
+        ? Math.round(rawInputAmt)
+        : computeFrozenKrwFromTxCurrency(cleanOrigAmt, txCurr, appliedRate);
+
       const assetId = document.getElementById('txMethod').value || '';
       const toAssetId = type === 'transfer' ? (document.getElementById('txToAssetId').value || '') : '';
       const fromAsset = findAssetById(assetId);
@@ -7960,7 +8199,10 @@
         date: document.getElementById('txDate').value,
         category: document.getElementById('txCategory').value,
         merchant: document.getElementById('txMerchant').value.trim(),
-        amount: Math.round(Number(document.getElementById('txAmount').value) || 0),
+        amount: frozenKrwAmt,
+        originalCurrency: txCurr,
+        originalAmount: cleanOrigAmt,
+        appliedFxRate: Math.round(appliedRate * 100) / 100,
         assetId: assetId,
         toAssetId: toAssetId,
         method: methodLabel,
@@ -7985,6 +8227,9 @@
           const sched = getScheduledWithdrawalForSwipeDate(fromAsset, txObj.date);
           const dueTxt = sched ? (sched.shortLabel + ' 출금예정') : '결제일 일괄출금';
           showToast('가계부 지출 품목 등록 + ' + fromAsset.name + ' 누적액 반영 완료! (' + dueTxt + ' · 이중지출 없음)');
+        } else if (txCurr !== 'KRW') {
+          const fDisp = formatCurrencyNativeAmount(cleanOrigAmt, txCurr) + ' (' + formatKrw(frozenKrwAmt) + ')';
+          showToast(touchedBalance ? ('외화 내역 ' + fDisp + ' 저장 및 선택 계좌·예수금에 자동 반영되었습니다!') : ('외화 내역 ' + fDisp + ' 가계부에 저장되었습니다!'));
         } else {
           showToast(touchedBalance ? '가계부에 저장되고 선택 계좌 잔액에 자동 반영되었습니다.' : '가계부에 저장되었습니다.');
         }
@@ -8033,7 +8278,21 @@
       document.getElementById('txDate').value = item.date;
       document.getElementById('txCategory').value = item.category;
       document.getElementById('txMerchant').value = item.merchant;
-      document.getElementById('txAmount').value = item.amount;
+      const itemOrigCurr = (item.originalCurrency && ['KRW', 'USD', 'JPY', 'EUR'].indexOf(item.originalCurrency) !== -1)
+        ? item.originalCurrency
+        : 'KRW';
+      document.getElementById('txCurrency').value = itemOrigCurr;
+      if (itemOrigCurr !== 'KRW') {
+        const rateIn = document.getElementById('txCustomFxRate');
+        if (rateIn) rateIn.value = Number(item.appliedFxRate) > 0 ? item.appliedFxRate : getLiveFxBasisRateForCurrency(itemOrigCurr);
+        handleTxCurrencyChange(true);
+        document.getElementById('txAmount').value = Number(item.originalAmount) > 0 ? item.originalAmount : item.amount;
+        updateTxFxPreview();
+      } else {
+        handleTxCurrencyChange(false);
+        document.getElementById('txAmount').value = item.amount;
+      }
+      populateTxAssetDropdowns(true);
       document.getElementById('txMethod').value = findAssetById(item.assetId) ? item.assetId : '';
       document.getElementById('txToAssetId').value = findAssetById(item.toAssetId) ? item.toAssetId : '';
 
@@ -8054,6 +8313,10 @@
       const prevDateVal = keepSelectedPaymentMethod ? (document.getElementById('txDate').value || '') : '';
       document.getElementById('txEditId').value = '';
       document.getElementById('txType').value = 'expense';
+      if (document.getElementById('txCurrency')) {
+        document.getElementById('txCurrency').value = 'KRW';
+        handleTxCurrencyChange(false);
+      }
       syncTxCategoryOptions();
       const owner = document.getElementById('txOwner').value || '승원★';
       populateTxAssetDropdowns(Boolean(keepSelectedPaymentMethod));
@@ -8168,6 +8431,13 @@
 
         const payDisplay = resolveTxPaymentDisplay(t);
         const cleanMemo = String(t.memo || '').replace(/^\[?\s*메모\s*[:：]\s*/, '').trim();
+        const isForeignTx = Boolean(t.originalCurrency && t.originalCurrency !== 'KRW' && Number(t.originalAmount) > 0);
+        const formattedTxAmount = isForeignTx
+          ? (prefix + formatCurrencyNativeAmount(t.originalAmount, t.originalCurrency) + ' (' + formatKrw(t.amount) + ')')
+          : (prefix + formatKrw(t.amount));
+        const fxMetaSuffix = (isForeignTx && Number(t.appliedFxRate) > 0)
+          ? (' · ' + (t.originalCurrency === 'JPY' ? '100엔=' : ('1' + t.originalCurrency + '=')) + Number(t.appliedFxRate).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '원 고정')
+          : '';
 
         return '<div class="py-3.5 space-y-1.5">' +
           '<div class="flex items-start justify-between gap-2">' +
@@ -8175,15 +8445,16 @@
               '<div class="flex flex-wrap items-center gap-1.5">' +
                 '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ' + badgeColor + '">' + escapeHtml(t.owner) + '</span>' +
                 typeBadge +
+                (isForeignTx ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">' + escapeHtml(t.originalCurrency) + ' 외화</span>' : '') +
                 '<span class="text-xs md:text-sm font-bold text-slate-900 break-words">' + escapeHtml(t.merchant) + '</span>' +
               '</div>' +
               '<p class="text-[11px] text-slate-500">' +
-                escapeHtml(t.date) + ' · ' + escapeHtml(t.category) +
+                escapeHtml(t.date) + ' · ' + escapeHtml(t.category) + escapeHtml(fxMetaSuffix) +
               '</p>' +
             '</div>' +
             '<div class="flex items-center gap-1.5 shrink-0">' +
               '<span class="text-xs md:text-sm font-extrabold ' + amtColor + '">' +
-                prefix + formatKrw(t.amount) +
+                escapeHtml(formattedTxAmount) +
               '</span>' +
               '<button type="button" onclick="editTx(\'' + t.id + '\')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">수정</button>' +
               '<button type="button" onclick="openConfirmModal(\'deleteTx\', \'' + t.id + '\')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600">삭제</button>' +
