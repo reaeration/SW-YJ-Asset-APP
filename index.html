@@ -661,12 +661,12 @@
             </div>
           </div>
 
-          <!-- Credit Card Billing Date & Linked Withdrawal Bank Setup (Shown when category === '신용카드') -->
+          <!-- Credit Card Billing Date, Statement Cutoff Date & Linked Withdrawal Bank Setup (Shown when category === '신용카드') -->
           <div id="assetCreditCardWrap" class="hidden col-span-2 md:col-span-6 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 class="text-xs font-extrabold text-amber-950">신용카드 결제일 · 출금 연동 계좌 설정</h4>
-                <p class="text-[11px] text-slate-600 mt-0.5">가계부에서 이 카드로 지출을 적으면 통장에서 바로 빠져나가지 않고 <strong>카드 사용 금액으로 누적</strong>되었다가, 지정한 <strong>매월 결제일에 연동 통장에서 한 번에 출금</strong>됩니다.</p>
+                <h4 class="text-xs font-extrabold text-amber-950">신용카드 결제일 · 명세서 집계 마감일 · 출금 계좌 설정</h4>
+                <p class="text-[11px] text-slate-600 mt-0.5"><strong>집계 마감일(명세서 작성기준일)</strong>까지 사용한 금액만 해당 결제일 출금액으로 확정되고 이후 사용분은 다음 달 결제일로 자동 이월되며, 결제일이 <strong>주말·공휴일이면 다음 영업일(월요일 등)</strong>에 출금됩니다.</p>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -675,35 +675,83 @@
                 <select id="ccLinkedBankSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
               </div>
               <div>
-                <label for="ccBillingDaySelect" class="block text-[11px] font-semibold text-slate-700 mb-1">매월 고정 결제일</label>
-                <select id="ccBillingDaySelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <label for="ccBillingDaySelect" class="block text-[11px] font-semibold text-slate-700 mb-1">매월 고정 결제일 (1일~말일 전체)</label>
+                <select id="ccBillingDaySelect" onchange="updateCcSchedulePreviewBox()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
                   <option value="1">매월 1일</option>
+                  <option value="2">매월 2일</option>
+                  <option value="3">매월 3일</option>
+                  <option value="4">매월 4일</option>
                   <option value="5">매월 5일</option>
+                  <option value="6">매월 6일</option>
+                  <option value="7">매월 7일</option>
+                  <option value="8">매월 8일</option>
+                  <option value="9">매월 9일</option>
                   <option value="10">매월 10일</option>
+                  <option value="11">매월 11일</option>
                   <option value="12">매월 12일</option>
                   <option value="13">매월 13일</option>
-                  <option value="14" selected>매월 14일</option>
+                  <option value="14">매월 14일</option>
                   <option value="15">매월 15일</option>
+                  <option value="16">매월 16일</option>
                   <option value="17">매월 17일</option>
+                  <option value="18">매월 18일</option>
+                  <option value="19">매월 19일</option>
                   <option value="20">매월 20일</option>
                   <option value="21">매월 21일</option>
+                  <option value="22" selected>매월 22일</option>
                   <option value="23">매월 23일</option>
+                  <option value="24">매월 24일</option>
                   <option value="25">매월 25일</option>
+                  <option value="26">매월 26일</option>
                   <option value="27">매월 27일</option>
+                  <option value="28">매월 28일</option>
+                  <option value="29">매월 29일</option>
+                  <option value="30">매월 30일</option>
                   <option value="31">매월 말일</option>
                 </select>
               </div>
               <div>
-                <label for="ccCycleModeSelect" class="block text-[11px] font-semibold text-slate-700 mb-1">결제일 정산 범위</label>
-                <select id="ccCycleModeSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
-                  <option value="accrued_until_due" selected>결제일까지 누적된 미결제액 일괄 출금</option>
-                  <option value="prev_month">전월 1일~말일 사용분만 당월 출금</option>
+                <label for="ccCutoffDaySelect" class="block text-[11px] font-semibold text-slate-700 mb-1">카드 집계 마감일 (명세서 작성기준일)</label>
+                <select id="ccCutoffDaySelect" onchange="updateCcSchedulePreviewBox()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                  <option value="1">매월 1일 마감 (익일~다음달 1일은 차월 결제)</option>
+                  <option value="2">매월 2일 마감 (익일~다음달 2일은 차월 결제)</option>
+                  <option value="3">매월 3일 마감 (익일~다음달 3일은 차월 결제)</option>
+                  <option value="4">매월 4일 마감 (익일~다음달 4일은 차월 결제)</option>
+                  <option value="5">매월 5일 마감 (익일~다음달 5일은 차월 결제)</option>
+                  <option value="6">매월 6일 마감 (익일~다음달 6일은 차월 결제)</option>
+                  <option value="7">매월 7일 마감 (익일~다음달 7일은 차월 결제)</option>
+                  <option value="8">매월 8일 마감 (익일~다음달 8일은 차월 결제)</option>
+                  <option value="9">매월 9일 마감 (익일~다음달 9일은 차월 결제)</option>
+                  <option value="10">매월 10일 마감 (익일~다음달 10일은 차월 결제)</option>
+                  <option value="11" selected>매월 11일 마감 (익일~다음달 11일은 차월 결제)</option>
+                  <option value="12">매월 12일 마감 (익일~다음달 12일은 차월 결제)</option>
+                  <option value="13">매월 13일 마감 (익일~다음달 13일은 차월 결제)</option>
+                  <option value="14">매월 14일 마감 (익일~다음달 14일은 차월 결제)</option>
+                  <option value="15">매월 15일 마감 (익일~다음달 15일은 차월 결제)</option>
+                  <option value="16">매월 16일 마감 (익일~다음달 16일은 차월 결제)</option>
+                  <option value="17">매월 17일 마감 (익일~다음달 17일은 차월 결제)</option>
+                  <option value="18">매월 18일 마감 (익일~다음달 18일은 차월 결제)</option>
+                  <option value="19">매월 19일 마감 (익일~다음달 19일은 차월 결제)</option>
+                  <option value="20">매월 20일 마감 (익일~다음달 20일은 차월 결제)</option>
+                  <option value="21">매월 21일 마감 (익일~다음달 21일은 차월 결제)</option>
+                  <option value="22">매월 22일 마감 (익일~다음달 22일은 차월 결제)</option>
+                  <option value="23">매월 23일 마감 (익일~다음달 23일은 차월 결제)</option>
+                  <option value="24">매월 24일 마감 (익일~다음달 24일은 차월 결제)</option>
+                  <option value="25">매월 25일 마감 (익일~다음달 25일은 차월 결제)</option>
+                  <option value="26">매월 26일 마감 (익일~다음달 26일은 차월 결제)</option>
+                  <option value="27">매월 27일 마감 (익일~다음달 27일은 차월 결제)</option>
+                  <option value="28">매월 28일 마감 (익일~다음달 28일은 차월 결제)</option>
+                  <option value="29">매월 29일 마감 (익일~다음달 29일은 차월 결제)</option>
+                  <option value="30">매월 30일 마감 (익일~다음달 30일은 차월 결제)</option>
+                  <option value="31">매월 말일 마감 (1일 ~ 말일 사용분 정산)</option>
+                  <option value="0">별도 마감일 없음 (결제일 당일까지 누적분 일괄 정산)</option>
                 </select>
               </div>
             </div>
+            <div id="ccSchedulePreviewBox" class="rounded-xl bg-white/90 border border-amber-200 px-3 py-2 text-[11px] text-amber-950 font-medium leading-relaxed"></div>
             <label class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-950 cursor-pointer pt-0.5">
               <input type="checkbox" id="ccAutoSettleCheck" checked class="rounded border-slate-300 text-amber-600">
-              <span>매월 결제일이 되면 연동 통장에서 누적 카드대금 자동 출금 반영 (가계부 이중 지출 방지 적용)</span>
+              <span>실제 결제일(주말·공휴일 시 다음 영업일)에 집계 마감분만 연동 통장에서 자동 출금 반영 (가계부 이중 지출 방지)</span>
             </label>
           </div>
 
@@ -951,7 +999,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-sm md:text-base font-bold text-slate-900">실시간 자동 클라우드 동기화</h2>
-                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.7 신용카드연동·자산요약개편</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">v3.8 카드집계일·공휴일이연·카테고리확장</span>
                 <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
               </div>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">최초 1회 연결 주소 저장 → 클라우드 자동 업로드<br>동기화는 8초마다 자동 반영</p>
@@ -980,7 +1028,7 @@
           <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">장부 업로드</button>
           <button type="button" onclick="downloadStandaloneHtml()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">깃허브 배포용 앱 파일(index.html) 내려받기</button>
         </div>
-        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.7 신용카드연동·자산요약개편])</p>
+        <p id="cloudSyncMessage" class="text-xs text-slate-600 font-medium">앱 기능 업데이트 시에만 새 index.html을 깃허브에 덮어쓰기 업로드하면 되며, 평소 장부 기록은 자동 동기화됩니다. ([v3.8 카드집계일·공휴일이연·카테고리확장])</p>
       </section>
 
       <!-- Home Screen Icon & App Name Customizer -->
@@ -1490,6 +1538,7 @@
       '외식비',
       '주거',
       '통신',
+      '구독',
       '관리비',
       '교통',
       '생활용품 · 쇼핑',
@@ -1503,7 +1552,7 @@
     const PAYMENT_WITHDRAW_CATEGORIES = ['입출금통장', '충전 페이류', '신용카드'];
     const RECONCILE_DEFAULT_CATEGORIES = ['입출금통장', '충전 페이류', '현금', '예금&적금'];
     const INCOME_CATEGORIES = ['급여·상여', '부수입', '배당·이자', '기타'];
-    const TRANSFER_CATEGORIES = ['부부 간 송금', '저축관련 이체', '투자계좌 이체', '모임통장·회비', '현금결제·정산', '기타'];
+    const TRANSFER_CATEGORIES = ['부부 간 송금', '입출금계좌 이체', '페이충전', '저축관련 이체', '투자계좌 이체', '모임통장·회비', '현금결제·정산', '기타'];
 
     // Exact ordered asset categories requested by user
     const ASSET_CATEGORIES = [
@@ -2633,10 +2682,11 @@
             currency: 'KRW',
             amount: 264000,
             linkedBankId: 'demo_a0',
-            billingDay: 14,
-            cycleMode: 'accrued_until_due',
+            billingDay: 22,
+            cutoffDay: 11,
+            cycleMode: 'custom_cutoff',
             autoSettle: true,
-            location: '생활비·관리비 카드 (매월 14일 출금)',
+            location: '생활비·구독 카드 (매월 11일 집계마감 → 22일 출금)',
             history: {
               '2026-11': { amount: 310000, currency: 'KRW', krw: 310000 },
               '2026-12': { amount: 264000, currency: 'KRW', krw: 264000 }
@@ -2850,13 +2900,27 @@
       let resolvedCurrency = hasPortfolio ? 'KRW' : (latestEntry ? (latestEntry.currency || curr) : curr);
       const needsInitQuote = Boolean(hasPortfolio && holdings.length > 0 && !allHoldingsPriced && (asset.openingNeedsInitialQuote !== false));
 
+      let resolvedCutoffDay = 0;
+      if (isCreditCardCategory(cat)) {
+        if (typeof asset.cutoffDay === 'number' && !isNaN(asset.cutoffDay)) {
+          resolvedCutoffDay = Math.min(31, Math.max(0, Math.round(asset.cutoffDay)));
+        } else if (typeof asset.cutoffDay === 'string' && asset.cutoffDay !== '') {
+          resolvedCutoffDay = Math.min(31, Math.max(0, parseInt(asset.cutoffDay, 10) || 0));
+        } else if (asset.cycleMode === 'prev_month') {
+          resolvedCutoffDay = 31;
+        } else {
+          resolvedCutoffDay = 0;
+        }
+      }
       const ccProps = isCreditCardCategory(cat)
         ? {
             linkedBankId: typeof asset.linkedBankId === 'string' ? asset.linkedBankId : '',
-            billingDay: Math.min(31, Math.max(1, parseInt(asset.billingDay, 10) || 14)),
-            cycleMode: asset.cycleMode === 'prev_month' ? 'prev_month' : 'accrued_until_due',
+            billingDay: Math.min(31, Math.max(1, parseInt(asset.billingDay, 10) || 22)),
+            cutoffDay: resolvedCutoffDay,
+            cycleMode: resolvedCutoffDay > 0 ? 'custom_cutoff' : 'accrued_until_due',
             autoSettle: asset.autoSettle !== false,
-            lastSettledCycle: typeof asset.lastSettledCycle === 'string' ? asset.lastSettledCycle : ''
+            lastSettledCycle: typeof asset.lastSettledCycle === 'string' ? asset.lastSettledCycle : '',
+            createdCycleYm: typeof asset.createdCycleYm === 'string' ? asset.createdCycleYm : ''
           }
         : {};
 
@@ -7016,6 +7080,7 @@
       if (/학원|교육|강의|인강|도서|교보문고|예스24|알라딘|수강료/.test(t)) return '교육';
       if (/약국|병원|의원|치과|한의원|검진|안과|피부과/.test(t)) return '의료 · 건강';
       if (/보험|이자|대출|세금|수수료/.test(t)) return '금융 · 보험';
+      if (/넷플릭스|netflix|유튜브|youtube|쿠팡와우|와우멤버십|네이버플러스|스포티파이|spotify|멜론|티빙|웨이브|디즈니|구독|chatgpt|애플뮤직|icloud|아이클라우드/.test(t)) return '구독';
       if (/영화|cgv|메가박스|롯데시네마|여행|숙박|호텔|항공|펜션|리조트|전시|공연|박물관/.test(t)) return '문화생활 · 여행';
       if (/쿠팡|네이버|스마트스토어|무신사|올리브영|다이소|11번가|지마켓|옥션|이케아|생활용품|쇼핑/.test(t)) return '생활용품 · 쇼핑';
       return '기타';
@@ -7240,10 +7305,12 @@
       let category = '기타';
       if (txType === 'expense') category = guessCategoryFromText(merchant + ' ' + clean);
       else if (txType === 'transfer') {
-        if (/투자|증권|주식|코인|업비트|키움|미래에셋/.test(clean) && !/적금/.test(clean)) category = '투자계좌 이체';
+        if (/페이\s*충전|머니\s*충전|네이버페이\s*충전|카카오페이\s*충전|토스페이\s*충전|페이충전/.test(clean)) category = '페이충전';
+        else if (/투자|증권|주식|코인|업비트|키움|미래에셋/.test(clean) && !/적금/.test(clean)) category = '투자계좌 이체';
         else if (/적금|저축|예금|청약/.test(clean)) category = '저축관련 이체';
         else if (/모임|회비/.test(clean)) category = '모임통장·회비';
         else if (/정산|더치페이/.test(clean)) category = '현금결제·정산';
+        else if (/입출금|내\s*계좌/.test(clean)) category = '입출금계좌 이체';
         else category = '부부 간 송금';
       } else if (txType === 'income') {
         if (/급여|월급|상여/.test(clean)) category = '급여·상여';
@@ -7379,8 +7446,10 @@
           const balStr = formatAssetCurrentBalanceShort(a);
           let label = '[' + a.owner + '] ' + a.name + ' (' + balStr + ')';
           if (isCreditCardCategory(a.category)) {
-            const bDay = a.billingDay === 31 ? '말일' : ((a.billingDay || 14) + '일');
-            label = '[' + a.owner + '] ' + a.name + ' (누적 결제예정 ' + balStr + ' · 매월 ' + bDay + ')';
+            const bDay = a.billingDay === 31 ? '말일' : ((a.billingDay || 22) + '일');
+            const cDayNum = resolveCardCutoffDay(a);
+            const cDayTxt = cDayNum > 0 ? ((cDayNum === 31 ? '말일' : (cDayNum + '일')) + ' 마감 → ') : '';
+            label = '[' + a.owner + '] ' + a.name + ' (누적 미결제 ' + balStr + ' · ' + cDayTxt + '매월 ' + bDay + ' 결제)';
           }
           return '<option value="' + escapeHtml(a.id) + '"' + isSel + '>' + escapeHtml(label) + '</option>';
         }).join('');
@@ -7633,7 +7702,11 @@
       }
       if (fromAsset) {
         if (isCreditCardCategory(fromAsset.category) && tx.type === 'expense') {
-          const bDay = fromAsset.billingDay === 31 ? '말일' : ((fromAsset.billingDay || 14) + '일');
+          const sched = getScheduledWithdrawalForSwipeDate(fromAsset, tx.date);
+          if (sched) {
+            return fromAsset.name + ' (신용누적 · ' + sched.shortLabel + ' 출금예정)';
+          }
+          const bDay = fromAsset.billingDay === 31 ? '말일' : ((fromAsset.billingDay || 22) + '일');
           return fromAsset.name + ' (신용누적 · 매월 ' + bDay + ' 출금)';
         }
         return fromAsset.name;
@@ -8052,13 +8125,246 @@
         ' (차액 -' + formatKrw(Math.abs(diffKrw)) + ' · 가계부 [지출] "포인트 및 누락사항 보정분" 자동 기재)';
     }
 
+    // Korean Public Holidays & Bank/Card Non-Business Days (Lunar holidays + substitute holidays + elections for 2025-2032, plus universal solar/substitute rules)
+    const KR_LUNAR_AND_SPECIAL_HOLIDAYS = {
+      // 2025
+      '2025-01-27': true, '2025-01-28': true, '2025-01-29': true, '2025-01-30': true,
+      '2025-03-03': true, '2025-05-05': true, '2025-05-06': true, '2025-06-03': true,
+      '2025-10-05': true, '2025-10-06': true, '2025-10-07': true, '2025-10-08': true,
+      // 2026
+      '2026-02-16': true, '2026-02-17': true, '2026-02-18': true,
+      '2026-03-02': true, '2026-05-24': true, '2026-05-25': true, '2026-06-03': true,
+      '2026-08-17': true, '2026-09-24': true, '2026-09-25': true, '2026-09-26': true,
+      '2026-10-05': true,
+      // 2027
+      '2027-02-06': true, '2027-02-07': true, '2027-02-08': true, '2027-02-09': true,
+      '2027-05-13': true, '2027-08-16': true,
+      '2027-09-14': true, '2027-09-15': true, '2027-09-16': true,
+      '2027-10-04': true, '2027-10-11': true, '2027-12-27': true,
+      // 2028
+      '2028-01-26': true, '2028-01-27': true, '2028-01-28': true,
+      '2028-04-12': true, '2028-05-02': true,
+      '2028-10-02': true, '2028-10-03': true, '2028-10-04': true, '2028-10-05': true,
+      // 2029
+      '2029-02-12': true, '2029-02-13': true, '2029-02-14': true,
+      '2029-05-07': true, '2029-05-20': true, '2029-05-21': true,
+      '2029-09-21': true, '2029-09-22': true, '2029-09-23': true, '2029-09-24': true,
+      // 2030
+      '2030-02-02': true, '2030-02-03': true, '2030-02-04': true, '2030-02-05': true,
+      '2030-05-06': true, '2030-05-09': true,
+      '2030-09-11': true, '2030-09-12': true, '2030-09-13': true,
+      // 2031
+      '2031-01-22': true, '2031-01-23': true, '2031-01-24': true,
+      '2031-03-03': true, '2031-05-28': true,
+      '2031-09-30': true, '2031-10-01': true, '2031-10-02': true,
+      // 2032
+      '2032-02-10': true, '2032-02-11': true, '2032-02-12': true,
+      '2032-05-16': true, '2032-05-17': true, '2032-08-16': true,
+      '2032-09-18': true, '2032-09-19': true, '2032-09-20': true, '2032-09-21': true,
+      '2032-10-04': true, '2032-10-11': true, '2032-12-27': true
+    };
+    const KR_FIXED_BANK_HOLIDAYS_MMDD = {
+      '01-01': true, '03-01': true, '05-01': true, '05-05': true,
+      '06-06': true, '08-15': true, '10-03': true, '10-09': true, '12-25': true
+    };
+    const KR_SUBSTITUTE_ELIGIBLE_MMDD = ['03-01', '05-05', '08-15', '10-03', '10-09', '12-25'];
+    const KOR_WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+    function parseIsoLocalDate(isoStr) {
+      const parts = String(isoStr || '').split('-');
+      const y = parseInt(parts[0], 10) || 2026;
+      const m = parseInt(parts[1], 10) || 1;
+      const d = parseInt(parts[2], 10) || 1;
+      return new Date(y, m - 1, d, 12, 0, 0);
+    }
+
+    function formatLocalDateToIso(dt) {
+      return dt.getFullYear() + '-' +
+        String(dt.getMonth() + 1).padStart(2, '0') + '-' +
+        String(dt.getDate()).padStart(2, '0');
+    }
+
+    function addDaysToIso(isoStr, deltaDays) {
+      const dt = parseIsoLocalDate(isoStr);
+      dt.setDate(dt.getDate() + deltaDays);
+      return formatLocalDateToIso(dt);
+    }
+
+    function addMonthsToYm(ymStr, deltaMonths) {
+      const parts = String(ymStr || '').split('-');
+      const y = parseInt(parts[0], 10) || 2026;
+      const m = parseInt(parts[1], 10) || 1;
+      const dt = new Date(y, (m - 1) + deltaMonths, 1, 12, 0, 0);
+      return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+    }
+
+    function getClampedDateIso(yearNum, monthNum, dayNum) {
+      const lastDay = new Date(yearNum, monthNum, 0).getDate();
+      const d = Math.min(lastDay, Math.max(1, parseInt(dayNum, 10) || 1));
+      return yearNum + '-' + String(monthNum).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    }
+
+    function isKoreanNonBusinessDay(isoStr) {
+      const dt = parseIsoLocalDate(isoStr);
+      const dow = dt.getDay();
+      if (dow === 0 || dow === 6) return true; // Sunday or Saturday
+      if (KR_LUNAR_AND_SPECIAL_HOLIDAYS[isoStr]) return true;
+      const mmdd = isoStr.slice(5, 10);
+      if (KR_FIXED_BANK_HOLIDAYS_MMDD[mmdd]) return true;
+      // Universal Monday substitute holiday check when an eligible solar holiday fell on Sat (-2d) or Sun (-1d)
+      if (dow === 1) {
+        const sunMmdd = addDaysToIso(isoStr, -1).slice(5, 10);
+        const satMmdd = addDaysToIso(isoStr, -2).slice(5, 10);
+        if (KR_SUBSTITUTE_ELIGIBLE_MMDD.indexOf(sunMmdd) !== -1 || KR_SUBSTITUTE_ELIGIBLE_MMDD.indexOf(satMmdd) !== -1) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function shiftToNextKoreanBusinessDay(nominalIso) {
+      let curIso = nominalIso;
+      let guard = 0;
+      while (isKoreanNonBusinessDay(curIso) && guard < 14) {
+        curIso = addDaysToIso(curIso, 1);
+        guard++;
+      }
+      const dow = parseIsoLocalDate(curIso).getDay();
+      return {
+        nominalIso: nominalIso,
+        actualIso: curIso,
+        weekdayKor: KOR_WEEKDAYS[dow],
+        shifted: curIso !== nominalIso
+      };
+    }
+
+    function resolveCardCutoffDay(card) {
+      if (!card) return 0;
+      if (typeof card.cutoffDay === 'number' && !isNaN(card.cutoffDay)) {
+        return Math.min(31, Math.max(0, Math.round(card.cutoffDay)));
+      }
+      if (typeof card.cutoffDay === 'string' && card.cutoffDay !== '') {
+        return Math.min(31, Math.max(0, parseInt(card.cutoffDay, 10) || 0));
+      }
+      if (card.cycleMode === 'prev_month') return 31;
+      return 0;
+    }
+
     function getBillingDateIsoForMonth(yearMonthStr, billingDayNum) {
       const parts = String(yearMonthStr || '').split('-');
       const y = parseInt(parts[0], 10) || new Date().getFullYear();
       const m = parseInt(parts[1], 10) || (new Date().getMonth() + 1);
-      const lastDayOfMonth = new Date(y, m, 0).getDate();
-      const d = Math.min(lastDayOfMonth, Math.max(1, parseInt(billingDayNum, 10) || 14));
-      return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      const nominalIso = getClampedDateIso(y, m, billingDayNum || 22);
+      return shiftToNextKoreanBusinessDay(nominalIso).actualIso;
+    }
+
+    // Computes exact statement cutoff window (e.g. 11/12 ~ 12/11) and holiday-shifted withdrawal date (e.g. 12/22 or next Monday)
+    function getCreditCardCycleWindow(cycleYm, billingDayRaw, cutoffDayRaw) {
+      const parts = String(cycleYm || '').split('-');
+      const y = parseInt(parts[0], 10) || new Date().getFullYear();
+      const m = parseInt(parts[1], 10) || (new Date().getMonth() + 1);
+      const bDay = Math.min(31, Math.max(1, parseInt(billingDayRaw, 10) || 22));
+      const cDay = Math.min(31, Math.max(0, parseInt(cutoffDayRaw, 10) || 0));
+
+      const nominalBillingIso = getClampedDateIso(y, m, bDay);
+      const shiftedObj = shiftToNextKoreanBusinessDay(nominalBillingIso);
+      const actualBillingIso = shiftedObj.actualIso;
+
+      let cutoffDateIso = actualBillingIso;
+      let periodStartIso = '';
+      if (cDay > 0) {
+        if (cDay < bDay) {
+          // Cutoff falls in the same calendar month as billingDay (e.g. cutoff 11th -> billing 22nd: prevMonth 12th ~ thisMonth 11th)
+          cutoffDateIso = getClampedDateIso(y, m, cDay);
+          const prevYmParts = addMonthsToYm(cycleYm, -1).split('-');
+          const prevCutoffIso = getClampedDateIso(parseInt(prevYmParts[0], 10), parseInt(prevYmParts[1], 10), cDay);
+          periodStartIso = addDaysToIso(prevCutoffIso, 1);
+        } else {
+          // Cutoff day >= billingDay means statement closed in the previous month (e.g. prevMonth end-of-month -> thisMonth 14th, or prevMonth 20th -> thisMonth 5th)
+          const prevYm = addMonthsToYm(cycleYm, -1);
+          const prevParts = prevYm.split('-');
+          cutoffDateIso = getClampedDateIso(parseInt(prevParts[0], 10), parseInt(prevParts[1], 10), cDay);
+          const prev2Parts = addMonthsToYm(cycleYm, -2).split('-');
+          const prev2CutoffIso = getClampedDateIso(parseInt(prev2Parts[0], 10), parseInt(prev2Parts[1], 10), cDay);
+          periodStartIso = addDaysToIso(prev2CutoffIso, 1);
+        }
+      } else {
+        const prevYm = addMonthsToYm(cycleYm, -1);
+        const prevNominal = getClampedDateIso(parseInt(prevYm.split('-')[0], 10), parseInt(prevYm.split('-')[1], 10), bDay);
+        const prevActual = shiftToNextKoreanBusinessDay(prevNominal).actualIso;
+        periodStartIso = addDaysToIso(prevActual, 1);
+      }
+
+      const fmtMd = function (iso) {
+        const p = iso.split('-');
+        return Number(p[1]) + '/' + Number(p[2]);
+      };
+      return {
+        cycleYm: cycleYm,
+        billingDay: bDay,
+        cutoffDay: cDay,
+        nominalBillingIso: nominalBillingIso,
+        actualBillingIso: actualBillingIso,
+        weekdayKor: shiftedObj.weekdayKor,
+        shifted: shiftedObj.shifted,
+        periodStartIso: periodStartIso,
+        cutoffDateIso: cutoffDateIso,
+        periodShortLabel: fmtMd(periodStartIso) + '~' + fmtMd(cutoffDateIso),
+        actualShortLabel: fmtMd(actualBillingIso) + '(' + shiftedObj.weekdayKor + (shiftedObj.shifted ? '·휴일이연' : '') + ')'
+      };
+    }
+
+    function getScheduledWithdrawalForSwipeDate(card, swipeDateIso) {
+      if (!card || !isCreditCardCategory(card.category) || !swipeDateIso) return null;
+      const baseYm = String(swipeDateIso).slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(baseYm)) return null;
+      const bDay = card.billingDay || 22;
+      const cDay = resolveCardCutoffDay(card);
+      const candidates = [baseYm, addMonthsToYm(baseYm, 1), addMonthsToYm(baseYm, 2)];
+      for (let k = 0; k < candidates.length; k++) {
+        const win = getCreditCardCycleWindow(candidates[k], bDay, cDay);
+        if (String(swipeDateIso) <= win.cutoffDateIso) {
+          const p = win.actualBillingIso.split('-');
+          return {
+            actualBillingIso: win.actualBillingIso,
+            cycleYm: win.cycleYm,
+            shortLabel: Number(p[1]) + '/' + Number(p[2]) + '(' + win.weekdayKor + (win.shifted ? '·이연' : '') + ')'
+          };
+        }
+      }
+      return null;
+    }
+
+    function updateCcSchedulePreviewBox() {
+      const box = document.getElementById('ccSchedulePreviewBox');
+      const bSel = document.getElementById('ccBillingDaySelect');
+      const cSel = document.getElementById('ccCutoffDaySelect');
+      if (!box || !bSel || !cSel) return;
+      const bDay = parseInt(bSel.value, 10) || 22;
+      const cDay = parseInt(cSel.value, 10) || 0;
+      const todayIso = getLocalTodayStr();
+      const curYm = todayIso.slice(0, 7);
+      let win = getCreditCardCycleWindow(curYm, bDay, cDay);
+      if (todayIso > win.actualBillingIso) {
+        win = getCreditCardCycleWindow(addMonthsToYm(curYm, 1), bDay, cDay);
+      }
+      const nextStartMd = (function () {
+        const nextIso = addDaysToIso(win.cutoffDateIso, 1);
+        const p = nextIso.split('-');
+        return Number(p[1]) + '월 ' + Number(p[2]) + '일';
+      })();
+      const shiftNotice = win.shifted
+        ? ' <span class="text-rose-700 font-bold">(원래 ' + Number(win.nominalBillingIso.slice(8, 10)) + '일이 주말·공휴일이라 다음 영업일인 ' + win.actualBillingIso + '(' + win.weekdayKor + ')에 출금)</span>'
+        : ' (' + win.actualBillingIso + ' ' + win.weekdayKor + '요일 출금)';
+      if (cDay > 0) {
+        box.innerHTML =
+          '📅 <strong>다가오는 결제일 정산 범위 미리보기</strong>: <strong>' + escapeHtml(win.periodShortLabel) + '</strong> 사용분까지 확정되어 ' +
+          '<strong>' + escapeHtml(win.actualShortLabel) + '</strong>에 출금됩니다' + shiftNotice + '. ' +
+          '<span class="text-slate-600">(' + escapeHtml(nextStartMd) + ' 이후 사용분은 다음 달 결제일로 자동 이월)</span>';
+      } else {
+        box.innerHTML =
+          '📅 <strong>다가오는 결제일 미리보기</strong>: 별도 마감일 없이 결제일 당일(<strong>' + escapeHtml(win.actualShortLabel) + '</strong>)까지 누적된 금액이 출금됩니다' + shiftNotice + '.';
+      }
     }
 
     function populateCcLinkedBankSelect(selectedBankId, preferredOwner) {
@@ -8083,37 +8389,63 @@
       sel.value = targetId;
     }
 
-    function computeCreditCardDueAmountForCycle(card, cycleYm, billingDateIso) {
+    function computeCreditCardDueAmountForCycle(card, cycleYm) {
       if (!card || !isCreditCardCategory(card.category)) return 0;
       const currentUnpaid = Math.max(0, Math.round(Number(card.amount) || 0));
       if (currentUnpaid <= 0) return 0;
 
-      if (card.cycleMode === 'prev_month') {
-        const monthStartIso = cycleYm + '-01';
-        let thisMonthSwipes = 0;
-        (state.transactions || []).forEach(function (t) {
-          if (t && t.type === 'expense' && t.assetId === card.id && String(t.date || '') >= monthStartIso) {
-            thisMonthSwipes += Math.round(Number(t.amount) || 0);
-          }
-        });
-        return Math.max(0, currentUnpaid - thisMonthSwipes);
-      }
+      const win = getCreditCardCycleWindow(cycleYm, card.billingDay || 22, resolveCardCutoffDay(card));
+      const cutoffIso = win.cutoffDateIso;
 
-      // Default 'accrued_until_due': settle everything accrued up through billingDateIso (leaving post-billing-date purchases for next cycle)
-      let afterDueSwipes = 0;
+      // Any card swipe (or card refund) strictly AFTER cutoffDateIso belongs to NEXT month's statement cycle
+      let afterCutoffExpenses = 0;
+      let afterCutoffRefunds = 0;
       (state.transactions || []).forEach(function (t) {
-        if (t && t.type === 'expense' && t.assetId === card.id && String(t.date || '') > billingDateIso) {
-          afterDueSwipes += Math.round(Number(t.amount) || 0);
+        if (!t || t.assetId !== card.id) return;
+        const dStr = String(t.date || '');
+        if (dStr > cutoffIso) {
+          if (t.type === 'expense') afterCutoffExpenses += Math.round(Number(t.amount) || 0);
+          else if (t.type === 'income') afterCutoffRefunds += Math.round(Number(t.amount) || 0);
         }
       });
-      return Math.max(0, currentUnpaid - afterDueSwipes);
+      const postCutoffNet = Math.max(0, afterCutoffExpenses - afterCutoffRefunds);
+      return Math.max(0, currentUnpaid - postCutoffNet);
     }
 
-    // Automatic monthly billing-day withdrawal engine (deterministic tx ID prevents duplicate withdrawal across synced phones/laptops!)
+    function isCardCycleAlreadySettled(card, cycleYm) {
+      if (!card || !cycleYm) return false;
+      if (card.lastSettledCycle && card.lastSettledCycle >= cycleYm) return true;
+      const autoTxId = 'ccbill_' + card.id + '_' + cycleYm;
+      if (state.deletedIds && state.deletedIds[autoTxId]) return true;
+      return (state.transactions || []).some(function (t) {
+        return t && (t.id === autoTxId || (t.isCardBillingSettlement && t.toAssetId === card.id && t.billingCycleYm === cycleYm));
+      });
+    }
+
+    function getUpcomingCreditCardCycleStatus(card) {
+      const todayIso = getLocalTodayStr();
+      const curYm = todayIso.slice(0, 7);
+      const bDay = card.billingDay || 22;
+      const cDay = resolveCardCutoffDay(card);
+      const targetYm = isCardCycleAlreadySettled(card, curYm) ? addMonthsToYm(curYm, 1) : curYm;
+      const win = getCreditCardCycleWindow(targetYm, bDay, cDay);
+      const totalUnpaid = Math.max(0, Math.round(Number(card.amount) || 0));
+      const dueAmt = computeCreditCardDueAmountForCycle(card, targetYm);
+      const nextRolloverAmt = Math.max(0, totalUnpaid - dueAmt);
+      return {
+        win: win,
+        totalUnpaid: totalUnpaid,
+        dueAmt: dueAmt,
+        nextRolloverAmt: nextRolloverAmt
+      };
+    }
+
+    // Automatic monthly billing-day withdrawal engine (checks holiday-adjusted business day & cutoff date; deterministic tx ID prevents duplicate withdrawal across synced devices)
     function processDueCreditCardBillings(silentToast) {
       if (!state || state.isDemoMode || !Array.isArray(state.assets)) return false;
       const todayIso = getLocalTodayStr();
-      const cycleYm = todayIso.slice(0, 7);
+      const curYm = todayIso.slice(0, 7);
+      const prevYm = addMonthsToYm(curYm, -1);
       let anySettled = false;
       const settledSummaries = [];
 
@@ -8124,51 +8456,56 @@
       cards.forEach(function (card) {
         const bank = findAssetById(card.linkedBankId);
         if (!bank) return;
-        const billingDateIso = getBillingDateIsoForMonth(cycleYm, card.billingDay || 14);
-        if (todayIso < billingDateIso) return;
-        if (card.lastSettledCycle === cycleYm) return;
 
-        const autoTxId = 'ccbill_' + card.id + '_' + cycleYm;
-        if (state.deletedIds && state.deletedIds[autoTxId]) return;
-        const alreadyRecorded = (state.transactions || []).some(function (t) {
-          return t && (t.id === autoTxId || (t.isCardBillingSettlement && t.toAssetId === card.id && t.billingCycleYm === cycleYm));
+        const earliestHistYm = Object.keys(card.history || {}).sort()[0] || curYm;
+        const createdYm = card.createdCycleYm || earliestHistYm;
+        const candidateCycles = createdYm <= prevYm ? [prevYm, curYm] : [curYm];
+
+        candidateCycles.forEach(function (cycleYm) {
+          const freshCard = findAssetById(card.id) || card;
+          if (isCardCycleAlreadySettled(freshCard, cycleYm)) return;
+
+          const win = getCreditCardCycleWindow(cycleYm, freshCard.billingDay || 22, resolveCardCutoffDay(freshCard));
+          if (todayIso < win.actualBillingIso) return;
+
+          const autoTxId = 'ccbill_' + freshCard.id + '_' + cycleYm;
+          const dueAmt = computeCreditCardDueAmountForCycle(freshCard, cycleYm);
+          if (dueAmt <= 0) {
+            state.assets = state.assets.map(function (a) {
+              if (a.id !== freshCard.id) return a;
+              return Object.assign({}, a, { lastSettledCycle: cycleYm, updatedAt: Date.now() });
+            });
+            return;
+          }
+
+          const shiftMemo = win.shifted ? ' (주말·공휴일 다음 영업일 이연)' : '';
+          const cutoffMemo = win.cutoffDay > 0 ? (' [' + win.periodShortLabel + ' 집계분]') : '';
+          const settleTx = {
+            id: autoTxId,
+            type: 'transfer',
+            owner: freshCard.owner,
+            date: win.actualBillingIso,
+            category: '현금결제·정산',
+            merchant: freshCard.name + ' 결제일 대금 출금',
+            amount: dueAmt,
+            assetId: bank.id,
+            toAssetId: freshCard.id,
+            method: bank.name + ' → ' + freshCard.name,
+            memo: Number(cycleYm.split('-')[1]) + '월 신용카드 결제일 자동출금' + cutoffMemo + shiftMemo,
+            isCardBillingSettlement: true,
+            billingCycleYm: cycleYm,
+            updatedAt: Date.now()
+          };
+
+          applyTxBalanceEffect(settleTx, 1);
+          state.transactions.unshift(settleTx);
+          state.assets = state.assets.map(function (a) {
+            if (a.id !== freshCard.id) return a;
+            return Object.assign({}, a, { lastSettledCycle: cycleYm, updatedAt: Date.now() });
+          });
+          anySettled = true;
+          settledSummaries.push(freshCard.name + ' ' + formatKrw(dueAmt));
         });
-        if (alreadyRecorded) {
-          card.lastSettledCycle = cycleYm;
-          return;
-        }
-
-        const dueAmt = computeCreditCardDueAmountForCycle(card, cycleYm, billingDateIso);
-        if (dueAmt <= 0) {
-          card.lastSettledCycle = cycleYm;
-          return;
-        }
-
-        const settleTx = {
-          id: autoTxId,
-          type: 'transfer',
-          owner: card.owner,
-          date: billingDateIso,
-          category: '현금결제·정산',
-          merchant: card.name + ' 결제일 대금 출금',
-          amount: dueAmt,
-          assetId: bank.id,
-          toAssetId: card.id,
-          method: bank.name + ' → ' + card.name,
-          memo: Number(cycleYm.split('-')[1]) + '월 신용카드 결제일 자동출금',
-          isCardBillingSettlement: true,
-          billingCycleYm: cycleYm,
-          updatedAt: Date.now()
-        };
-
-        applyTxBalanceEffect(settleTx, 1);
-        state.transactions.unshift(settleTx);
-        state.assets = state.assets.map(function (a) {
-          if (a.id !== card.id) return a;
-          return Object.assign({}, a, { lastSettledCycle: cycleYm, updatedAt: Date.now() });
-        });
-        anySettled = true;
-        settledSummaries.push(card.name + ' ' + formatKrw(dueAmt));
       });
 
       if (anySettled) {
@@ -8190,16 +8527,19 @@
       }
 
       document.getElementById('cardSettleCardId').value = card.id;
-      const unpaid = Math.max(0, Math.round(Number(card.amount) || 0));
-      const bDayStr = card.billingDay === 31 ? '말일' : ((card.billingDay || 14) + '일');
+      const st = getUpcomingCreditCardCycleStatus(card);
+      const unpaid = st.totalUnpaid;
+      const win = st.win;
+      const cInfo = win.cutoffDay > 0
+        ? ('집계 ' + win.periodShortLabel + ' 마감분 ' + formatKrw(st.dueAmt) + (st.nextRolloverAmt > 0 ? ' · 차월이월 ' + formatKrw(st.nextRolloverAmt) : ''))
+        : ('전체 누적 미결제액 ' + formatKrw(unpaid));
       document.getElementById('cardSettleCardTitle').textContent =
-        '[' + card.owner + '] ' + card.name + ' · 현재 누적 미결제액: ' + formatKrw(unpaid) + ' (고정 결제일: 매월 ' + bDayStr + ')';
+        '[' + card.owner + '] ' + card.name + ' · 결제일 ' + win.actualShortLabel + ' (' + cInfo + ')';
 
       const todayIso = getLocalTodayStr();
-      const curYm = todayIso.slice(0, 7);
-      const dueIso = getBillingDateIsoForMonth(curYm, card.billingDay || 14);
-      document.getElementById('cardSettleDate').value = todayIso >= dueIso ? dueIso : todayIso;
-      document.getElementById('cardSettleAmount').value = unpaid > 0 ? unpaid : '';
+      document.getElementById('cardSettleDate').value = todayIso >= win.actualBillingIso ? win.actualBillingIso : todayIso;
+      const defaultSettleAmt = st.dueAmt > 0 ? st.dueAmt : unpaid;
+      document.getElementById('cardSettleAmount').value = defaultSettleAmt > 0 ? defaultSettleAmt : '';
 
       const bankSel = document.getElementById('cardSettleBankId');
       const defBankId = (card.linkedBankId && findAssetById(card.linkedBankId))
@@ -8229,7 +8569,8 @@
       const settleAmt = Math.round(Number(document.getElementById('cardSettleAmount').value) || 0);
       if (!card || !bank || settleAmt <= 0) return;
 
-      const cycleYm = settleDate.slice(0, 7);
+      const upcomingSt = getUpcomingCreditCardCycleStatus(card);
+      const cycleYm = upcomingSt && upcomingSt.win ? upcomingSt.win.cycleYm : settleDate.slice(0, 7);
       const settleTx = {
         id: 'tx_cc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         type: 'transfer',
@@ -8685,6 +9026,7 @@
         }
         if (nameInput) nameInput.placeholder = '예: 현대카드 M, 신한 Mr.Life 카드, 삼성카드';
         populateCcLinkedBankSelect(document.getElementById('ccLinkedBankSelect') ? document.getElementById('ccLinkedBankSelect').value : '');
+        updateCcSchedulePreviewBox();
       } else {
         if (builderWrap) builderWrap.classList.add('hidden');
         if (ccWrap) ccWrap.classList.add('hidden');
@@ -8842,11 +9184,21 @@
       }
 
       const isCard = isCreditCardCategory(cat);
+      const todayIsoForCard = getLocalTodayStr();
+      const curYmForCard = todayIsoForCard.slice(0, 7);
+      const parsedBillingDay = isCard
+        ? Math.min(31, Math.max(1, parseInt(document.getElementById('ccBillingDaySelect') && document.getElementById('ccBillingDaySelect').value, 10) || 22))
+        : 22;
+      const parsedCutoffDay = isCard
+        ? Math.min(31, Math.max(0, parseInt(document.getElementById('ccCutoffDaySelect') && document.getElementById('ccCutoffDaySelect').value, 10) || 0))
+        : 0;
+      const curCardWin = isCard ? getCreditCardCycleWindow(curYmForCard, parsedBillingDay, parsedCutoffDay) : null;
       const ccExtra = isCard
         ? {
             linkedBankId: (document.getElementById('ccLinkedBankSelect') && document.getElementById('ccLinkedBankSelect').value) || '',
-            billingDay: Math.min(31, Math.max(1, parseInt(document.getElementById('ccBillingDaySelect') && document.getElementById('ccBillingDaySelect').value, 10) || 14)),
-            cycleMode: (document.getElementById('ccCycleModeSelect') && document.getElementById('ccCycleModeSelect').value) === 'prev_month' ? 'prev_month' : 'accrued_until_due',
+            billingDay: parsedBillingDay,
+            cutoffDay: parsedCutoffDay,
+            cycleMode: parsedCutoffDay > 0 ? 'custom_cutoff' : 'accrued_until_due',
             autoSettle: document.getElementById('ccAutoSettleCheck') ? document.getElementById('ccAutoSettleCheck').checked : true
           }
         : {};
@@ -8880,7 +9232,16 @@
           const sortedM = Object.keys(nextHist).sort();
           const latestM = sortedM[sortedM.length - 1];
           const latestRec = nextHist[latestM];
-          updatedObj = Object.assign({}, a, ccExtra, {
+          const editExtra = Object.assign({}, ccExtra);
+          if (isCard && curCardWin && curCardWin.actualBillingIso >= todayIsoForCard) {
+            const hasSettledTxThisMonth = (state.transactions || []).some(function (t) {
+              return t && (t.id === ('ccbill_' + a.id + '_' + curYmForCard) || (t.isCardBillingSettlement && t.toAssetId === a.id && t.billingCycleYm === curYmForCard));
+            });
+            if (!hasSettledTxThisMonth && a.lastSettledCycle === curYmForCard) {
+              editExtra.lastSettledCycle = '';
+            }
+          }
+          updatedObj = Object.assign({}, a, editExtra, {
             id: a.id,
             owner: document.getElementById('assetOwner').value,
             category: cat,
@@ -8939,13 +9300,17 @@
           location: document.getElementById('assetLocation').value.trim(),
           history: hist,
           updatedAt: Date.now()
-        }, ccExtra));
+        }, ccExtra, isCard ? {
+          createdCycleYm: curYmForCard,
+          lastSettledCycle: (curCardWin && todayIsoForCard > curCardWin.actualBillingIso) ? curYmForCard : ''
+        } : {}));
         showToast(isMulti
           ? (name + ' (' + cleanedHoldings.length + '종목 + 예수금 합산 ' + formatKrw(amount) + ') 계좌가 등록되었습니다!')
           : '새 계좌·자산 항목이 등록되었습니다.');
       }
       state.isDemoMode = false;
       resetAssetForm();
+      processDueCreditCardBillings(false);
       saveState(true);
       renderAll();
       if (isMulti) refreshAllPortfolioQuotes(false);
@@ -8979,11 +9344,12 @@
       if (isCreditCardCategory(item.category)) {
         populateCcLinkedBankSelect(item.linkedBankId || '', item.owner);
         const bDayEl = document.getElementById('ccBillingDaySelect');
-        const cModeEl = document.getElementById('ccCycleModeSelect');
+        const cDayEl = document.getElementById('ccCutoffDaySelect');
         const autoEl = document.getElementById('ccAutoSettleCheck');
-        if (bDayEl) bDayEl.value = String(item.billingDay || 14);
-        if (cModeEl) cModeEl.value = item.cycleMode === 'prev_month' ? 'prev_month' : 'accrued_until_due';
+        if (bDayEl) bDayEl.value = String(item.billingDay || 22);
+        if (cDayEl) cDayEl.value = String(resolveCardCutoffDay(item));
         if (autoEl) autoEl.checked = item.autoSettle !== false;
+        updateCcSchedulePreviewBox();
       }
 
       document.getElementById('assetName').value = item.name;
@@ -9314,9 +9680,16 @@
             fSub += '<span class="text-[11px] text-indigo-600 font-semibold ml-1">(실시간 시세·예수금 자동합산)</span>';
           } else if (isCardCat) {
             const linkedB = findAssetById(i.linkedBankId);
-            const bDayLabel = i.billingDay === 31 ? '매월 말일' : ('매월 ' + (i.billingDay || 14) + '일');
+            const st = getUpcomingCreditCardCycleStatus(i);
             const bankLabel = linkedB ? (linkedB.name + (i.autoSettle !== false ? ' 자동출금' : ' 수동출금')) : '출금계좌 미지정';
-            fSub += '<span class="text-[11px] text-amber-700 font-semibold ml-1">(누적 결제예정 · ' + escapeHtml(bDayLabel + ' → ' + bankLabel) + ')</span>';
+            let cycleDetail = st.win.actualShortLabel + ' 출금예정 ' + formatKrw(st.dueAmt);
+            if (st.win.cutoffDay > 0) {
+              cycleDetail += ' [' + st.win.periodShortLabel + ' 마감]';
+              if (st.nextRolloverAmt > 0) {
+                cycleDetail += ' · 차월이월 ' + formatKrw(st.nextRolloverAmt);
+              }
+            }
+            fSub += '<span class="text-[11px] text-amber-700 font-semibold ml-1">(' + escapeHtml(cycleDetail + ' → ' + bankLabel) + ')</span>';
           }
           let portfolioChipsHtml = '';
           if (isMulti) {
