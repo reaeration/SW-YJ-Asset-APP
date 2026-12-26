@@ -74,7 +74,7 @@
           <button type="button" data-nav="journal" onclick="switchTab('journal')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">매매일지</button>
           <button type="button" data-nav="sync" onclick="switchTab('sync')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">동기화</button>
         </nav>
-        <button type="button" id="headerPwaInstallBtn" onclick="handleHeaderPwaBtnClick()" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1 shrink-0" title="스마트폰·PC 설치형 독립 앱으로 실행 및 백업">
+        <button type="button" id="headerPwaInstallBtn" onclick="handleHeaderPwaBtnClick()" class="hidden px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1 shrink-0" title="갤럭시·PC 크롬 원클릭 독립 앱 설치">
           <i id="headerPwaInstallIcon" data-lucide="download" class="w-3.5 h-3.5"></i>
           <span id="headerPwaInstallLabel">앱 설치</span>
         </button>
@@ -3310,9 +3310,254 @@
       return Math.round(assetToKrw(asset));
     }
 
+    const MONTH_OPEN_QUOTE_CACHE_KEY = 'family_asset_month_open_quotes_v1';
+    var monthStartQuoteCache = (function () {
+      try {
+        const raw = localStorage.getItem('family_asset_month_open_quotes_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return {};
+    })();
+
+    function persistMonthStartQuoteCache() {
+      try {
+        localStorage.setItem(MONTH_OPEN_QUOTE_CACHE_KEY, JSON.stringify(monthStartQuoteCache));
+      } catch (e) {}
+    }
+
+    function getMonthStartFxRates(targetYm) {
+      const r = (state && state.exchangeRates) || DEFAULT_FX_RATES;
+      const curYm = getLocalTodayStr().slice(0, 7);
+      if (r.monthStartYm === (targetYm || curYm) && Number(r.monthStartUSD) > 500) {
+        return {
+          USD: Number(r.monthStartUSD) || Number(r.USD) || DEFAULT_FX_RATES.USD,
+          JPY100: Number(r.monthStartJPY100) || Number(r.JPY100) || DEFAULT_FX_RATES.JPY100,
+          EUR: Number(r.monthStartEUR) || Number(r.EUR) || DEFAULT_FX_RATES.EUR
+        };
+      }
+      return {
+        USD: Number(r.prevUSD) || Number(r.USD) || DEFAULT_FX_RATES.USD,
+        JPY100: Number(r.prevJPY100) || Number(r.JPY100) || DEFAULT_FX_RATES.JPY100,
+        EUR: Number(r.prevEUR) || Number(r.EUR) || DEFAULT_FX_RATES.EUR
+      };
+    }
+
+    function getCanonicalHoldingKeyForMonthOpen(h) {
+      if (!h) return '';
+      const rawSym = String(h.symbol || '').trim().toUpperCase();
+      if (h.market === 'KR') {
+        const c = normalizeKrxCode(rawSym) || normalizeKrxCode(h.name || '') || resolvedCanonicalSymbolAliasMap[rawSym];
+        return c || rawSym;
+      }
+      if (h.market === 'JP' && /^\d{4}[A-Z]?$/i.test(rawSym)) {
+        return rawSym + '.T';
+      }
+      return rawSym;
+    }
+
+    function getHoldingMonthStartUnitPrice(h, targetYm) {
+      if (!h) return 0;
+      const liveP = getLiveUnitPriceForHolding(h);
+      const canonKey = getCanonicalHoldingKeyForMonthOpen(h);
+      if (canonKey && targetYm) {
+        const cached = Number(monthStartQuoteCache[targetYm + ':' + canonKey]);
+        if (cached > 0) return cached;
+      }
+      if (h.monthOpenPrices && targetYm && Number(h.monthOpenPrices[targetYm]) > 0) {
+        return Number(h.monthOpenPrices[targetYm]);
+      }
+      return liveP > 0 ? liveP : 0;
+    }
+
+    function computeAccountMonthFlows(asset, selM) {
+      let extLedgerNetWorthKrw = 0;
+      let internalTransferNetWorthKrw = 0;
+      let totalNativeDelta = 0;
+      const acctCurr = isMultiHoldingAccount(asset)
+        ? (asset.cashCurrency || getDefaultCashCurrencyForCategory(asset.category))
+        : (asset.currency || 'KRW');
+      const isDebt = isLiabilityCategory(asset.category);
+
+      ((state && state.transactions) || []).forEach(function (t) {
+        if (!t || !t.date || t.date.slice(0, 7) !== selM) return;
+        const amt = Math.round(Number(t.amount) || 0);
+        if (amt <= 0) return;
+
+        const hasOrig = Boolean(t.originalCurrency && t.originalCurrency !== 'KRW' && Number(t.originalAmount) > 0);
+        const deltaNativeForTx = function (signedKrw, signedOrig) {
+          if (acctCurr === 'KRW') return signedKrw;
+          if (hasOrig && t.originalCurrency === acctCurr) return signedOrig;
+          return convertKrwDeltaToAssetCurrency(signedKrw, acctCurr);
+        };
+
+        if (t.type === 'income' && t.assetId === asset.id) {
+          extLedgerNetWorthKrw += amt;
+          const dNat = deltaNativeForTx(amt, Number(t.originalAmount) || 0);
+          totalNativeDelta += isDebt ? -dNat : dNat;
+        } else if (t.type === 'expense' && t.assetId === asset.id) {
+          extLedgerNetWorthKrw -= amt;
+          const dNat = deltaNativeForTx(-amt, -(Number(t.originalAmount) || 0));
+          totalNativeDelta += isDebt ? -dNat : dNat;
+        } else if (t.type === 'transfer') {
+          const fromExists = Boolean(t.assetId && findAssetById(t.assetId));
+          const toExists = Boolean(t.toAssetId && findAssetById(t.toAssetId));
+          const isInternalPair = fromExists && toExists && t.assetId !== t.toAssetId;
+
+          if (t.assetId === asset.id) {
+            if (isInternalPair) internalTransferNetWorthKrw -= amt;
+            else extLedgerNetWorthKrw -= amt;
+            const dNat = deltaNativeForTx(-amt, -(Number(t.originalAmount) || 0));
+            totalNativeDelta += isDebt ? -dNat : dNat;
+          } else if (t.toAssetId === asset.id) {
+            if (isInternalPair) internalTransferNetWorthKrw += amt;
+            else extLedgerNetWorthKrw += amt;
+            const dNat = deltaNativeForTx(amt, Number(t.originalAmount) || 0);
+            totalNativeDelta += isDebt ? -dNat : dNat;
+          }
+        }
+      });
+
+      return {
+        extLedgerNetWorthKrw: Math.round(extLedgerNetWorthKrw),
+        internalTransferNetWorthKrw: Math.round(internalTransferNetWorthKrw),
+        totalNativeDelta: totalNativeDelta
+      };
+    }
+
+    function computeAccountPureMarketFxTradeDeltaKrw(asset, selM, flows) {
+      if (!asset) return 0;
+      const startFx = getMonthStartFxRates(selM);
+      const liveFx = (state && state.exchangeRates) || DEFAULT_FX_RATES;
+
+      if (!isMultiHoldingAccount(asset)) {
+        const rec = asset.history && asset.history[selM];
+        const manualValDelta = (rec && typeof rec.manualValuationDeltaKrw === 'number' && !isNaN(rec.manualValuationDeltaKrw))
+          ? Math.round(rec.manualValuationDeltaKrw)
+          : 0;
+        const curr = asset.currency || 'KRW';
+        if (curr === 'KRW') {
+          return manualValDelta;
+        }
+        const curNative = Number(asset.amount) || 0;
+        const preFlowNative = curNative - (flows ? flows.totalNativeDelta : 0);
+        const fxDelta = Math.round(
+          convertCurrencyToKrw(preFlowNative, curr, liveFx) -
+          convertCurrencyToKrw(preFlowNative, curr, startFx)
+        );
+        const sign = isLiabilityCategory(asset.category) ? -1 : 1;
+        return Math.round(sign * fxDelta + manualValDelta);
+      }
+
+      // Multi-holding brokerage / CMA / pension / crypto account:
+      // Calculate pure market price + FX + realized trading PnL delta (100% immune to principal transfers or [수정] baseline edits!)
+      const monthTrades = ((state && state.tradeLogs) || []).filter(function (j) {
+        return j && j.assetId === asset.id && j.date && j.date.slice(0, 7) === selM;
+      });
+
+      let holdingsUnrealizedDeltaKrw = 0;
+      (asset.holdings || []).forEach(function (h) {
+        const qty = Number(h.qty) || 0;
+        if (qty <= 0) return;
+        const liveP = getLiveUnitPriceForHolding(h);
+        if (!(liveP > 0)) return;
+        const hCurr = h.currency || (h.market === 'US' || h.market === 'CRYPTO' ? 'USD' : (h.market === 'JP' ? 'JPY' : 'KRW'));
+        const curValKrw = Math.round(convertCurrencyToKrw(qty * liveP, hCurr, liveFx));
+
+        // Check shares of this holding bought during selM in 매매일지
+        let boughtQtyInMonth = 0;
+        let boughtCostKrwInMonth = 0;
+        monthTrades.forEach(function (tr) {
+          if (tr.side !== '매수' && tr.side !== '분할매수') return;
+          const idx = findMatchingHoldingInAccount([h], tr.ticker, tr.tickerSymbol, asset.category);
+          if (idx === 0) {
+            const tq = Number(tr.qty) || 0;
+            const tp = Number(tr.price) || 0;
+            if (tq > 0 && tp > 0) {
+              boughtQtyInMonth += tq;
+              const snap = typeof tr.snapshotKrw === 'number'
+                ? Math.round(tr.snapshotKrw)
+                : Math.round(convertCurrencyToKrw(tp * tq, tr.currency || hCurr, liveFx));
+              boughtCostKrwInMonth += snap;
+            }
+          }
+        });
+
+        let baseValKrw = 0;
+        const openUnitP = getHoldingMonthStartUnitPrice(h, selM);
+        if (boughtQtyInMonth > 0) {
+          const effectiveBoughtQty = Math.min(qty, boughtQtyInMonth);
+          const ratio = boughtQtyInMonth > 0 ? (effectiveBoughtQty / boughtQtyInMonth) : 0;
+          const effectiveBoughtCostKrw = Math.round(boughtCostKrwInMonth * ratio);
+          const preExistingQty = Math.max(0, qty - effectiveBoughtQty);
+          const preExistingBaseKrw = Math.round(convertCurrencyToKrw(preExistingQty * openUnitP, hCurr, startFx));
+          baseValKrw = preExistingBaseKrw + effectiveBoughtCostKrw;
+        } else {
+          baseValKrw = Math.round(convertCurrencyToKrw(qty * openUnitP, hCurr, startFx));
+        }
+
+        holdingsUnrealizedDeltaKrw += (curValKrw - baseValKrw);
+      });
+
+      // Realized PnL & fees from selM trades on this account
+      let realizedTradeDeltaKrw = 0;
+      let netTradeCashNativeDelta = 0;
+      const cashCurr = asset.cashCurrency || getDefaultCashCurrencyForCategory(asset.category);
+
+      monthTrades.forEach(function (tr) {
+        const isBuy = tr.side === '매수' || tr.side === '분할매수';
+        const trCurr = tr.currency || 'KRW';
+        const price = Number(tr.price) || 0;
+        const qty = Number(tr.qty) || 0;
+        const fee = Number(tr.fee) || 0;
+        const feeKrw = typeof tr.snapshotFeeKrw === 'number'
+          ? Math.round(tr.snapshotFeeKrw)
+          : Math.round(convertCurrencyToKrw(fee, trCurr, liveFx));
+
+        const cashFlowTr = isBuy ? -((price * qty) + fee) : +((price * qty) - fee);
+        netTradeCashNativeDelta += convertBetweenCurrencies(cashFlowTr, trCurr, cashCurr, liveFx);
+
+        if (isBuy) {
+          realizedTradeDeltaKrw -= feeKrw;
+        } else {
+          const meta = resolveSecurityMetadata(tr.tickerSymbol || tr.ticker, asset.category);
+          const tempH = { symbol: meta.symbol, name: meta.name || tr.ticker, market: meta.market, currency: meta.currency, unitPrice: price };
+          const canonKey = getCanonicalHoldingKeyForMonthOpen(tempH);
+          const cachedMonthOpen = canonKey ? Number(monthStartQuoteCache[selM + ':' + canonKey]) : 0;
+          if (cachedMonthOpen > 0) {
+            const sellGrossKrw = typeof tr.snapshotKrw === 'number'
+              ? Math.round(tr.snapshotKrw)
+              : Math.round(convertCurrencyToKrw(price * qty, trCurr, liveFx));
+            const openBaseKrw = Math.round(convertCurrencyToKrw(cachedMonthOpen * qty, meta.currency || trCurr, startFx));
+            realizedTradeDeltaKrw += (sellGrossKrw - openBaseKrw - feeKrw);
+          } else {
+            const pnlKrw = typeof tr.snapshotPnlKrw === 'number'
+              ? Math.round(tr.snapshotPnlKrw)
+              : Math.round(convertCurrencyToKrw(Number(tr.pnl) || 0, trCurr, liveFx));
+            realizedTradeDeltaKrw += pnlKrw;
+          }
+        }
+      });
+
+      // Foreign idle cash (예수금) FX fluctuation during selM
+      let idleCashFxDeltaKrw = 0;
+      if (cashCurr !== 'KRW') {
+        const curCash = Number(asset.cashBalance) || 0;
+        const preMonthCash = curCash - (flows ? flows.totalNativeDelta : 0) - netTradeCashNativeDelta;
+        idleCashFxDeltaKrw = Math.round(
+          convertCurrencyToKrw(preMonthCash, cashCurr, liveFx) -
+          convertCurrencyToKrw(preMonthCash, cashCurr, startFx)
+        );
+      }
+
+      return Math.round(holdingsUnrealizedDeltaKrw + realizedTradeDeltaKrw + idleCashFxDeltaKrw);
+    }
+
     function computeAccountMonthValuation(asset, targetYm) {
       if (!asset) {
-        return { included: false, sign: 1, startKrw: 0, endKrw: 0, rawDiffKrw: 0, netWorthDiffKrw: 0 };
+        return { included: false, sign: 1, startKrw: 0, endKrw: 0, rawDiffKrw: 0, netWorthDiffKrw: 0, cashflowNetKrw: 0, marketFxNetKrw: 0, internalTransferNetKrw: 0 };
       }
       const curMonthIso = getLocalTodayStr().slice(0, 7);
       const selM = targetYm || (state && state.selectedMonth) || curMonthIso;
@@ -3321,36 +3566,62 @@
       const allM = Object.keys(h).sort();
 
       if (allM.length > 0 && selM < allM[0] && selM < curMonthIso) {
-        return { included: false, sign: sign, startKrw: 0, endKrw: 0, rawDiffKrw: 0, netWorthDiffKrw: 0 };
+        return { included: false, sign: sign, startKrw: 0, endKrw: 0, rawDiffKrw: 0, netWorthDiffKrw: 0, cashflowNetKrw: 0, marketFxNetKrw: 0, internalTransferNetKrw: 0 };
       }
 
-      let endKrw = 0;
-      if (selM >= curMonthIso || !allM.length) {
-        endKrw = assetToKrw(asset);
-      } else if (h[selM]) {
-        endKrw = resolveHistoryRecordKrw(h[selM], asset.currency, state.exchangeRates);
-      } else {
-        const afterM = allM.filter(function (hm) { return hm > selM; });
-        const uptoM = allM.filter(function (hm) { return hm <= selM; });
-        if (afterM.length && typeof h[afterM[0]].openingKrw === 'number' && !isNaN(h[afterM[0]].openingKrw)) {
-          endKrw = Math.round(h[afterM[0]].openingKrw);
-        } else if (uptoM.length) {
-          endKrw = resolveHistoryRecordKrw(h[uptoM[uptoM.length - 1]], asset.currency, state.exchangeRates);
+      // Past closed months (< curMonthIso): read saved historical month-end snapshot
+      if (selM < curMonthIso && allM.length > 0) {
+        let pastEndKrw = 0;
+        if (h[selM]) {
+          pastEndKrw = resolveHistoryRecordKrw(h[selM], asset.currency, state.exchangeRates);
         } else {
-          endKrw = assetToKrw(asset);
+          const afterM = allM.filter(function (hm) { return hm > selM; });
+          const uptoM = allM.filter(function (hm) { return hm <= selM; });
+          if (afterM.length && typeof h[afterM[0]].openingKrw === 'number' && !isNaN(h[afterM[0]].openingKrw)) {
+            pastEndKrw = Math.round(h[afterM[0]].openingKrw);
+          } else if (uptoM.length) {
+            pastEndKrw = resolveHistoryRecordKrw(h[uptoM[uptoM.length - 1]], asset.currency, state.exchangeRates);
+          } else {
+            pastEndKrw = assetToKrw(asset);
+          }
         }
+        const priorMonths = allM.filter(function (hm) { return hm < selM; });
+        const pastStartKrw = priorMonths.length > 0
+          ? resolveHistoryRecordKrw(h[priorMonths[priorMonths.length - 1]], asset.currency, state.exchangeRates)
+          : pastEndKrw;
+        const pastRawDiff = Math.round(pastEndKrw - pastStartKrw);
+        const pastNetDiff = Math.round(sign * pastRawDiff);
+        return {
+          included: true,
+          sign: sign,
+          startKrw: pastStartKrw,
+          endKrw: pastEndKrw,
+          rawDiffKrw: pastRawDiff,
+          netWorthDiffKrw: pastNetDiff,
+          cashflowNetKrw: pastNetDiff,
+          marketFxNetKrw: 0,
+          internalTransferNetKrw: 0
+        };
       }
 
-      const startKrw = resolveAccountOpeningBaselineKrw(asset, selM, endKrw);
-      const rawDiffKrw = Math.round(endKrw - startKrw);
-      const netWorthDiffKrw = Math.round(sign * rawDiffKrw);
+      // Active / Live Month: 100% Automatic First-Principles Ledger + Prev-Month-Close Market Valuation Engine
+      const endKrw = assetToKrw(asset);
+      const flows = computeAccountMonthFlows(asset, selM);
+      const marketFxNetKrw = computeAccountPureMarketFxTradeDeltaKrw(asset, selM, flows);
+      const netWorthDiffKrw = Math.round(flows.extLedgerNetWorthKrw + marketFxNetKrw);
+      const rawDiffKrw = Math.round(sign * netWorthDiffKrw);
+      const startKrw = Math.round(endKrw - rawDiffKrw);
+
       return {
         included: true,
         sign: sign,
         startKrw: startKrw,
         endKrw: endKrw,
         rawDiffKrw: rawDiffKrw,
-        netWorthDiffKrw: netWorthDiffKrw
+        netWorthDiffKrw: netWorthDiffKrw,
+        cashflowNetKrw: flows.extLedgerNetWorthKrw,
+        marketFxNetKrw: marketFxNetKrw,
+        internalTransferNetKrw: flows.internalTransferNetWorthKrw
       };
     }
 
@@ -4161,9 +4432,138 @@
         populateJrAccountDropdown(true);
         if (state.activeTab === 'assets') renderAssetTrendSection();
       }
+      refreshMonthStartPortfolioQuotes();
+
       if (showManualFeedback) {
         const nowHm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         showToast('국내(KRX)·미국·일본·암호화폐 실시간 시세 검증 및 동기화 완료 (' + nowHm + ')');
+      }
+    }
+
+    var __fetchingMonthOpenQuotes = false;
+    async function refreshMonthStartPortfolioQuotes() {
+      if (__fetchingMonthOpenQuotes || !state || !Array.isArray(state.assets)) return;
+      const curYm = getLocalTodayStr().slice(0, 7);
+      const curMonthFirstIso = curYm + '-01';
+      const curMonthFirstCompact = curYm.replace('-', '') + '01';
+      const prevYm = addMonthsToYm(curYm, -1);
+      const startDtCompact = prevYm.replace('-', '') + '150000';
+      const endDtCompact = curYm.replace('-', '') + '100000';
+
+      const targets = [];
+      const seen = {};
+      state.assets.forEach(function (a) {
+        if (!isMultiHoldingAccount(a) || !Array.isArray(a.holdings)) return;
+        a.holdings.forEach(function (h) {
+          if (!h || !(Number(h.qty) > 0)) return;
+          const canonKey = getCanonicalHoldingKeyForMonthOpen(h);
+          if (!canonKey || seen[canonKey]) return;
+          seen[canonKey] = true;
+          if (Number(monthStartQuoteCache[curYm + ':' + canonKey]) > 0) return;
+          targets.push({ key: canonKey, market: h.market || 'KR' });
+        });
+      });
+
+      if (!targets.length) return;
+      __fetchingMonthOpenQuotes = true;
+      let resolvedAny = false;
+
+      try {
+        await Promise.all(targets.map(async function (t) {
+          const cacheId = curYm + ':' + t.key;
+          try {
+            if (t.market === 'CRYPTO') {
+              const bUrl = 'https://api.binance.com/api/v3/klines?symbol=' + encodeURIComponent(t.key + 'USDT') + '&interval=1M&limit=2';
+              const res = await fetchWithTimeout(bUrl, 5500);
+              if (res && res.ok) {
+                const klines = await res.json();
+                if (Array.isArray(klines) && klines.length > 0) {
+                  const curCandle = klines[klines.length - 1];
+                  const openP = parseFloat(curCandle && curCandle[1]);
+                  if (openP > 0) {
+                    monthStartQuoteCache[cacheId] = openP;
+                    resolvedAny = true;
+                    return;
+                  }
+                }
+              }
+              return;
+            }
+
+            if (t.market === 'KR' && /^\d{6}$/.test(t.key)) {
+              const naverChartUrl = 'https://api.stock.naver.com/chart/domestic/item/' + t.key + '/day?startDateTime=' + startDtCompact + '&endDateTime=' + endDtCompact;
+              const arr = await fetchJsonViaFastRelay(naverChartUrl, 7000, function (d) {
+                return Array.isArray(d) && d.length > 0;
+              });
+              if (Array.isArray(arr) && arr.length > 0) {
+                const prevBars = arr.filter(function (row) {
+                  return row && String(row.localDate || '') < curMonthFirstCompact && Number(row.closePrice) > 0;
+                });
+                const chosen = prevBars.length > 0 ? prevBars[prevBars.length - 1] : arr[0];
+                const cp = Number(chosen && chosen.closePrice);
+                if (cp > 0) {
+                  monthStartQuoteCache[cacheId] = cp;
+                  resolvedAny = true;
+                  return;
+                }
+              }
+              const [ksChart, kqChart] = await Promise.all([
+                fetchYahooChartViaRelay(t.key + '.KS', '1d', '2mo'),
+                fetchYahooChartViaRelay(t.key + '.KQ', '1d', '2mo')
+              ]);
+              const yBest = [ksChart, kqChart].find(function (r) { return r && Array.isArray(r.timestamp) && r.timestamp.length > 0; });
+              if (yBest) {
+                const ts = yBest.timestamp || [];
+                const closes = (yBest.indicators && yBest.indicators.quote && yBest.indicators.quote[0] && yBest.indicators.quote[0].close) || [];
+                let lastPrevClose = 0;
+                let firstValidClose = 0;
+                for (let i = 0; i < ts.length; i++) {
+                  const cv = Number(closes[i]);
+                  if (!(cv > 0)) continue;
+                  if (!firstValidClose) firstValidClose = cv;
+                  const iso = new Date(ts[i] * 1000).toISOString().slice(0, 10);
+                  if (iso < curMonthFirstIso) lastPrevClose = cv;
+                }
+                const picked = lastPrevClose || firstValidClose;
+                if (picked > 0) {
+                  monthStartQuoteCache[cacheId] = Math.round(picked);
+                  resolvedAny = true;
+                }
+              }
+              return;
+            }
+
+            // US / JP stocks & ETFs via Yahoo 2mo daily chart
+            const ySym = (t.market === 'JP' && /^\d{4}[A-Z]?$/i.test(t.key)) ? (t.key + '.T') : t.key;
+            const yChart = await fetchYahooChartViaRelay(ySym, '1d', '2mo');
+            if (yChart && Array.isArray(yChart.timestamp)) {
+              const ts = yChart.timestamp;
+              const closes = (yChart.indicators && yChart.indicators.quote && yChart.indicators.quote[0] && yChart.indicators.quote[0].close) || [];
+              let lastPrevClose = 0;
+              let firstValidClose = 0;
+              for (let i = 0; i < ts.length; i++) {
+                const cv = Number(closes[i]);
+                if (!(cv > 0)) continue;
+                if (!firstValidClose) firstValidClose = cv;
+                const iso = new Date(ts[i] * 1000).toISOString().slice(0, 10);
+                if (iso < curMonthFirstIso) lastPrevClose = cv;
+              }
+              const picked = lastPrevClose || firstValidClose;
+              if (picked > 0) {
+                monthStartQuoteCache[cacheId] = Math.round(picked * 10000) / 10000;
+                resolvedAny = true;
+              }
+            }
+          } catch (ignoreSymErr) {}
+        }));
+      } finally {
+        __fetchingMonthOpenQuotes = false;
+      }
+
+      if (resolvedAny) {
+        persistMonthStartQuoteCache();
+        renderDashboard();
+        renderAssets();
       }
     }
 
@@ -5146,16 +5546,31 @@
       let prevEUR = state.exchangeRates.prevEUR || DEFAULT_FX_RATES.prevEUR;
       let prevDate = state.exchangeRates.prevDate || DEFAULT_FX_RATES.prevDate;
       let latestDate = getLocalTodayStr();
+      const curYmForFx = latestDate.slice(0, 7);
+      const curMonthFirstForFx = curYmForFx + '-01';
+      let monthStartUSD = (state.exchangeRates.monthStartYm === curYmForFx && state.exchangeRates.monthStartUSD) || 0;
+      let monthStartJPY100 = (state.exchangeRates.monthStartYm === curYmForFx && state.exchangeRates.monthStartJPY100) || 0;
+      let monthStartEUR = (state.exchangeRates.monthStartYm === curYmForFx && state.exchangeRates.monthStartEUR) || 0;
 
       try {
-        // Tier 1: Frankfurter 7-day official central bank series (provides BOTH latest & exact previous trading day close, CORS-open, zero stale CDN cache)
-        const startIso = shiftIsoDateDays(latestDate, -8);
+        // Tier 1: Frankfurter official central bank series spanning prev month-end through today (captures month-start FX + prev close + latest FX in 1 call!)
+        const startIso = shiftIsoDateDays(curMonthFirstForFx, -7);
         try {
-          const fRes = await fetchWithTimeout(FX_FRANKFURTER_BASE + startIso + '..' + latestDate + '?base=USD&symbols=KRW,JPY,EUR', 5000);
+          const fRes = await fetchWithTimeout(FX_FRANKFURTER_BASE + startIso + '..' + latestDate + '?base=USD&symbols=KRW,JPY,EUR', 5500);
           if (fRes && fRes.ok) {
             const fData = await fRes.json();
             if (fData && fData.rates) {
               const dates = Object.keys(fData.rates).sort();
+              const preMonthDates = dates.filter(function (d) { return d < curMonthFirstForFx; });
+              if (preMonthDates.length >= 1) {
+                const mOpenD = preMonthDates[preMonthDates.length - 1];
+                const rOpen = fData.rates[mOpenD];
+                if (rOpen && rOpen.KRW > 500 && rOpen.JPY > 50 && rOpen.EUR > 0.3) {
+                  monthStartUSD = Math.round(Number(rOpen.KRW) * 100) / 100;
+                  monthStartJPY100 = Math.round((Number(rOpen.KRW) / Number(rOpen.JPY)) * 100 * 100) / 100;
+                  monthStartEUR = Math.round((Number(rOpen.KRW) / Number(rOpen.EUR)) * 100) / 100;
+                }
+              }
               if (dates.length >= 1) {
                 const lastD = dates[dates.length - 1];
                 const rLast = fData.rates[lastD];
@@ -5250,6 +5665,10 @@
             prevJPY100: prevJPY100,
             prevEUR: prevEUR,
             prevDate: prevDate,
+            monthStartYm: curYmForFx,
+            monthStartUSD: monthStartUSD || prevUSD || usdRate,
+            monthStartJPY100: monthStartJPY100 || prevJPY100 || jpy100Rate,
+            monthStartEUR: monthStartEUR || prevEUR || eurRate,
             updatedDate: latestDate
           };
           syncStakedCryptoValuationsInMemory();
@@ -5512,14 +5931,12 @@
       const headerLbl = document.getElementById('headerPwaInstallLabel');
       const headerIcon = document.getElementById('headerPwaInstallIcon');
       if (headerBtn && headerLbl) {
-        if (standalone) {
-          headerBtn.className = 'px-2.5 py-1.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1 shrink-0';
-          headerLbl.textContent = '앱 실행중';
-          if (headerIcon) headerIcon.setAttribute('data-lucide', 'smartphone');
-        } else {
+        if (hasPrompt && !standalone) {
           headerBtn.className = 'px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1 shrink-0';
           headerLbl.textContent = '앱 설치';
           if (headerIcon) headerIcon.setAttribute('data-lucide', 'download');
+        } else {
+          headerBtn.className = 'hidden px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1 shrink-0';
         }
       }
       const syncBtn = document.getElementById('pwaInstallPromptBtn');
@@ -5871,6 +6288,8 @@
       let breakdownEndNet = netWorth;
       const accountDeltas = [];
       let sumAllAccountDiffs = 0;
+      let sumAccountCashflowGain = 0;
+      let sumAccountMarketFxGain = 0;
 
       if (state.assets && state.assets.length > 0) {
         let endNet = 0;
@@ -5882,6 +6301,8 @@
           endNet += val.sign * val.endKrw;
           startNet += val.sign * val.startKrw;
           sumAllAccountDiffs += val.netWorthDiffKrw;
+          sumAccountCashflowGain += (val.cashflowNetKrw || 0);
+          sumAccountMarketFxGain += (val.marketFxNetKrw || 0);
 
           const hasZeroHolding = isMultiHoldingAccount(a) && Array.isArray(a.holdings) && a.holdings.some(function (h) { return Number(h.qty) > 0 && !(getLiveUnitPriceForHolding(h) > 0); });
           if (Math.abs(val.netWorthDiffKrw) >= 1 || hasZeroHolding) {
@@ -5893,6 +6314,9 @@
               startKrw: val.startKrw,
               endKrw: val.endKrw,
               diff: val.netWorthDiffKrw,
+              cashflowNetKrw: val.cashflowNetKrw || 0,
+              marketFxNetKrw: val.marketFxNetKrw || 0,
+              internalTransferNetKrw: val.internalTransferNetKrw || 0,
               hasZeroHolding: hasZeroHolding
             });
           }
@@ -5976,28 +6400,29 @@
         } else {
           let moversListHtml = '';
           if (topMovers.length > 0) {
-            moversListHtml = '<div class="space-y-1.5 pt-1.5 border-t border-white/10 max-h-64 overflow-y-auto pr-0.5">' +
-              '<p class="text-[10.5px] font-bold text-sky-300">계좌별 월초 기준액 → 현재 실시간 금액 (자금이동 후 왜곡 시 [기준맞춤])</p>' +
+            moversListHtml = '<div class="space-y-1.5 pt-1.5 border-t border-white/10 max-h-60 overflow-y-auto pr-0.5">' +
+              '<p class="text-[10.5px] font-bold text-sky-300">계좌별 실질 순자산 기여 내역 (계좌 간 단순 자금이동 자동 상쇄)</p>' +
               topMovers.map(function (mv) {
                 const cTone = mv.diff >= 0 ? 'text-emerald-300' : 'text-rose-300';
                 const debtSuffix = mv.category === '대출·부채'
-                  ? (mv.diff >= 0 ? ' (대출상환)' : ' (대출증가)')
-                  : (mv.category === '신용카드' ? (mv.diff >= 0 ? ' (카드대금정산)' : ' (카드미결제누적)') : '');
+                  ? (mv.diff >= 0 ? ' (원금상환)' : ' (대출증가)')
+                  : (mv.category === '신용카드' ? (mv.diff >= 0 ? ' (카드환불)' : ' (카드지출누적)') : '');
                 const zeroWarn = mv.hasZeroHolding
                   ? '<span class="ml-1 px-1 py-0.5 rounded bg-amber-500/30 text-amber-200 text-[9.5px] font-bold">⚠️ 0원 미연동종목</span>'
                   : '';
-                const calibBtn = mv.id
-                  ? '<button type="button" onclick="calibrateSingleAccountOpeningBaseline(\'' + mv.id + '\', event)" title="계좌 간 자금 이동으로 기준액만 높게/낮게 남았을 때 현재 평가액을 이번 달 시작 기준액으로 맞춥니다" class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-sky-500/40 text-[9.5px] font-bold text-sky-200 shrink-0">기준맞춤</button>'
-                  : '';
+                const detailParts = [];
+                if (mv.cashflowNetKrw !== 0) detailParts.push('입출금 ' + formatSignedKrw(mv.cashflowNetKrw));
+                if (mv.marketFxNetKrw !== 0) detailParts.push('시세·환율 ' + formatSignedKrw(mv.marketFxNetKrw));
+                if (mv.internalTransferNetKrw !== 0) detailParts.push('이체상쇄 ' + formatSignedKrw(mv.internalTransferNetKrw) + ' 제외');
+                const detailLine = detailParts.length > 0
+                  ? detailParts.join(' · ')
+                  : ('기준 ' + formatKrw(mv.startKrw) + ' → 현재 ' + formatKrw(mv.endKrw));
                 return '<div class="rounded-lg bg-white/5 px-2 py-1.5 space-y-0.5">' +
                   '<div class="flex items-center justify-between gap-1.5 text-[11px]">' +
                     '<span class="text-slate-100 font-semibold truncate">' + escapeHtml(mv.name + debtSuffix) + zeroWarn + '</span>' +
-                    '<div class="flex items-center gap-1.5 shrink-0">' +
-                      '<strong class="' + cTone + '">' + formatSignedKrw(mv.diff) + '</strong>' +
-                      calibBtn +
-                    '</div>' +
+                    '<strong class="shrink-0 ' + cTone + '">' + formatSignedKrw(mv.diff) + '</strong>' +
                   '</div>' +
-                  '<div class="text-[10px] text-slate-400">기준 ' + formatKrw(mv.startKrw) + ' → 현재 ' + formatKrw(mv.endKrw) + '</div>' +
+                  '<div class="text-[10px] text-slate-400">' + escapeHtml(detailLine) + '</div>' +
                 '</div>';
               }).join('') +
               (restMovers.length > 0
@@ -6005,20 +6430,18 @@
                 : '') +
             '</div>';
           } else {
-            moversListHtml = '<p class="pt-1.5 border-t border-white/10 text-[11px] text-slate-400">이번 달 월초(등록) 기준액 대비 변동된 계좌 내역이 아직 없습니다.</p>';
+            moversListHtml = '<p class="pt-1.5 border-t border-white/10 text-[11px] text-slate-400">이번 달 가계부 입출금 및 투자 시세 변동 내역이 아직 없습니다.</p>';
           }
 
+          const cfTone = sumAccountCashflowGain >= 0 ? 'text-emerald-300' : 'text-rose-300';
+          const mktTone = sumAccountMarketFxGain >= 0 ? 'text-emerald-300' : 'text-rose-300';
           rowsHtml = '<div class="space-y-1 text-[11px] bg-white/5 rounded-xl p-2.5">' +
-              '<div class="flex items-center justify-between"><span class="text-slate-300">현재 총자산 (대출·카드 제외)</span><span class="font-semibold text-sky-200">' + formatKrw(totalAssets) + '</span></div>' +
-              '<div class="flex items-center justify-between"><span class="text-slate-300">차감 총부채 (대출 + 카드미결제)</span><span class="font-semibold text-rose-300">-' + formatKrw(totalDebt) + '</span></div>' +
-              '<div class="flex items-center justify-between pt-1 border-t border-white/10"><span class="text-slate-300">월초(등록) 기준 순자산</span><span class="font-semibold text-slate-100">' + formatKrw(breakdownStartNet) + '</span></div>' +
-              '<div class="flex items-center justify-between"><span class="text-slate-200 font-bold">현재 실시간 순자산</span><span class="font-bold text-white">' + formatKrw(breakdownEndNet) + '</span></div>' +
+              '<div class="flex items-center justify-between"><span class="text-slate-300">현재 총자산 − 총부채(카드포함)</span><span class="font-bold text-white">' + formatKrw(breakdownEndNet) + '</span></div>' +
+              '<div class="flex items-center justify-between"><span class="text-slate-300">이체상쇄 후 월초 기준 순자산</span><span class="font-semibold text-slate-200">' + formatKrw(breakdownStartNet) + '</span></div>' +
+              '<div class="flex items-center justify-between pt-1 border-t border-white/10"><span class="text-slate-300">① 계좌 반영 가계수지(수입−지출)</span><span class="font-semibold ' + cfTone + '">' + formatSignedKrw(sumAccountCashflowGain) + '</span></div>' +
+              '<div class="flex items-center justify-between"><span class="text-slate-300">② 투자 시세 · 환율 · 매매 변동</span><span class="font-semibold ' + mktTone + '">' + formatSignedKrw(sumAccountMarketFxGain) + '</span></div>' +
             '</div>' +
-            moversListHtml +
-            '<div class="pt-1.5 border-t border-white/10 flex items-center justify-between text-[10.5px] text-slate-400">' +
-              '<span>참고 · 가계부 수입/지출</span>' +
-              '<span>+' + formatKrw(mIncome) + ' / -' + formatKrw(mExpense) + '</span>' +
-            '</div>';
+            moversListHtml;
         }
 
         const gainTone = mNetWorthGain >= 0 ? 'text-emerald-300' : 'text-rose-300';
@@ -10119,7 +10542,7 @@
           const dNow = Math.round(sign * (curLiveKrw - curOpeningKrw));
           openHint.textContent = '현재 평가액 ' + formatKrw(curLiveKrw) + ' (현재 이번 달 증감 반영액: ' + formatSignedKrw(dNow) + ')';
         }
-        openBox.classList.remove('hidden');
+        openBox.classList.add('hidden');
       }
       previewAssetFormReconcile();
 
@@ -10360,11 +10783,15 @@
         const nextHist = Object.assign({}, a.history || {});
         const snapKrw = Math.round(convertCurrencyToKrw(amt, isMulti ? 'KRW' : a.currency, state.exchangeRates));
         const preservedOpeningKrw = resolveAccountOpeningBaselineKrw(a, m, snapKrw);
+        const prevManualDelta = (nextHist[m] && typeof nextHist[m].manualValuationDeltaKrw === 'number') ? nextHist[m].manualValuationDeltaKrw : 0;
+        const signForModal = isLiabilityCategory(a.category) ? -1 : 1;
+        const addedManualValDelta = (!isMulti && !shouldReconcile) ? Math.round(signForModal * (snapKrw - prevKrw)) : 0;
         nextHist[m] = {
           amount: amt,
           currency: isMulti ? 'KRW' : a.currency,
           krw: snapKrw,
-          openingKrw: preservedOpeningKrw
+          openingKrw: preservedOpeningKrw,
+          manualValuationDeltaKrw: prevManualDelta + addedManualValDelta
         };
         const sortedM = Object.keys(nextHist).sort();
         const latestRec = nextHist[sortedM[sortedM.length - 1]];
