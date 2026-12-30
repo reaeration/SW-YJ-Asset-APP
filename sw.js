@@ -1,6 +1,6 @@
 // 승원·유진 자산·가계부 v4.2 — Network-First PWA Service Worker
 // Firebase 실시간 동기화 및 주식·환율·코인 실시간 API는 절대 캐시하지 않고 항상 최신 네트워크로 직결합니다.
-const CACHE_NAME = 'sw-yj-asset-ledger-pwa-v4.2';
+const CACHE_NAME = 'sw-yj-asset-ledger-pwa-v4.3';
 const SHELL_ASSETS = [
   './',
   './index.html',

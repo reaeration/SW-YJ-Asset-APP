@@ -402,7 +402,7 @@
           <div id="kpiMonthlyNetWrap" class="relative flex flex-col justify-start min-w-0 cursor-pointer select-none" onmouseenter="showNetWorthGainPopover()" onmouseleave="scheduleHideNetWorthGainPopover()" onclick="toggleNetWorthGainPopover(event)">
             <div class="flex items-center gap-1 h-4 leading-4">
               <p id="kpiMonthLabel" class="text-xs leading-4 text-sky-200 font-semibold underline decoration-dotted decoration-sky-300/80 underline-offset-4 whitespace-nowrap">이번 달 순자산 증가액</p>
-              <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white/15 text-[9.5px] font-bold text-sky-200 shrink-0" title="마우스오버 또는 터치 시 계좌별 증감 근거 표시">i</span>
+              <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white/15 text-[9.5px] font-bold text-sky-200 shrink-0" title="입출금계좌 및 단기투자 자산 변동분 (장기투자·연금 등락 제외)">i</span>
               <button type="button" id="toggleNetGainHideBtn" onclick="toggleDeviceHideNetWorthGain(event)" class="inline-flex items-center justify-center w-4 h-4 rounded-full hover:bg-white/15 text-slate-300 hover:text-white transition shrink-0" title="이 기기에서만 순자산 증가액 숨기기/보이기">
                 <i id="toggleNetGainHideIcon" data-lucide="eye" class="w-3 h-3"></i>
               </button>
@@ -412,23 +412,25 @@
           </div>
           <div class="flex flex-col justify-start min-w-0">
             <div class="flex items-center gap-1 h-4 leading-4">
-              <p class="text-xs leading-4 text-slate-300 whitespace-nowrap">월초(등록) 기준 순자산</p>
-            </div>
-            <p id="assetTabStartNetWorth" class="text-sm md:text-base font-bold leading-6 text-slate-200 mt-1 whitespace-nowrap truncate">0원</p>
-          </div>
-          <div class="flex flex-col justify-start min-w-0">
-            <div class="flex items-center gap-1 h-4 leading-4">
               <p class="text-xs leading-4 text-slate-300 whitespace-nowrap">현재 실시간 순자산</p>
             </div>
             <p id="assetTabCurrentNetWorth" class="text-sm md:text-base font-bold leading-6 text-white mt-1 whitespace-nowrap truncate">0원</p>
           </div>
           <div id="safeLiquidityWrap" class="relative flex flex-col justify-start min-w-0 cursor-pointer select-none" onmouseenter="showSafeLiquidityPopover()" onmouseleave="scheduleHideSafeLiquidityPopover()" onclick="toggleSafeLiquidityPopover(event)">
             <div class="flex items-center gap-1 h-4 leading-4">
-              <p class="text-xs leading-4 text-slate-300 underline decoration-dotted decoration-sky-300/70 underline-offset-4 whitespace-nowrap">현금성 · 안전자산</p>
-              <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white/15 text-[9.5px] font-bold text-sky-200 shrink-0" title="마우스오버 또는 터치 시 현금성 안전자산 구성 표시">i</span>
+              <p class="text-xs leading-4 text-slate-300 underline decoration-dotted decoration-sky-300/70 underline-offset-4 whitespace-nowrap">현금성 자산</p>
+              <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white/15 text-[9.5px] font-bold text-sky-200 shrink-0" title="마우스오버 또는 터치 시 현금성 자산 구성 표시 (연금 제외)">i</span>
             </div>
             <p id="assetTabSafeLiquidity" class="text-sm md:text-base font-bold leading-6 text-cyan-300 mt-1 whitespace-nowrap truncate">0원</p>
-            <div id="safeLiquidityPopover" onmouseenter="cancelHideSafeLiquidityPopover()" onmouseleave="scheduleHideSafeLiquidityPopover()" onclick="event.stopPropagation()" class="hidden absolute right-0 top-full mt-2 z-30 w-72 sm:w-80 rounded-2xl bg-slate-950/95 backdrop-blur border border-sky-400/30 p-3.5 shadow-2xl text-left text-xs text-slate-100 space-y-2"></div>
+            <div id="safeLiquidityPopover" onmouseenter="cancelHideSafeLiquidityPopover()" onmouseleave="scheduleHideSafeLiquidityPopover()" onclick="event.stopPropagation()" class="hidden absolute left-0 md:left-auto md:right-0 top-full mt-2 z-30 w-72 sm:w-80 rounded-2xl bg-slate-950/95 backdrop-blur border border-sky-400/30 p-3.5 shadow-2xl text-left text-xs text-slate-100 space-y-2"></div>
+          </div>
+          <div id="pensionAssetsWrap" class="relative flex flex-col justify-start min-w-0 cursor-pointer select-none" onmouseenter="showPensionAssetsPopover()" onmouseleave="scheduleHidePensionAssetsPopover()" onclick="togglePensionAssetsPopover(event)">
+            <div class="flex items-center gap-1 h-4 leading-4">
+              <p class="text-xs leading-4 text-slate-300 underline decoration-dotted decoration-indigo-300/70 underline-offset-4 whitespace-nowrap">연금성 자산</p>
+              <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white/15 text-[9.5px] font-bold text-indigo-200 shrink-0" title="연금저축 · 퇴직연금 · 국민연금(납입누적) 합산 내역">i</span>
+            </div>
+            <p id="assetTabPensionAssets" class="text-sm md:text-base font-bold leading-6 text-indigo-300 mt-1 whitespace-nowrap truncate">0원</p>
+            <div id="pensionAssetsPopover" onmouseenter="cancelHidePensionAssetsPopover()" onmouseleave="scheduleHidePensionAssetsPopover()" onclick="event.stopPropagation()" class="hidden absolute right-0 top-full mt-2 z-30 w-72 sm:w-80 rounded-2xl bg-slate-950/95 backdrop-blur border border-indigo-400/30 p-3.5 shadow-2xl text-left text-xs text-slate-100 space-y-2"></div>
           </div>
         </div>
       </section>
@@ -602,20 +604,14 @@
             </select>
           </div>
           <div class="col-span-1 md:col-span-2">
-            <label for="assetCategory" class="block text-xs font-medium text-slate-600 mb-1">자산 분류</label>
+            <label for="assetCategory" class="block text-xs font-medium text-slate-600 mb-1">자산 분류 (장·단기 / 연금 / 현금)</label>
             <select id="assetCategory" onchange="handleAssetCategoryChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
-              <option value="부동산">부동산</option>
-              <option value="미국 개별주식 & 미국 ETF">미국 개별주식 &amp; 미국 ETF</option>
-              <option value="일본 개별주식 & 일본 ETF">일본 개별주식 &amp; 일본 ETF</option>
-              <option value="국내 개별주식 & 국내 ETF">국내 개별주식 &amp; 국내 ETF</option>
-              <option value="암호화폐(거래소)">암호화폐(거래소)</option>
-              <option value="암호화폐(스테이킹)">암호화폐(스테이킹)</option>
-              <option value="암호화폐(콜드월렛)">암호화폐(콜드월렛)</option>
+              <option value="단기투자 자산">단기투자 자산 (순자산 증가액 반영)</option>
+              <option value="장기투자 자산">장기투자 자산 (등락 제외·장기보유)</option>
+              <option value="연금성 자산">연금성 자산 (연금저축·퇴직·국민연금)</option>
               <option value="입출금통장">입출금통장</option>
               <option value="예금&적금">예금&amp;적금</option>
-              <option value="연금저축펀드">연금저축펀드</option>
-              <option value="퇴직연금(DC)">퇴직연금(DC)</option>
-              <option value="국민연금">국민연금</option>
+              <option value="부동산">부동산</option>
               <option value="충전 페이류">충전 페이류</option>
               <option value="현금">현금</option>
               <option value="신용카드">신용카드 (사용액 누적 → 결제일 통장출금)</option>
@@ -623,8 +619,15 @@
             </select>
           </div>
           <div class="col-span-2 md:col-span-3">
-            <label for="assetName" class="block text-xs font-medium text-slate-600 mb-1">자산명/계좌</label>
-            <input type="text" id="assetName" required placeholder="예: OO은행 입출금계좌, OO증권 해외주식, 개인지갑 스테이킹" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            <label for="assetName" class="block text-xs font-medium text-slate-600 mb-1">자산명/계좌 <span id="assetAutoHorizonHint" class="text-[10.5px] font-bold text-indigo-600 ml-1"></span></label>
+            <input type="text" id="assetName" required oninput="handleAssetNameAutoHorizon()" placeholder="예: NH투자증권 단기계좌, 한국투자증권 해외주식(자동 장기투자), 국민연금" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+          </div>
+          <div id="assetSubTypeWrap" class="hidden col-span-2 md:col-span-6 p-3 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <label for="assetSubType" class="block text-xs font-bold text-slate-800">세부 계좌 유형 · 시세 연동 시장 선택</label>
+              <p id="assetSubTypeDesc" class="text-[11px] text-slate-500 mt-0.5">국내·미국·일본 주식/ETF, 금 현물(1g), 스테이킹·코인 또는 납입누적 직접입력 중 선택하세요.</p>
+            </div>
+            <select id="assetSubType" onchange="handleAssetSubTypeChange()" class="sm:w-72 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white text-slate-900"></select>
           </div>
 
           <!-- Multi-Holding Stock / ETF / Crypto Portfolio Builder + 예수금 (Shown for US/JP/KR Stock&ETF + Crypto Exchange/Staking/ColdWallet) -->
@@ -862,19 +865,19 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/10">
           <div>
-            <p id="jrCountLabel" class="text-[11px] text-slate-300">월 매매 횟수</p>
-            <p id="jrTotalCount" class="text-sm md:text-base font-bold text-white mt-0.5">0건</p>
+            <p id="jrBuyCountLabel" class="text-[11px] text-slate-300">월 매수 건수</p>
+            <p id="jrBuyCount" class="text-sm md:text-base font-bold text-rose-300 mt-0.5">0건</p>
           </div>
           <div>
-            <p id="jrPnlLabel" class="text-[11px] text-slate-300">월 실현손익 (고정원화)</p>
+            <p id="jrSellCountLabel" class="text-[11px] text-slate-300">월 매도 건수</p>
+            <p id="jrSellCount" class="text-sm md:text-base font-bold text-sky-300 mt-0.5">0건</p>
+          </div>
+          <div>
+            <p id="jrPnlLabel" class="text-[11px] text-slate-300">월 실현손익 (원화환산)</p>
             <p id="jrRealizedPnl" class="text-sm md:text-base font-bold text-emerald-300 mt-0.5">0원</p>
           </div>
           <div>
-            <p id="jrWinRateLabel" class="text-[11px] text-slate-300">매도 승률</p>
-            <p id="jrWinRate" class="text-sm md:text-base font-bold text-sky-300 mt-0.5">0%</p>
-          </div>
-          <div>
-            <p id="jrFeeLabel" class="text-[11px] text-slate-300">수수료·세금 합계</p>
+            <p id="jrFeeLabel" class="text-[11px] text-slate-300">수수료 · 세금</p>
             <p id="jrFeeSum" class="text-sm md:text-base font-bold text-amber-300 mt-0.5">0원</p>
           </div>
         </div>
@@ -989,13 +992,32 @@
             <div>
               <label for="jrSetupTag" class="block text-xs font-medium text-slate-600 mb-1">매매 전략 / 원칙 체크</label>
               <select id="jrSetupTag" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
-                <option value="정기적립·장기보유">정기적립·장기보유</option>
-                <option value="지지선 분할매수">지지선 분할매수</option>
-                <option value="돌파·추세추종">돌파·추세추종</option>
-                <option value="목표가 도달 익절">목표가 도달 익절</option>
-                <option value="손절원칙 준수">손절원칙 준수</option>
-                <option value="리밸런싱·교체매매">리밸런싱·교체매매</option>
-                <option value="뇌동·추격매수 반성">뇌동·추격매수 반성</option>
+                <optgroup label="매수 · 모으기 전략">
+                  <option value="정기적립·장기보유">정기적립 · 장기모으기</option>
+                  <option value="조정·눌림목 분할매수">조정 · 눌림목 분할매수</option>
+                  <option value="지지선 분할매수">주요 지지선 · 이평선(120·200일) 매수</option>
+                  <option value="과매도·투매 역발상 매수">과매도 · 패닉셀 역발상 매수</option>
+                  <option value="평단가 관리(물타기)">평단가 낮추기 (물타기)</option>
+                  <option value="추세 강화 추가매수(불타기)">추세 강화 추가매수 (불타기)</option>
+                  <option value="돌파·추세추종">전고점 돌파 · 추세추종 진입</option>
+                  <option value="실적·모멘텀·테마 진입">실적 · 모멘텀 · 이벤트 진입</option>
+                  <option value="배당·이자·스테이킹 수확">배당 · 인컴 · 스테이킹 목적 매수</option>
+                </optgroup>
+                <optgroup label="매도 · 비중조절 · 교체 전략">
+                  <option value="스왑 · 교체매매">스왑 · 교체매매</option>
+                  <option value="목표가 도달 분할익절">목표수익 도달 분할익절</option>
+                  <option value="목표가 도달 익절">목표가 도달 전량익절</option>
+                  <option value="추세이탈·트레일링 청산">추세 이탈 · 익절선(트레일링) 청산</option>
+                  <option value="현금비중 확보·예수금 마련">현금비중 확보 · 예수금 마련</option>
+                  <option value="비중축소·본전탈출">리스크 비중축소 · 본전 정리</option>
+                  <option value="손절원칙 준수">손절원칙 준수 · 손실제한</option>
+                </optgroup>
+                <optgroup label="단기 매매 · 복기">
+                  <option value="단기 스윙·시세차익">단기 스윙 · 시세차익 매매</option>
+                  <option value="단타·데이트레이딩">단타 · 당일 매매</option>
+                  <option value="뇌동·추격매수 반성">뇌동 · 추격매매 (반성·복기)</option>
+                  <option value="기타 자율전략">기타 (복기 메모에 직접 기재)</option>
+                </optgroup>
               </select>
             </div>
             <div class="md:col-span-2">
@@ -1390,7 +1412,16 @@
       return 1;
     }
 
+    function normalizeTradeSetupTag(tag) {
+      const t = String(tag || '').trim();
+      if (t === '리밸런싱·교체매매' || t === '리밸런싱 · 교체매매') return '스왑 · 교체매매';
+      return t || '정기적립·장기보유';
+    }
+
     function ensureTradeLogSnapshotFields(j, ratesObj) {
+      if (j && typeof j === 'object') {
+        j.setupTag = normalizeTradeSetupTag(j.setupTag);
+      }
       if (!j || typeof j !== 'object') return j;
       const curr = j.currency || 'KRW';
       const rawTotal = (Number(j.price) || 0) * (Number(j.qty) || 0);
@@ -1465,15 +1496,17 @@
       localStorage.removeItem('family_asset_holding_quotes_v1');
       localStorage.removeItem('family_asset_holding_quotes_v2');
     } catch (ignoreOldCache) {}
-    const MULTI_HOLDING_CATEGORIES = [
+    const MULTI_HOLDING_SUBTYPES = [
       '미국 개별주식 & 미국 ETF',
       '일본 개별주식 & 일본 ETF',
       '국내 개별주식 & 국내 ETF',
+      '금 현물 계좌',
       '연금저축펀드',
       '암호화폐(거래소)',
       '암호화폐(스테이킹)',
       '암호화폐(콜드월렛)'
     ];
+    const MULTI_HOLDING_CATEGORIES = ['단기투자 자산', '장기투자 자산', '연금성 자산'].concat(MULTI_HOLDING_SUBTYPES);
 
     // Verified Dec 2026 Multi-Market Stock, ETF & Crypto Catalog (with Korean search aliases & baseline unit prices)
     const SECURITY_CATALOG = [
@@ -1520,6 +1553,8 @@
       { symbol: 'RDDT', name: 'Reddit Inc (RDDT)', market: 'US', currency: 'USD', price: 0, aliases: ['rddt', 'reddit', '레딧'] },
       { symbol: 'COIN', name: 'Coinbase Global (COIN)', market: 'US', currency: 'USD', price: 0, aliases: ['coin', 'coinbase', '코인베이스'] },
       { symbol: 'MSTR', name: 'Strategy Inc (MSTR)', market: 'US', currency: 'USD', price: 0, aliases: ['mstr', '마이크로스트래티지', '스트래티지'] },
+      { symbol: 'TEM', name: 'Tempus AI Inc (TEM)', market: 'US', currency: 'USD', price: 64.84, aliases: ['tem', 'tempus', 'tempusai', '템퍼스', '템퍼스ai', '템퍼스에이아이'] },
+      { symbol: 'KRX-GOLD', name: '국내 금 현물 (1g)', market: 'GOLD', currency: 'KRW', price: 154910, aliases: ['krx-gold', '금현물', '금현물1g', 'krx금', '국내금현물'] },
 
       // Japan ETFs & Stocks (JPY)
       { symbol: '1306.T', name: 'NEXT FUNDS TOPIX ETF (1306)', market: 'JP', currency: 'JPY', price: 409.6, aliases: ['1306', '1306.t', 'topixetf', '토픽스etf'] },
@@ -1650,12 +1685,9 @@
     const PAYMENT_WITHDRAW_CATEGORIES = ['입출금통장', '충전 페이류', '신용카드'];
     const INCOME_DEPOSIT_CATEGORIES = [
       '입출금통장',
-      '미국 개별주식 & 미국 ETF',
-      '일본 개별주식 & 일본 ETF',
-      '국내 개별주식 & 국내 ETF',
-      '연금저축펀드',
-      '암호화폐(거래소)',
-      '암호화폐(스테이킹)',
+      '단기투자 자산',
+      '장기투자 자산',
+      '연금성 자산',
       '예금&적금',
       '충전 페이류',
       '현금',
@@ -1665,24 +1697,35 @@
     const INCOME_CATEGORIES = ['급여·상여', '부수입', '배당·이자', '기타'];
     const TRANSFER_CATEGORIES = ['부부 간 송금', '입출금계좌 이체', '페이충전', '저축관련 이체', '투자계좌 이체', '모임통장·회비', '현금결제·정산', '기타'];
 
-    // Exact ordered asset categories requested by user
+    // Top-level ordered asset categories with Long-Term / Short-Term Investment & Pension separation
     const ASSET_CATEGORIES = [
-      '부동산',
-      '미국 개별주식 & 미국 ETF',
-      '일본 개별주식 & 일본 ETF',
-      '국내 개별주식 & 국내 ETF',
-      '암호화폐(거래소)',
-      '암호화폐(스테이킹)',
-      '암호화폐(콜드월렛)',
+      '단기투자 자산',
+      '장기투자 자산',
+      '연금성 자산',
       '입출금통장',
       '예금&적금',
-      '연금저축펀드',
-      '퇴직연금(DC)',
-      '국민연금',
+      '부동산',
       '충전 페이류',
       '현금',
       '신용카드',
       '대출·부채'
+    ];
+
+    const INVESTMENT_SUBTYPE_OPTIONS = [
+      { value: '국내 개별주식 & 국내 ETF', label: '국내 개별주식 & 국내 ETF (CMA 포함)' },
+      { value: '미국 개별주식 & 미국 ETF', label: '미국 개별주식 & 미국 ETF' },
+      { value: '일본 개별주식 & 일본 ETF', label: '일본 개별주식 & 일본 ETF' },
+      { value: '금 현물 계좌', label: '금 현물 계좌 (KRX 금 1g 실시간 시세 / 직접입력)' },
+      { value: '암호화폐(거래소)', label: '암호화폐 (거래소)' },
+      { value: '암호화폐(스테이킹)', label: '암호화폐 (스테이킹)' },
+      { value: '암호화폐(콜드월렛)', label: '암호화폐 (콜드월렛)' },
+      { value: '일반 투자계좌(직접입력)', label: '기타 투자계좌 (평가금액 직접 입력)' }
+    ];
+
+    const PENSION_SUBTYPE_OPTIONS = [
+      { value: '연금저축펀드', label: '연금저축계좌 / 연금저축펀드 (보유 ETF 실시간 연동)' },
+      { value: '퇴직연금(DC)', label: '퇴직연금 (DC · IRP 납입/평가 총액)' },
+      { value: '국민연금', label: '국민연금 (매년 1월 납입누적 총액)' }
     ];
 
     // Helper to build chronological bars combining verified weekly closes (w=5 trading days) + verified daily OHLC candles (w=1 trading day)
@@ -2100,18 +2143,116 @@
       }
     };
 
-    function mapLegacyAssetCategory(cat) {
-      if (cat === '부동산·전세보증금') return '부동산';
-      if (cat === '미국주식·ETF' || cat === '미국 개별주식' || cat === '미국 ETF') return '미국 개별주식 & 미국 ETF';
-      if (cat === '일본주식·ETF' || cat === '일본 개별주식' || cat === '일본 ETF') return '일본 개별주식 & 일본 ETF';
-      if (cat === '국내주식' || cat === '국내주식·ETF' || cat === '국내 개별주식' || cat === '국내 ETF') return '국내 개별주식 & 국내 ETF';
-      if (cat === '암호화폐·스테이킹') return '암호화폐(스테이킹)';
-      if (cat === '예적금·퇴직연금' || cat === '연금저축') return '연금저축펀드';
-      if (cat === '카드' || cat === '신용카드(결제예정)') return '신용카드';
-      if (cat === '부채' || cat === '대출') return '대출·부채';
-      if (cat === '기타자산') return '현금';
+    function isKoreaInvestmentSecuritiesText(text) {
+      return /(한국투자|한투)/.test(String(text || ''));
+    }
+
+    function isNhInvestmentSecuritiesText(text) {
+      return /(NH|엔에이치|나무증권|나무\s|CMA)/i.test(String(text || ''));
+    }
+
+    function isGoldSpotAccountText(text) {
+      return /(금\s*현물|금현물|KRX\s*금|골드뱅킹)/i.test(String(text || ''));
+    }
+
+    function isPensionAccountText(text) {
+      return /(연금저축|퇴직연금|국민연금|IRP|연금펀드)/i.test(String(text || ''));
+    }
+
+    function isDefaultLongTermTicker(symbol, name) {
+      const s = String(symbol || '').trim().toUpperCase();
+      const n = String(name || '').toLowerCase();
+      return s === 'TEM' || n.indexOf('tempus') !== -1 || n.indexOf('템퍼스') !== -1;
+    }
+
+    function normalizeLegacySubTypeName(raw) {
+      const c = String(raw || '').trim();
+      if (c === '미국주식·ETF' || c === '미국 개별주식' || c === '미국 ETF' || c === '미국 개별주식 & 미국 ETF') return '미국 개별주식 & 미국 ETF';
+      if (c === '일본주식·ETF' || c === '일본 개별주식' || c === '일본 ETF' || c === '일본 개별주식 & 일본 ETF') return '일본 개별주식 & 일본 ETF';
+      if (c === '국내주식' || c === '국내주식·ETF' || c === '국내 개별주식' || c === '국내 ETF' || c === '국내 개별주식 & 국내 ETF') return '국내 개별주식 & 국내 ETF';
+      if (c === '금 현물 계좌' || c === '금현물') return '금 현물 계좌';
+      if (c === '암호화폐·스테이킹' || c === '암호화폐(스테이킹)') return '암호화폐(스테이킹)';
+      if (c === '암호화폐(콜드월렛)') return '암호화폐(콜드월렛)';
+      if (c === '암호화폐(거래소)') return '암호화폐(거래소)';
+      if (c === '예적금·퇴직연금' || c === '연금저축' || c === '연금저축펀드') return '연금저축펀드';
+      if (c === '퇴직연금(DC)' || c === '퇴직연금') return '퇴직연금(DC)';
+      if (c === '국민연금') return '국민연금';
+      if (c === '일반 투자계좌(직접입력)') return '일반 투자계좌(직접입력)';
+      return '';
+    }
+
+    // Resolves { category, subType } applying user's exact brokerage & pension rules:
+    // - 연금저축 / 퇴직연금 / 국민연금 -> '연금성 자산'
+    // - 한국투자증권(한투) -> ALWAYS '장기투자 자산'
+    // - 금 현물계좌 & 스테이킹/콜드월렛 -> '장기투자 자산'
+    // - NH투자증권 (연금저축·금현물 제외) -> '단기투자 자산' (unless user explicitly switched to '장기투자 자산')
+    // - 그 외 투자계좌 -> '장기투자 자산' (unless user explicitly switched to '단기투자 자산')
+    function resolveAssetHorizonAndSubType(rawAsset) {
+      const rawCat = String((rawAsset && rawAsset.category) || '').trim();
+      const rawSub = normalizeLegacySubTypeName(rawAsset && rawAsset.subType) || normalizeLegacySubTypeName(rawCat);
+      const nameAndMemo = String((rawAsset && rawAsset.name) || '') + ' ' + String((rawAsset && rawAsset.location) || '');
+      const hasHoldings = Boolean((rawAsset && rawAsset.hasPortfolioHoldings) || (rawAsset && Array.isArray(rawAsset.holdings) && rawAsset.holdings.length > 0));
+
+      // 1. Liability / Card / Real Estate / Daily Cash & Deposit categories
+      if (rawCat === '부동산' || rawCat === '부동산·전세보증금') return { category: '부동산', subType: '' };
+      if (rawCat === '카드' || rawCat === '신용카드(결제예정)' || rawCat === '신용카드') return { category: '신용카드', subType: '' };
+      if (rawCat === '부채' || rawCat === '대출' || rawCat === '대출·부채') return { category: '대출·부채', subType: '' };
+
+      // 2. Pension accounts -> always '연금성 자산'
+      if (rawCat === '연금성 자산' || rawSub === '연금저축펀드' || rawSub === '퇴직연금(DC)' || rawSub === '국민연금' ||
+          ((rawCat === '예금&적금' || rawCat === '단기투자 자산' || rawCat === '장기투자 자산') && isPensionAccountText(nameAndMemo))) {
+        let pSub = rawSub;
+        if (pSub !== '연금저축펀드' && pSub !== '퇴직연금(DC)' && pSub !== '국민연금') {
+          if (/국민연금/.test(nameAndMemo)) pSub = '국민연금';
+          else if (/퇴직연금|IRP|DC/i.test(nameAndMemo) && !hasHoldings) pSub = '퇴직연금(DC)';
+          else pSub = '연금저축펀드';
+        }
+        return { category: '연금성 자산', subType: pSub };
+      }
+
+      // 3. Gold spot account (even if previously stored under 현금/기타/국내주식 or inside NH투자증권!) -> '장기투자 자산'
+      if (isGoldSpotAccountText(nameAndMemo) && rawCat !== '입출금통장') {
+        const gSub = hasHoldings ? (rawSub || '금 현물 계좌') : (rawSub === '금 현물 계좌' ? '금 현물 계좌' : '일반 투자계좌(직접입력)');
+        return { category: '장기투자 자산', subType: gSub };
+      }
+
+      // 4. Non-investment banking categories (unless named 한국투자증권 investment account)
+      if (rawCat === '입출금통장' || rawCat === '예금&적금' || rawCat === '외화예금' || rawCat === '충전 페이류' || rawCat === '현금' || rawCat === '기타자산') {
+        if (rawCat === '외화예금') return { category: '예금&적금', subType: '' };
+        if (rawCat === '기타자산') return { category: '현금', subType: '' };
+        if (isKoreaInvestmentSecuritiesText(nameAndMemo) && hasHoldings) {
+          return { category: '장기투자 자산', subType: rawSub || '국내 개별주식 & 국내 ETF' };
+        }
+        return { category: rawCat, subType: '' };
+      }
+
+      // 5. Explicit '단기투자 자산' or '장기투자 자산' already chosen
+      if (rawCat === '단기투자 자산' || rawCat === '장기투자 자산') {
+        const enforcedCat = isKoreaInvestmentSecuritiesText(nameAndMemo) ? '장기투자 자산' : rawCat;
+        const resolvedSub = rawSub || (hasHoldings ? '국내 개별주식 & 국내 ETF' : '일반 투자계좌(직접입력)');
+        return { category: enforcedCat, subType: resolvedSub };
+      }
+
+      // 6. Legacy investment categories ('미국 개별주식 & 미국 ETF', '국내 개별주식 & 국내 ETF', '일본...', '암호화폐(...)')
+      const subForLegacy = rawSub || '국내 개별주식 & 국내 ETF';
+      if (isKoreaInvestmentSecuritiesText(nameAndMemo)) {
+        return { category: '장기투자 자산', subType: subForLegacy };
+      }
+      if (subForLegacy === '암호화폐(스테이킹)' || subForLegacy === '암호화폐(콜드월렛)' || /스테이킹|콜드월렛/.test(nameAndMemo)) {
+        return { category: '장기투자 자산', subType: subForLegacy };
+      }
+      if (isNhInvestmentSecuritiesText(nameAndMemo)) {
+        return { category: '단기투자 자산', subType: subForLegacy };
+      }
+      return { category: '장기투자 자산', subType: subForLegacy };
+    }
+
+    function mapLegacyAssetCategory(cat, assetObj) {
+      if (assetObj && typeof assetObj === 'object') {
+        return resolveAssetHorizonAndSubType(assetObj).category;
+      }
       if (ASSET_CATEGORIES.indexOf(cat) !== -1) return cat;
-      return '현금';
+      return resolveAssetHorizonAndSubType({ category: cat }).category;
     }
 
     function mapLegacyExpenseCategory(cat, merchantText) {
@@ -2190,16 +2331,51 @@
       return Number(CRYPTO_BASELINE_USD[sym]) || 0;
     }
 
-    function isAutoValuedCryptoCategory(cat) {
-      return cat === '암호화폐(스테이킹)' || cat === '암호화폐(콜드월렛)';
+    function getEffectiveAssetSubType(catOrAsset, explicitSubType) {
+      if (explicitSubType) return explicitSubType;
+      if (catOrAsset && typeof catOrAsset === 'object') {
+        return catOrAsset.subType || catOrAsset.category || '';
+      }
+      const c = String(catOrAsset || '');
+      if (c === '단기투자 자산' || c === '장기투자 자산' || c === '연금성 자산') {
+        const subEl = (typeof document !== 'undefined') ? document.getElementById('assetSubType') : null;
+        if (subEl && subEl.value) return subEl.value;
+        return c === '연금성 자산' ? '연금저축펀드' : '국내 개별주식 & 국내 ETF';
+      }
+      return c;
     }
 
-    function isAnyCryptoCategory(cat) {
-      return cat === '암호화폐(거래소)' || isAutoValuedCryptoCategory(cat);
+    function isPensionCategory(catOrAsset) {
+      const c = (catOrAsset && typeof catOrAsset === 'object') ? catOrAsset.category : catOrAsset;
+      return c === '연금성 자산' || c === '연금저축펀드' || c === '퇴직연금(DC)' || c === '국민연금';
     }
 
-    function isMultiHoldingCategory(cat) {
-      return MULTI_HOLDING_CATEGORIES.indexOf(cat) !== -1;
+    function isIncludedInMonthlyNetWorthGain(asset) {
+      if (!asset) return false;
+      if (asset.category === '장기투자 자산' || asset.category === '연금성 자산' || asset.category === '부동산') {
+        return false;
+      }
+      return true;
+    }
+
+    function isAutoValuedCryptoCategory(catOrAsset, subType) {
+      const s = getEffectiveAssetSubType(catOrAsset, subType);
+      return s === '암호화폐(스테이킹)' || s === '암호화폐(콜드월렛)';
+    }
+
+    function isAnyCryptoCategory(catOrAsset, subType) {
+      const s = getEffectiveAssetSubType(catOrAsset, subType);
+      return s === '암호화폐(거래소)' || s === '암호화폐(스테이킹)' || s === '암호화폐(콜드월렛)';
+    }
+
+    function isGoldSpotSubType(catOrAsset, subType) {
+      const s = getEffectiveAssetSubType(catOrAsset, subType);
+      return s === '금 현물 계좌';
+    }
+
+    function isMultiHoldingCategory(catOrAsset, subType) {
+      const s = getEffectiveAssetSubType(catOrAsset, subType);
+      return MULTI_HOLDING_SUBTYPES.indexOf(s) !== -1;
     }
 
     function isCreditCardCategory(cat) {
@@ -2210,26 +2386,47 @@
       return cat === '대출·부채' || cat === '신용카드';
     }
 
-    function getMarketCodeForAssetCategory(cat) {
-      if (cat === '미국 개별주식 & 미국 ETF') return 'US';
-      if (cat === '일본 개별주식 & 일본 ETF') return 'JP';
-      if (cat === '국내 개별주식 & 국내 ETF' || cat === '연금저축펀드') return 'KR';
-      if (isAnyCryptoCategory(cat)) return 'CRYPTO';
+    function getMarketCodeForAssetCategory(catOrAsset, subType) {
+      const s = getEffectiveAssetSubType(catOrAsset, subType);
+      if (s === '미국 개별주식 & 미국 ETF') return 'US';
+      if (s === '일본 개별주식 & 일본 ETF') return 'JP';
+      if (s === '금 현물 계좌') return 'GOLD';
+      if (s === '국내 개별주식 & 국내 ETF' || s === '연금저축펀드') return 'KR';
+      if (isAnyCryptoCategory(s)) return 'CRYPTO';
       return 'KR';
     }
 
-    function getDefaultCashCurrencyForCategory(cat) {
-      if (cat === '미국 개별주식 & 미국 ETF') return 'USD';
-      if (cat === '일본 개별주식 & 일본 ETF') return 'JPY';
+    function getDefaultCashCurrencyForCategory(catOrAsset, subType) {
+      const s = getEffectiveAssetSubType(catOrAsset, subType);
+      if (s === '미국 개별주식 & 미국 ETF') return 'USD';
+      if (s === '일본 개별주식 & 일본 ETF') return 'JPY';
       return 'KRW';
     }
 
-    function getJournalMarketForAssetCategory(cat) {
-      if (cat === '미국 개별주식 & 미국 ETF') return '미국주식·ETF';
-      if (cat === '일본 개별주식 & 일본 ETF') return '일본주식·ETF';
-      if (cat === '국내 개별주식 & 국내 ETF' || cat === '연금저축펀드') return '국내주식·ETF';
-      if (isAnyCryptoCategory(cat)) return '암호화폐(코인)';
+    function getJournalMarketForAssetCategory(catOrAsset, subType) {
+      const s = getEffectiveAssetSubType(catOrAsset, subType);
+      if (s === '미국 개별주식 & 미국 ETF') return '미국주식·ETF';
+      if (s === '일본 개별주식 & 일본 ETF') return '일본주식·ETF';
+      if (isAnyCryptoCategory(s)) return '암호화폐(코인)';
       return '국내주식·ETF';
+    }
+
+    function formatShortSubTypeBadge(asset) {
+      if (!asset || !asset.subType) return '';
+      const map = {
+        '국내 개별주식 & 국내 ETF': '국내주식·ETF',
+        '미국 개별주식 & 미국 ETF': '미국주식·ETF',
+        '일본 개별주식 & 일본 ETF': '일본주식·ETF',
+        '금 현물 계좌': '금 현물(1g)',
+        '암호화폐(거래소)': '코인(거래소)',
+        '암호화폐(스테이킹)': '스테이킹',
+        '암호화폐(콜드월렛)': '콜드월렛',
+        '일반 투자계좌(직접입력)': '직접입력',
+        '연금저축펀드': '연금저축계좌',
+        '퇴직연금(DC)': '퇴직연금(DC·IRP)',
+        '국민연금': '국민연금(납입누적)'
+      };
+      return map[asset.subType] || asset.subType;
     }
 
     function normalizeSecuritySearchKey(raw) {
@@ -2343,7 +2540,7 @@
     }
 
     function resolveSecurityMetadata(rawInput, categoryOrMarket, explicitCurr, fallbackPrice) {
-      const market = ['US', 'JP', 'KR', 'CRYPTO'].indexOf(categoryOrMarket) !== -1
+      const market = ['US', 'JP', 'KR', 'CRYPTO', 'GOLD'].indexOf(categoryOrMarket) !== -1
         ? categoryOrMarket
         : getMarketCodeForAssetCategory(categoryOrMarket);
       const trimmed = String(rawInput || '').trim();
@@ -2427,6 +2624,12 @@
     function getLiveUnitPriceForHolding(h) {
       if (!h) return 0;
       const rawSym = String(h.symbol || '').trim().toUpperCase();
+      if (h.market === 'GOLD' || rawSym === 'KRX-GOLD') {
+        if (MARKET_INDICATORS && MARKET_INDICATORS.gold && Number(MARKET_INDICATORS.gold.price) > 0) {
+          return Math.round(Number(MARKET_INDICATORS.gold.price));
+        }
+        return Number(h.unitPrice) || 154910;
+      }
       if (h.market === 'CRYPTO' || (KNOWN_CRYPTO_SYMBOLS.indexOf(rawSym) !== -1 && h.currency === 'USD' && !/\./.test(rawSym) && h.market !== 'US')) {
         const cp = getCryptoUsdPrice(rawSym);
         if (cp > 0) return cp;
@@ -2452,7 +2655,7 @@
     }
 
     function isMultiHoldingAccount(asset) {
-      if (!asset || !isMultiHoldingCategory(asset.category)) return false;
+      if (!asset || !isMultiHoldingCategory(asset)) return false;
       if (asset.hasPortfolioHoldings) return true;
       if (Array.isArray(asset.holdings) && asset.holdings.length > 0) return true;
       if (Number(asset.cashBalance) !== 0) return true;
@@ -2642,19 +2845,20 @@
           {
             id: 'demo_a2',
             owner: '승원★',
-            category: '미국 개별주식 & 미국 ETF',
-            name: '[예시] OO증권 해외주식 적립계좌',
+            category: '장기투자 자산',
+            subType: '미국 개별주식 & 미국 ETF',
+            name: '[예시] 한국투자증권 해외주식 장기계좌',
             hasPortfolioHoldings: true,
             holdings: [
-              { symbol: 'VOO', name: 'VOO (뱅가드 S&P500 ETF)', market: 'US', currency: 'USD', qty: 24, unitPrice: 665.54, avgCost: 610.00 },
-              { symbol: 'SCHD', name: 'SCHD (슈왑 미국배당주 ETF)', market: 'US', currency: 'USD', qty: 120, unitPrice: 34.85, avgCost: 31.20 },
-              { symbol: 'NVDA', name: 'NVDA (엔비디아)', market: 'US', currency: 'USD', qty: 12, unitPrice: 132.31, avgCost: 118.50 }
+              { symbol: 'VOO', name: 'VOO (뱅가드 S&P500 ETF)', market: 'US', currency: 'USD', qty: 24, unitPrice: 665.54, avgCost: 610.00, isLongTerm: true },
+              { symbol: 'TEM', name: 'Tempus AI Inc (TEM)', market: 'US', currency: 'USD', qty: 40, unitPrice: 64.84, avgCost: 58.00, isLongTerm: true },
+              { symbol: 'SCHD', name: 'SCHD (슈왑 미국배당주 ETF)', market: 'US', currency: 'USD', qty: 120, unitPrice: 34.85, avgCost: 31.20, isLongTerm: true }
             ],
             cashBalance: 760,
             cashCurrency: 'USD',
             currency: 'KRW',
             amount: 29599220,
-            location: '장기보유 · 매월 25일 적립',
+            location: '한국투자증권 · 장기보유',
             history: {
               '2026-08': { amount: 26403300, currency: 'KRW', krw: 26403300 },
               '2026-09': { amount: 27470100, currency: 'KRW', krw: 27470100 },
@@ -2665,8 +2869,9 @@
           {
             id: 'demo_a3',
             owner: '유진☆',
-            category: '국내 개별주식 & 국내 ETF',
-            name: '[예시] OO증권 CMA·ISA 계좌',
+            category: '단기투자 자산',
+            subType: '국내 개별주식 & 국내 ETF',
+            name: '[예시] NH투자증권 CMA·단기운용 계좌',
             hasPortfolioHoldings: true,
             holdings: [
               { symbol: '360750', name: 'TIGER 미국S&P500 (360750)', market: 'KR', currency: 'KRW', qty: 500, unitPrice: 24140, avgCost: 21500 },
@@ -2753,8 +2958,9 @@
           {
             id: 'demo_a6',
             owner: '유진☆',
-            category: '연금저축펀드',
-            name: '[예시] OO증권 연금저축펀드 계좌',
+            category: '연금성 자산',
+            subType: '연금저축펀드',
+            name: '[예시] NH투자증권 연금저축계좌',
             hasPortfolioHoldings: true,
             holdings: [
               { symbol: '360750', name: 'TIGER 미국S&P500 (360750)', market: 'KR', currency: 'KRW', qty: 500, unitPrice: 24140, avgCost: 21500 },
@@ -2878,8 +3084,10 @@
     }
 
     function ensureAssetHistory(asset, ratesObj, fallbackMonth) {
-      const cat = mapLegacyAssetCategory(asset.category);
-      const mktCode = getMarketCodeForAssetCategory(cat);
+      const resolvedHorizon = resolveAssetHorizonAndSubType(asset);
+      const cat = resolvedHorizon.category;
+      const subType = resolvedHorizon.subType;
+      const mktCode = getMarketCodeForAssetCategory(cat, subType);
 
       let holdings = Array.isArray(asset.holdings)
         ? asset.holdings.map(function (h) {
@@ -2912,6 +3120,9 @@
               ? liveSecurityMeta[meta.symbol].name
               : ((hadLegacyKsSuffix && (!h.name || /\.(KS|KQ)$/i.test(h.name))) ? meta.name : (h.name || meta.name));
             // Unlock any accidental v3.0 manualPriceLocked so saved holdings automatically resume continuous live sync
+            const resolvedLongTerm = typeof h.isLongTerm === 'boolean'
+              ? h.isLongTerm
+              : (cat === '장기투자 자산' || isDefaultLongTermTicker(meta.symbol, resolvedName));
             return {
               symbol: meta.symbol,
               name: resolvedName,
@@ -2920,14 +3131,15 @@
               qty: Number(h.qty) || 0,
               unitPrice: finalUnitPrice,
               manualPriceLocked: false,
-              avgCost: Number(h.avgCost) || 0
+              avgCost: Number(h.avgCost) || 0,
+              isLongTerm: resolvedLongTerm
             };
           }).filter(function (h) { return h.qty > 0; })
         : [];
 
       const legacyCryptoSym = normalizeCryptoSymbol(asset.cryptoSymbol || '');
       const legacyCryptoQty = Number(asset.cryptoQty) || 0;
-      if (!holdings.length && isAnyCryptoCategory(cat) && legacyCryptoSym && legacyCryptoQty > 0) {
+      if (!holdings.length && isAnyCryptoCategory(cat, subType) && legacyCryptoSym && legacyCryptoQty > 0) {
         const cMeta = resolveSecurityMetadata(legacyCryptoSym, 'CRYPTO', 'USD', getCryptoUsdPrice(legacyCryptoSym));
         holdings = [{
           symbol: cMeta.symbol,
@@ -2936,17 +3148,19 @@
           currency: 'USD',
           qty: legacyCryptoQty,
           unitPrice: cMeta.unitPrice,
-          avgCost: 0
+          avgCost: 0,
+          isLongTerm: cat === '장기투자 자산'
         }];
       }
 
-      const hasPortfolio = isMultiHoldingCategory(cat) && (
+      const isMultiSub = isMultiHoldingCategory(cat, subType);
+      const hasPortfolio = isMultiSub && (
         Boolean(asset.hasPortfolioHoldings) ||
         holdings.length > 0 ||
         Number(asset.cashBalance) !== 0
       );
 
-      const cashCurr = asset.cashCurrency || getDefaultCashCurrencyForCategory(cat);
+      const cashCurr = asset.cashCurrency || getDefaultCashCurrencyForCategory(cat, subType);
       const cashBal = typeof asset.cashBalance === 'number' ? Number(asset.cashBalance) : 0;
 
       let curr = hasPortfolio ? 'KRW' : (asset.currency || 'KRW');
@@ -3038,10 +3252,11 @@
       return Object.assign({}, asset, ccProps, {
         owner: normalizeOwnerName(asset.owner),
         category: cat,
+        subType: subType,
         hasPortfolioHoldings: hasPortfolio,
-        holdings: isMultiHoldingCategory(cat) ? holdings : [],
-        cashBalance: isMultiHoldingCategory(cat) ? cashBal : 0,
-        cashCurrency: isMultiHoldingCategory(cat) ? cashCurr : 'KRW',
+        holdings: isMultiSub ? holdings : [],
+        cashBalance: isMultiSub ? cashBal : 0,
+        cashCurrency: isMultiSub ? cashCurr : 'KRW',
         currency: resolvedCurrency,
         amount: resolvedAmount,
         openingNeedsInitialQuote: needsInitQuote,
@@ -3343,7 +3558,7 @@
       let internalTransferNetWorthKrw = 0;
       let totalNativeDelta = 0;
       const acctCurr = isMultiHoldingAccount(asset)
-        ? (asset.cashCurrency || getDefaultCashCurrencyForCategory(asset.category))
+        ? (asset.cashCurrency || getDefaultCashCurrencyForCategory(asset))
         : (asset.currency || 'KRW');
       const isDebt = isLiabilityCategory(asset.category);
 
@@ -3427,6 +3642,8 @@
       (asset.holdings || []).forEach(function (h) {
         const qty = Number(h.qty) || 0;
         if (qty <= 0) return;
+        // Individual long-term holding (e.g., Tempus AI marked [장기] inside a short-term account) is excluded from monthly volatility!
+        if (asset.category === '단기투자 자산' && h.isLongTerm) return;
         const liveP = getLiveUnitPriceForHolding(h);
         if (!(liveP > 0)) return;
         const hCurr = h.currency || (h.market === 'US' || h.market === 'CRYPTO' ? 'USD' : (h.market === 'JP' ? 'JPY' : 'KRW'));
@@ -3470,7 +3687,7 @@
       // Realized PnL & fees from selM trades on this account
       let realizedTradeDeltaKrw = 0;
       let netTradeCashNativeDelta = 0;
-      const cashCurr = asset.cashCurrency || getDefaultCashCurrencyForCategory(asset.category);
+      const cashCurr = asset.cashCurrency || getDefaultCashCurrencyForCategory(asset);
 
       monthTrades.forEach(function (tr) {
         const isBuy = tr.side === '매수' || tr.side === '분할매수';
@@ -3488,7 +3705,7 @@
         if (isBuy) {
           realizedTradeDeltaKrw -= feeKrw;
         } else {
-          const meta = resolveSecurityMetadata(tr.tickerSymbol || tr.ticker, asset.category);
+          const meta = resolveSecurityMetadata(tr.tickerSymbol || tr.ticker, asset);
           const tempH = { symbol: meta.symbol, name: meta.name || tr.ticker, market: meta.market, currency: meta.currency, unitPrice: price };
           const canonKey = getCanonicalHoldingKeyForMonthOpen(tempH);
           const cachedMonthOpen = canonKey ? Number(monthStartQuoteCache[selM + ':' + canonKey]) : 0;
@@ -5710,6 +5927,39 @@
       else el.classList.add('hidden');
     }
 
+    var pensionPopoverHideTimer = null;
+    function showPensionAssetsPopover() {
+      if (pensionPopoverHideTimer) {
+        clearTimeout(pensionPopoverHideTimer);
+        pensionPopoverHideTimer = null;
+      }
+      const el = document.getElementById('pensionAssetsPopover');
+      if (el) el.classList.remove('hidden');
+    }
+
+    function cancelHidePensionAssetsPopover() {
+      if (pensionPopoverHideTimer) {
+        clearTimeout(pensionPopoverHideTimer);
+        pensionPopoverHideTimer = null;
+      }
+    }
+
+    function scheduleHidePensionAssetsPopover() {
+      if (pensionPopoverHideTimer) clearTimeout(pensionPopoverHideTimer);
+      pensionPopoverHideTimer = setTimeout(function () {
+        const el = document.getElementById('pensionAssetsPopover');
+        if (el) el.classList.add('hidden');
+      }, 180);
+    }
+
+    function togglePensionAssetsPopover(e) {
+      if (e) e.stopPropagation();
+      const el = document.getElementById('pensionAssetsPopover');
+      if (!el) return;
+      if (el.classList.contains('hidden')) showPensionAssetsPopover();
+      else el.classList.add('hidden');
+    }
+
     function showHouseholdSurplusPopover() {
       if (surplusPopoverHideTimer) {
         clearTimeout(surplusPopoverHideTimer);
@@ -6107,6 +6357,9 @@
       let depositSavingsKrw = 0;
       let investIdleCashKrw = 0;
       let creditCardUnpaidKrw = 0;
+      let pensionSavingsKrw = 0;
+      let retirementPensionKrw = 0;
+      let nationalPensionKrw = 0;
 
       state.assets.forEach(function (a) {
         const krw = assetToKrw(a);
@@ -6118,7 +6371,13 @@
         } else {
           totalAssets += krw;
           catTotals[a.category] = (catTotals[a.category] || 0) + krw;
-          if (a.category === '입출금통장' || a.category === '충전 페이류' || a.category === '현금') {
+          if (isPensionCategory(a)) {
+            // 연금성 자산: 현금성 자산(대기 예수금 포함)에서 완전 분리하여 연금성 자산 전용 슬롯으로만 집계
+            const pSub = a.subType || '';
+            if (pSub === '국민연금' || /국민연금/.test(a.name || '')) nationalPensionKrw += krw;
+            else if (pSub === '퇴직연금(DC)' || /퇴직연금|IRP|DC/i.test(a.name || '')) retirementPensionKrw += krw;
+            else pensionSavingsKrw += krw;
+          } else if (a.category === '입출금통장' || a.category === '충전 페이류' || a.category === '현금') {
             bankPayCashKrw += krw;
           } else if (a.category === '예금&적금') {
             depositSavingsKrw += krw;
@@ -6208,23 +6467,26 @@
       let mNetWorthGain = 0;
       const selM = state.selectedMonth || getLocalTodayStr().slice(0, 7);
       const curMonthIso = getLocalTodayStr().slice(0, 7);
-      let breakdownStartNet = netWorth;
       let breakdownEndNet = netWorth;
       const accountDeltas = [];
-      let sumAllAccountDiffs = 0;
       let sumAccountCashflowGain = 0;
       let sumAccountMarketFxGain = 0;
+      let scopedStartNet = 0;
+      let scopedEndNet = 0;
 
       if (state.assets && state.assets.length > 0) {
-        let endNet = 0;
-        let startNet = 0;
+        let fullEndNet = 0;
 
         state.assets.forEach(function (a) {
           const val = computeAccountMonthValuation(a, selM);
           if (!val.included) return;
-          endNet += val.sign * val.endKrw;
-          startNet += val.sign * val.startKrw;
-          sumAllAccountDiffs += val.netWorthDiffKrw;
+          fullEndNet += val.sign * val.endKrw;
+
+          // 이번 달 순자산 증가액: 모든 입출금·일상결제 계좌 + 단기투자 자산만 반영 (장기투자·연금성·부동산 등락 제외!)
+          if (!isIncludedInMonthlyNetWorthGain(a)) return;
+
+          scopedEndNet += val.sign * val.endKrw;
+          scopedStartNet += val.sign * val.startKrw;
           sumAccountCashflowGain += (val.cashflowNetKrw || 0);
           sumAccountMarketFxGain += (val.marketFxNetKrw || 0);
 
@@ -6246,12 +6508,9 @@
           }
         });
 
-        breakdownStartNet = Math.round(startNet);
-        breakdownEndNet = Math.round(endNet);
-        mNetWorthGain = Math.round(breakdownEndNet - breakdownStartNet);
+        breakdownEndNet = Math.round(fullEndNet);
+        mNetWorthGain = Math.round(scopedEndNet - scopedStartNet);
       }
-
-      // Mathematical reconciliation verified silently (UI badge removed for cleaner banner aesthetics)
 
       const kpiNetEl = document.getElementById('kpiMonthlyNet');
       const hideNetGainNow = isDeviceNetWorthGainHidden();
@@ -6268,11 +6527,11 @@
           kpiNetEl.className = 'text-sm md:text-base font-extrabold leading-6 mt-1 whitespace-nowrap truncate ' + (mNetWorthGain >= 0 ? 'text-emerald-300' : 'text-rose-300');
         }
       }
-      const startNetEl = document.getElementById('assetTabStartNetWorth');
       const curNetEl = document.getElementById('assetTabCurrentNetWorth');
       const safeLiqEl = document.getElementById('assetTabSafeLiquidity');
       const safeLiqPopEl = document.getElementById('safeLiquidityPopover');
-      if (startNetEl) startNetEl.textContent = formatKrw(breakdownStartNet);
+      const pensionEl = document.getElementById('assetTabPensionAssets');
+      const pensionPopEl = document.getElementById('pensionAssetsPopover');
       if (curNetEl) curNetEl.textContent = formatKrw(breakdownEndNet);
 
       const totalSafeLiquidityKrw = Math.round(bankPayCashKrw + depositSavingsKrw + investIdleCashKrw);
@@ -6284,15 +6543,34 @@
       if (safeLiqPopEl) {
         safeLiqPopEl.innerHTML =
           '<div class="flex items-center justify-between gap-2">' +
-            '<span class="font-bold text-sky-200">현금성 · 안전자산 구성</span>' +
+            '<span class="font-bold text-sky-200">현금성 자산 구성 (연금 제외)</span>' +
             '<strong class="text-cyan-300">' + safeSharePct + '% 비중</strong>' +
           '</div>' +
           '<div class="space-y-1 pt-1.5 border-t border-white/10 text-[11px]">' +
             '<div class="flex items-center justify-between"><span class="text-slate-300">입출금통장 · 페이 · 현금</span><strong class="text-white">' + formatKrw(bankPayCashKrw) + '</strong></div>' +
             '<div class="flex items-center justify-between"><span class="text-slate-300">예금 &amp; 적금</span><strong class="text-white">' + formatKrw(depositSavingsKrw) + '</strong></div>' +
-            '<div class="flex items-center justify-between"><span class="text-slate-300">투자·연금계좌 내 대기 예수금</span><strong class="text-white">' + formatKrw(investIdleCashKrw) + '</strong></div>' +
+            '<div class="flex items-center justify-between"><span class="text-slate-300">투자계좌 내 대기 예수금 (연금제외)</span><strong class="text-white">' + formatKrw(investIdleCashKrw) + '</strong></div>' +
             '<div class="flex items-center justify-between pt-1 border-t border-white/10"><span class="text-amber-200">신용카드 누적 결제예정액</span><strong class="text-amber-300">-' + formatKrw(creditCardUnpaidKrw) + '</strong></div>' +
             '<div class="flex items-center justify-between"><span class="text-sky-200 font-semibold">카드대금 차감 후 순가용액</span><strong class="text-emerald-300">' + formatKrw(netAfterCardPayableKrw) + '</strong></div>' +
+          '</div>';
+      }
+
+      const totalPensionAssetsKrw = Math.round(pensionSavingsKrw + retirementPensionKrw + nationalPensionKrw);
+      const pensionSharePct = totalAssets > 0 ? ((totalPensionAssetsKrw / totalAssets) * 100).toFixed(1) : '0.0';
+      if (pensionEl) {
+        pensionEl.textContent = formatKrw(totalPensionAssetsKrw);
+      }
+      if (pensionPopEl) {
+        pensionPopEl.innerHTML =
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="font-bold text-indigo-200">연금성 자산 구성</span>' +
+            '<strong class="text-indigo-300">' + pensionSharePct + '% 비중</strong>' +
+          '</div>' +
+          '<div class="space-y-1 pt-1.5 border-t border-white/10 text-[11px]">' +
+            '<div class="flex items-center justify-between"><span class="text-slate-300">연금저축계좌 (실시간 평가)</span><strong class="text-white">' + formatKrw(pensionSavingsKrw) + '</strong></div>' +
+            '<div class="flex items-center justify-between"><span class="text-slate-300">퇴직연금 (DC · IRP)</span><strong class="text-white">' + formatKrw(retirementPensionKrw) + '</strong></div>' +
+            '<div class="flex items-center justify-between"><span class="text-slate-300">국민연금 (납입누적 총액)</span><strong class="text-white">' + formatKrw(nationalPensionKrw) + '</strong></div>' +
+            '<p class="text-[10.5px] text-slate-400 pt-1 leading-relaxed">장기 동결 자산이므로 현금성 자산 및 이번 달 순자산 증가액에서 분리되며, 국민연금은 제도·수급 변동성을 고려해 매년 1월 납입누적 총액 기준으로 합산합니다.</p>' +
           '</div>';
       }
 
@@ -6349,10 +6627,10 @@
           const cfTone = sumAccountCashflowGain >= 0 ? 'text-emerald-300' : 'text-rose-300';
           const mktTone = sumAccountMarketFxGain >= 0 ? 'text-emerald-300' : 'text-rose-300';
           rowsHtml = '<div class="space-y-1 text-[11px] bg-white/5 rounded-xl p-2.5">' +
-              '<div class="flex items-center justify-between"><span class="text-slate-300">현재 총자산 − 총부채(카드포함)</span><span class="font-bold text-white">' + formatKrw(breakdownEndNet) + '</span></div>' +
-              '<div class="flex items-center justify-between"><span class="text-slate-300">이체상쇄 후 월초 기준 순자산</span><span class="font-semibold text-slate-200">' + formatKrw(breakdownStartNet) + '</span></div>' +
-              '<div class="flex items-center justify-between pt-1 border-t border-white/10"><span class="text-slate-300">① 계좌 반영 가계수지(수입−지출)</span><span class="font-semibold ' + cfTone + '">' + formatSignedKrw(sumAccountCashflowGain) + '</span></div>' +
-              '<div class="flex items-center justify-between"><span class="text-slate-300">② 투자 시세 · 환율 · 매매 변동</span><span class="font-semibold ' + mktTone + '">' + formatSignedKrw(sumAccountMarketFxGain) + '</span></div>' +
+              '<div class="flex items-center justify-between"><span class="text-sky-200 font-semibold">집계 범위</span><span class="font-bold text-white">입출금계좌 + 단기투자 자산</span></div>' +
+              '<div class="flex items-center justify-between pt-1 border-t border-white/10"><span class="text-slate-300">① 입출금·결제계좌 수지(수입−지출)</span><span class="font-semibold ' + cfTone + '">' + formatSignedKrw(sumAccountCashflowGain) + '</span></div>' +
+              '<div class="flex items-center justify-between"><span class="text-slate-300">② 단기투자 시세 · 환율 · 매매 변동</span><span class="font-semibold ' + mktTone + '">' + formatSignedKrw(sumAccountMarketFxGain) + '</span></div>' +
+              '<p class="text-[10px] text-slate-400 pt-1">※ 장기투자 자산(한국투자증권·스테이킹·금현물·장기지정 종목) 및 연금성 자산의 시세 등락은 제외됩니다.</p>' +
             '</div>' +
             moversListHtml;
         }
@@ -6815,20 +7093,21 @@
 
       const prev = preserveSelection ? sel.value : '';
       const investAccounts = (state.assets || []).filter(function (a) {
-        return isMultiHoldingCategory(a.category);
+        return isMultiHoldingCategory(a);
       });
 
       let html = '<option value="">미연동 (매매일지만 단독 기록)</option>';
       if (investAccounts.length) {
-        MULTI_HOLDING_CATEGORIES.forEach(function (cat) {
+        ['단기투자 자산', '장기투자 자산', '연금성 자산'].forEach(function (cat) {
           const groupItems = investAccounts.filter(function (a) { return a.category === cat; });
           if (!groupItems.length) return;
           const opts = groupItems.map(function (a) {
-            const cCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a.category);
+            const cCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a);
             const cStr = formatCurrencyNativeAmount(Number(a.cashBalance) || 0, cCurr);
+            const subBadge = formatShortSubTypeBadge(a);
             const isSel = a.id === prev ? ' selected' : '';
             return '<option value="' + escapeHtml(a.id) + '"' + isSel + '>[' + escapeHtml(a.owner) + '] ' +
-              escapeHtml(a.name) + ' (예수금 ' + escapeHtml(cStr) + ')</option>';
+              escapeHtml(a.name) + (subBadge ? ' · ' + escapeHtml(subBadge) : '') + ' (예수금 ' + escapeHtml(cStr) + ')</option>';
           }).join('');
           html += '<optgroup label="' + escapeHtml(cat) + '">' + opts + '</optgroup>';
         });
@@ -6853,7 +7132,7 @@
         const curAsset = findAssetById(sel.value);
         if (!curAsset || curAsset.owner !== owner) {
           const match = (state.assets || []).find(function (a) {
-            return isMultiHoldingCategory(a.category) && a.owner === owner;
+            return isMultiHoldingCategory(a) && a.owner === owner;
           });
           if (match) {
             sel.value = match.id;
@@ -6870,12 +7149,13 @@
       const acc = findAssetById(assetId);
       if (acc) {
         document.getElementById('jrOwner').value = acc.owner;
-        const jrMkt = getJournalMarketForAssetCategory(acc.category);
+        const jrMkt = getJournalMarketForAssetCategory(acc);
         document.getElementById('jrMarket').value = jrMkt;
         const currEl = document.getElementById('jrCurrency');
-        if (acc.category === '미국 개별주식 & 미국 ETF') currEl.value = 'USD';
-        else if (acc.category === '일본 개별주식 & 일본 ETF') currEl.value = 'JPY';
-        else if (isAnyCryptoCategory(acc.category)) currEl.value = acc.cashCurrency || 'KRW';
+        const mktCode = getMarketCodeForAssetCategory(acc);
+        if (mktCode === 'US') currEl.value = 'USD';
+        else if (mktCode === 'JP') currEl.value = 'JPY';
+        else if (mktCode === 'CRYPTO') currEl.value = acc.cashCurrency || 'KRW';
         else currEl.value = 'KRW';
       }
       renderJrAccountHoldingsChips();
@@ -6891,14 +7171,14 @@
         box.innerHTML = '<span class="text-slate-400">미연동 모드 (계좌 보유수량·예수금은 변동되지 않습니다)</span>';
         return;
       }
-      const cCurr = acc.cashCurrency || getDefaultCashCurrencyForCategory(acc.category);
+      const cCurr = acc.cashCurrency || getDefaultCashCurrencyForCategory(acc);
       const cStr = formatCurrencyNativeAmount(Number(acc.cashBalance) || 0, cCurr);
-      const unitWord = isAnyCryptoCategory(acc.category) ? '개' : '주';
+      const unitWord = isAnyCryptoCategory(acc) ? '개' : '주';
       const pills = ['<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 font-bold">예수금 ' + escapeHtml(cStr) + '</span>'];
 
       (acc.holdings || []).forEach(function (h, idx) {
         const qFmt = Number(h.qty).toLocaleString('ko-KR', { maximumFractionDigits: 6 });
-        const chipLabel = formatAssetHoldingDisplayLabel(h, acc.category);
+        const chipLabel = formatAssetHoldingDisplayLabel(h, acc);
         pills.push(
           '<button type="button" onclick="pickJrHoldingChip(\'' + escapeHtml(acc.id) + '\', ' + idx + ')" class="px-2 py-0.5 rounded-md bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold transition">' +
             escapeHtml(chipLabel) + ' (' + qFmt + unitWord + ')' +
@@ -7040,15 +7320,15 @@
       if (!impactEl) return;
       const assetId = document.getElementById('jrAssetId') ? document.getElementById('jrAssetId').value : '';
       const acc = findAssetById(assetId);
-      if (!acc || !isMultiHoldingCategory(acc.category)) {
+      if (!acc || !isMultiHoldingCategory(acc)) {
         impactEl.textContent = '';
         return;
       }
 
       const isBuy = side === '매수' || side === '분할매수';
       const tickerText = (document.getElementById('jrTicker').value || '').trim();
-      const unitWord = isAnyCryptoCategory(acc.category) ? '개' : '주';
-      const cashCurr = acc.cashCurrency || getDefaultCashCurrencyForCategory(acc.category);
+      const unitWord = isAnyCryptoCategory(acc) ? '개' : '주';
+      const cashCurr = acc.cashCurrency || getDefaultCashCurrencyForCategory(acc);
       const curCash = Number(acc.cashBalance) || 0;
 
       if (price <= 0 || qty <= 0) {
@@ -7073,7 +7353,7 @@
     function applyTradeBalanceEffect(trade, direction) {
       if (!trade || !trade.assetId) return false;
       const acc = findAssetById(trade.assetId);
-      if (!acc || !isMultiHoldingCategory(acc.category)) return false;
+      if (!acc || !isMultiHoldingCategory(acc)) return false;
 
       const dir = direction === -1 ? -1 : 1;
       const isBuy = trade.side === '매수' || trade.side === '분할매수';
@@ -7087,7 +7367,7 @@
       state.assets = state.assets.map(function (a) {
         if (a.id !== trade.assetId) return a;
 
-        const cashCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a.category);
+        const cashCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a);
         const curCash = Number(a.cashBalance) || 0;
         const cashFlowTradeCurr = isBuy ? -((price * qty) + fee) : +((price * qty) - fee);
         const cashDelta = convertBetweenCurrencies(cashFlowTradeCurr * dir, trade.currency || 'KRW', cashCurr, state.exchangeRates);
@@ -7100,7 +7380,7 @@
           : [];
 
         const qtyDelta = (isBuy ? qty : -qty) * dir;
-        const meta = resolveSecurityMetadata(trade.tickerSymbol || trade.ticker, a.category);
+        const meta = resolveSecurityMetadata(trade.tickerSymbol || trade.ticker, a);
         const nativeUnitPrice = convertBetweenCurrencies(price, trade.currency || meta.currency, meta.currency, state.exchangeRates);
         const matchIdx = findMatchingHoldingInAccount(nextHoldings, trade.ticker, trade.tickerSymbol, a.category);
 
@@ -7202,12 +7482,12 @@
         ? {
             symbol: matchedHolding.symbol,
             name: matchedHolding.name || matchedHolding.symbol,
-            market: matchedHolding.market || getMarketCodeForAssetCategory(currentLinkedAcc.category),
+            market: matchedHolding.market || getMarketCodeForAssetCategory(currentLinkedAcc),
             currency: matchedHolding.currency || document.getElementById('jrCurrency').value,
             unitPrice: getLiveUnitPriceForHolding(matchedHolding) || price
           }
         : (currentLinkedAcc
-            ? resolveSecurityMetadata(boundSym || ticker, currentLinkedAcc.category, document.getElementById('jrCurrency').value, price)
+            ? resolveSecurityMetadata(boundSym || ticker, currentLinkedAcc, document.getElementById('jrCurrency').value, price)
             : null);
 
       const tradeCurr = document.getElementById('jrCurrency').value;
@@ -7316,7 +7596,15 @@
       document.getElementById('jrAvgCost').value = item.avgCost || '';
       document.getElementById('jrFee').value = item.fee || '';
       document.getElementById('jrPnlInput').value = item.pnl || 0;
-      document.getElementById('jrSetupTag').value = item.setupTag || '정기적립·장기보유';
+      const normTag = normalizeTradeSetupTag(item.setupTag);
+      const tagSel = document.getElementById('jrSetupTag');
+      if (tagSel && !Array.from(tagSel.options).some(function (o) { return o.value === normTag; })) {
+        const customOpt = document.createElement('option');
+        customOpt.value = normTag;
+        customOpt.textContent = normTag;
+        tagSel.appendChild(customOpt);
+      }
+      tagSel.value = normTag;
       document.getElementById('jrNote').value = item.note || '';
       document.getElementById('jrFormHeading').textContent = '매매일지 수정 중';
       document.getElementById('jrSubmitBtn').textContent = '수정 내용 저장';
@@ -7388,8 +7676,8 @@
       const isJrFiltered = activeMkt !== 'all' || Boolean(q);
       let totalPnlKrw = 0;
       let totalFeeKrw = 0;
+      let buyCount = 0;
       let sellCount = 0;
-      let winCount = 0;
 
       filtered.forEach(function (j) {
         const curr = j.currency || 'KRW';
@@ -7403,20 +7691,25 @@
         totalFeeKrw += feeKrw;
         if (j.side === '매도' || j.side === '분할매도') {
           sellCount++;
-          if (pnlKrw > 0 || (Number(j.pnl) || 0) > 0) winCount++;
+        } else {
+          buyCount++;
         }
       });
 
-      const jrCntLbl = document.getElementById('jrCountLabel');
+      const jrBuyLbl = document.getElementById('jrBuyCountLabel');
+      const jrSellLbl = document.getElementById('jrSellCountLabel');
       const jrPnlLbl = document.getElementById('jrPnlLabel');
-      if (jrCntLbl) jrCntLbl.textContent = isJrFiltered ? '조회 매매 횟수' : '월 매매 횟수';
-      if (jrPnlLbl) jrPnlLbl.textContent = isJrFiltered ? '조회 실현손익 (고정원화)' : '월 실현손익 (고정원화)';
+      const jrFeeLbl = document.getElementById('jrFeeLabel');
+      if (jrBuyLbl) jrBuyLbl.textContent = isJrFiltered ? '조회 매수 건수' : '월 매수 건수';
+      if (jrSellLbl) jrSellLbl.textContent = isJrFiltered ? '조회 매도 건수' : '월 매도 건수';
+      if (jrPnlLbl) jrPnlLbl.textContent = isJrFiltered ? '조회 실현손익 (원화환산)' : '월 실현손익 (원화환산)';
+      if (jrFeeLbl) jrFeeLbl.textContent = isJrFiltered ? '조회 수수료 · 세금' : '수수료 · 세금';
 
-      document.getElementById('jrTotalCount').textContent = filtered.length + '건';
+      document.getElementById('jrBuyCount').textContent = buyCount + '건';
+      document.getElementById('jrSellCount').textContent = sellCount + '건';
       document.getElementById('jrRealizedPnl').textContent = formatSignedKrw(totalPnlKrw);
       document.getElementById('jrRealizedPnl').className = 'text-sm md:text-base font-bold mt-0.5 ' +
         (totalPnlKrw >= 0 ? 'text-emerald-300' : 'text-rose-300');
-      document.getElementById('jrWinRate').textContent = sellCount > 0 ? Math.round((winCount / sellCount) * 100) + '% (' + winCount + '/' + sellCount + ')' : '-';
       document.getElementById('jrFeeSum').textContent = formatKrw(totalFeeKrw);
 
       const container = document.getElementById('journalListContainer');
@@ -8152,7 +8445,7 @@
         let groupTitle = cat;
         if (cat === '신용카드') {
           groupTitle = filterMode === 'income' ? '신용카드 (결제취소·캐시백 차감)' : '신용카드 (사용액 누적 → 결제일 통장출금)';
-        } else if (isMultiHoldingCategory(cat) && (filterMode === 'income' || !filterMode)) {
+        } else if ((cat === '단기투자 자산' || cat === '장기투자 자산' || cat === '연금성 자산') && (filterMode === 'income' || !filterMode)) {
           groupTitle = cat + ' (계좌 예수금 입금·출금)';
         }
         const opts = items.map(function (a) {
@@ -8165,7 +8458,7 @@
             const cDayTxt = cDayNum > 0 ? ((cDayNum === 31 ? '말일' : (cDayNum + '일')) + ' 마감 → ') : '';
             label = '[' + a.owner + '] ' + a.name + ' (누적 미결제 ' + balStr + ' · ' + cDayTxt + '매월 ' + bDay + ' 결제)';
           } else if (isMultiHoldingAccount(a)) {
-            const cCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a.category);
+            const cCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a);
             const cBal = Number(a.cashBalance) || 0;
             label = '[' + a.owner + '] ' + a.name + ' (예수금 ' + formatCurrencyNativeAmount(cBal, cCurr) + ')';
           }
@@ -8329,7 +8622,7 @@
         changed = true;
 
         if (isMultiHoldingAccount(a)) {
-          const cashCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a.category);
+          const cashCurr = a.cashCurrency || getDefaultCashCurrencyForCategory(a);
           const deltaCash = (hasExactNative && cashCurr === nativeCurr)
             ? signedDeltaNative
             : convertKrwDeltaToAssetCurrency(signedDeltaKrw, cashCurr);
@@ -9719,16 +10012,17 @@
       return txObj;
     }
 
-    function populateHoldingPresetSelect(cat) {
+    function populateHoldingPresetSelect(cat, subType) {
       const sel = document.getElementById('holdingPresetSelect');
       const symInput = document.getElementById('holdingSymbolInput');
       if (!sel) return;
-      const mkt = getMarketCodeForAssetCategory(cat);
+      const mkt = getMarketCodeForAssetCategory(cat, subType);
       const items = SECURITY_CATALOG.filter(function (s) { return s.market === mkt; });
 
-      let placeholder = '예: VOO, NVDA, AAPL';
+      let placeholder = '예: VOO, TEM(템퍼스AI), NVDA, AAPL';
       if (mkt === 'JP') placeholder = '예: 7203(도요타), 1306, 6758';
       else if (mkt === 'KR') placeholder = '예: 삼성전자, 005930, 360750';
+      else if (mkt === 'GOLD') placeholder = '예: KRX-GOLD (국내 금 현물 1g, 보유 g수 입력)';
       else if (mkt === 'CRYPTO') placeholder = '예: BTC, ETH, SOL, XRP';
       if (symInput) symInput.placeholder = placeholder;
 
@@ -9780,6 +10074,11 @@
       if (!isMultiHoldingCategory(cat)) return;
       const mkt = getMarketCodeForAssetCategory(cat);
 
+      if (mkt === 'GOLD') {
+        const gp = (typeof MARKET_INDICATORS !== 'undefined' && MARKET_INDICATORS.gold && Number(MARKET_INDICATORS.gold.price) > 0) ? Number(MARKET_INDICATORS.gold.price) : 154910;
+        setHoldingPreviewMessage('ok', '✓ 국내 금 현물(1g) 시세 연동됨: 현재가 <strong>' + formatKrw(gp) + '/g</strong> [1분 자동갱신]');
+        return;
+      }
       if (mkt === 'CRYPTO') {
         const meta = resolveSecurityMetadata(querySnapshot, cat);
         let cp = getCryptoUsdPrice(meta.symbol);
@@ -9898,7 +10197,8 @@
           qty: qty,
           unitPrice: meta.unitPrice || 0,
           isFetchingQuote: !(meta.unitPrice > 0),
-          avgCost: 0
+          avgCost: 0,
+          isLongTerm: (cat === '장기투자 자산' || isDefaultLongTermTicker(meta.symbol, meta.name))
         };
         draftAssetHoldings.push(targetRef);
       }
@@ -9910,7 +10210,11 @@
       renderDraftHoldingsList();
 
       // Always verify/update live price & official name right away (including resolving Korean names not in local presets!)
-      if (meta.market === 'CRYPTO') {
+      if (meta.market === 'GOLD') {
+        targetRef.isFetchingQuote = false;
+        targetRef.unitPrice = (typeof MARKET_INDICATORS !== 'undefined' && MARKET_INDICATORS.gold && Number(MARKET_INDICATORS.gold.price) > 0) ? Number(MARKET_INDICATORS.gold.price) : 154910;
+        renderDraftHoldingsList();
+      } else if (meta.market === 'CRYPTO') {
         refreshCryptoAssetPrices().then(function () {
           if (targetRef) targetRef.isFetchingQuote = false;
           renderDraftHoldingsList();
@@ -10015,10 +10319,12 @@
         return;
       }
 
-      const unitWord = isAnyCryptoCategory(cat) ? '개' : '주';
+      const subVal = getEffectiveAssetSubType(cat);
+      const unitWord = isGoldSpotSubType(cat, subVal) ? 'g' : (isAnyCryptoCategory(cat, subVal) ? '개' : '주');
       box.innerHTML = draftAssetHoldings.map(function (h, idx) {
         const unitP = getLiveUnitPriceForHolding(h);
-        const dispLabel = formatAssetHoldingDisplayLabel(h, cat);
+        const dispLabel = formatAssetHoldingDisplayLabel(h, subVal);
+        const hIsLong = Boolean(h.isLongTerm || cat === '장기투자 자산');
 
         let statusHelperHtml = '';
         if (h.isFetchingQuote) {
@@ -10027,9 +10333,18 @@
           statusHelperHtml = '<div class="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-amber-700 font-semibold">시세 조회지연 <button type="button" onclick="retrySingleDraftHoldingQuote(' + idx + ')" class="px-1.5 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 text-[10.5px] font-bold">↻ 재조회</button> · 임시단가: <input type="number" step="any" min="0" value="' + (Number(h.unitPrice) || '') + '" oninput="updateDraftHoldingFallbackPrice(' + idx + ', this.value)" placeholder="비워둬도 자동연동" class="w-28 rounded border border-amber-300 px-1.5 py-0.5 text-[11px] bg-white"></div>';
         }
 
+        const horizonToggleHtml = cat === '단기투자 자산'
+          ? '<button type="button" onclick="toggleDraftHoldingLongTerm(' + idx + ')" title="단기계좌 안에서도 장기묵힘 종목으로 지정하면 이번 달 순자산 증가액 등락에서 제외됩니다" class="px-2 py-0.5 rounded-md text-[10.5px] font-bold border transition ' +
+              (hIsLong ? 'bg-violet-100 border-violet-300 text-violet-800' : 'bg-sky-50 border-sky-200 text-sky-700') + '">' +
+              (hIsLong ? '장기묵힘' : '단기운용') + '</button>'
+          : '';
+
         return '<div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-indigo-100 shadow-sm">' +
           '<div class="min-w-0 flex-1">' +
-            '<span class="text-xs md:text-sm font-bold text-slate-900 break-words">' + escapeHtml(dispLabel) + '</span>' +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<span class="text-xs md:text-sm font-bold text-slate-900 break-words">' + escapeHtml(dispLabel) + '</span>' +
+              horizonToggleHtml +
+            '</div>' +
             statusHelperHtml +
           '</div>' +
           '<div class="flex items-center gap-1.5 shrink-0">' +
@@ -10066,8 +10381,88 @@
       }
     }
 
-    function syncAssetFormVisibilityByCategory(cat) {
-      const isMulti = isMultiHoldingCategory(cat);
+    function populateAssetSubTypeOptions(cat, preferredSubType) {
+      const wrap = document.getElementById('assetSubTypeWrap');
+      const sel = document.getElementById('assetSubType');
+      const desc = document.getElementById('assetSubTypeDesc');
+      if (!wrap || !sel) return '';
+
+      let opts = null;
+      if (cat === '단기투자 자산' || cat === '장기투자 자산') {
+        opts = INVESTMENT_SUBTYPE_OPTIONS;
+        if (desc) {
+          desc.textContent = cat === '장기투자 자산'
+            ? '장기투자 자산은 실시간 순자산에는 합산되지만, 매월 가격 등락 스트레스 방지를 위해 [이번 달 순자산 증가액] 변동에서는 제외됩니다.'
+            : '단기투자 자산의 배당·매매손익·시세 변동은 [이번 달 순자산 증가액]에 실시간 반영됩니다. (개별 종목만 [장기묵힘] 제외도 가능)';
+        }
+      } else if (cat === '연금성 자산') {
+        opts = PENSION_SUBTYPE_OPTIONS;
+        if (desc) {
+          desc.textContent = '연금저축·퇴직연금·국민연금(매년 1월 납입누적 총액)을 합산해 상단 [연금성 자산]에 별도 표시하며 현금성 자산에서는 분리됩니다.';
+        }
+      }
+
+      if (!opts) {
+        wrap.classList.add('hidden');
+        sel.innerHTML = '';
+        return '';
+      }
+
+      wrap.classList.remove('hidden');
+      const prevVal = preferredSubType || sel.value;
+      sel.innerHTML = opts.map(function (o) {
+        return '<option value="' + escapeHtml(o.value) + '">' + escapeHtml(o.label) + '</option>';
+      }).join('');
+      const hasMatch = opts.some(function (o) { return o.value === prevVal; });
+      sel.value = hasMatch ? prevVal : opts[0].value;
+      return sel.value;
+    }
+
+    function toggleDraftHoldingLongTerm(idx) {
+      if (idx < 0 || idx >= draftAssetHoldings.length) return;
+      draftAssetHoldings[idx].isLongTerm = !draftAssetHoldings[idx].isLongTerm;
+      renderDraftHoldingsList();
+    }
+
+    function handleAssetNameAutoHorizon() {
+      const nameVal = (document.getElementById('assetName') && document.getElementById('assetName').value) || '';
+      const locVal = (document.getElementById('assetLocation') && document.getElementById('assetLocation').value) || '';
+      const catSel = document.getElementById('assetCategory');
+      const hintEl = document.getElementById('assetAutoHorizonHint');
+      if (!catSel) return;
+      const combined = nameVal + ' ' + locVal;
+      if (isKoreaInvestmentSecuritiesText(combined) && catSel.value !== '연금성 자산' && !isLiabilityCategory(catSel.value)) {
+        if (catSel.value !== '장기투자 자산') {
+          const curSub = document.getElementById('assetSubType') ? document.getElementById('assetSubType').value : '';
+          catSel.value = '장기투자 자산';
+          populateAssetSubTypeOptions('장기투자 자산', curSub);
+          syncAssetFormVisibilityByCategory('장기투자 자산', curSub);
+        }
+        if (hintEl) hintEl.textContent = '(한국투자증권 → 장기투자 자산 자동반영)';
+      } else if (hintEl) {
+        hintEl.textContent = '';
+      }
+    }
+
+    function handleAssetSubTypeChange() {
+      const cat = document.getElementById('assetCategory').value;
+      const sub = document.getElementById('assetSubType') ? document.getElementById('assetSubType').value : '';
+      const curr = document.getElementById('assetCurrency');
+      const cashCurrEl = document.getElementById('assetCashCurrency');
+      if (curr) {
+        if (sub === '미국 개별주식 & 미국 ETF') curr.value = 'USD';
+        else if (sub === '일본 개별주식 & 일본 ETF') curr.value = 'JPY';
+        else curr.value = 'KRW';
+      }
+      if (cashCurrEl) {
+        cashCurrEl.value = getDefaultCashCurrencyForCategory(cat, sub);
+      }
+      syncAssetFormVisibilityByCategory(cat, sub);
+    }
+
+    function syncAssetFormVisibilityByCategory(cat, preferredSubType) {
+      const activeSub = populateAssetSubTypeOptions(cat, preferredSubType);
+      const isMulti = isMultiHoldingCategory(cat, activeSub);
       const isCard = isCreditCardCategory(cat);
       const builderWrap = document.getElementById('assetHoldingsBuilderWrap');
       const ccWrap = document.getElementById('assetCreditCardWrap');
@@ -10086,13 +10481,21 @@
         if (amtWrap) amtWrap.classList.add('hidden');
         if (memoWrap) memoWrap.className = 'col-span-2 md:col-span-5';
         if (amtInput) amtInput.required = false;
-        if (nameInput) nameInput.placeholder = '예: 키움 미국주식, 미래에셋 연금저축펀드, 업비트 거래소';
-        if (builderTitle) {
-          builderTitle.textContent = isAnyCryptoCategory(cat)
-            ? (cat + ' — 코인 종류 · 보유 수량 부분 추가 및 예수금 설정')
-            : (cat + ' — 주식·ETF 종목 · 보유 수량 부분 추가 및 예수금 설정');
+        if (nameInput) {
+          nameInput.placeholder = cat === '장기투자 자산'
+            ? '예: 한국투자증권 해외주식(자동 장기투자), NH 금 현물계좌, 개인지갑 스테이킹'
+            : (cat === '연금성 자산' ? '예: NH투자증권 연금저축계좌' : '예: NH투자증권 단기계좌, CMA 계좌, 업비트 거래소');
         }
-        populateHoldingPresetSelect(cat);
+        if (builderTitle) {
+          if (isGoldSpotSubType(cat, activeSub)) {
+            builderTitle.textContent = cat + ' (금 현물) — KRX 금 현물(1g) 보유 중량(g) 및 예수금 설정';
+          } else if (isAnyCryptoCategory(cat, activeSub)) {
+            builderTitle.textContent = cat + ' — 코인 종류 · 보유 수량 부분 추가 및 예수금 설정';
+          } else {
+            builderTitle.textContent = cat + ' (' + (activeSub || '주식·ETF') + ') — 보유 종목 · 수량 및 예수금 설정';
+          }
+        }
+        populateHoldingPresetSelect(cat, activeSub);
         renderDraftHoldingsList();
       } else if (isCard) {
         if (builderWrap) builderWrap.classList.add('hidden');
@@ -10117,12 +10520,20 @@
         if (currWrap) currWrap.classList.remove('hidden');
         if (amtWrap) amtWrap.classList.remove('hidden');
         if (memoWrap) memoWrap.className = 'col-span-2 md:col-span-2';
-        if (amtLabel) amtLabel.textContent = '현재 평가금액 / 실제 잔액 (매월 1일)';
+        if (amtLabel) {
+          amtLabel.textContent = activeSub === '국민연금'
+            ? '국민연금 납입누적 총액 (매년 1월 갱신)'
+            : (activeSub === '퇴직연금(DC)' ? '퇴직연금 납입 · 평가 총액' : '현재 평가금액 / 실제 잔액');
+        }
         if (amtInput) {
           amtInput.required = true;
-          amtInput.placeholder = '예: 15000000 또는 12500';
+          amtInput.placeholder = activeSub === '국민연금' ? '예: 24500000 (납입분 총액)' : '예: 15000000 또는 12500';
         }
-        if (nameInput) nameInput.placeholder = '예: OO은행 입출금계좌, 정기적금, 전세자금대출';
+        if (nameInput) {
+          nameInput.placeholder = activeSub === '국민연금'
+            ? '예: 국민연금 납입누적액'
+            : '예: OO은행 입출금계좌, 정기적금, 전세자금대출';
+        }
       }
     }
 
@@ -10171,10 +10582,10 @@
     function recalcMonthlyModalPortfolio() {
       const assetId = document.getElementById('monthlyRecordAssetId') ? document.getElementById('monthlyRecordAssetId').value : '';
       const item = findAssetById(assetId);
-      if (!item || !isMultiHoldingCategory(item.category)) return;
+      if (!item || !isMultiHoldingAccount(item)) return;
       const cashIn = document.getElementById('monthlyModalCashInput');
       const cashVal = cashIn ? (parseFloat(cashIn.value) || 0) : (Number(item.cashBalance) || 0);
-      const cashCurr = item.cashCurrency || getDefaultCashCurrencyForCategory(item.category);
+      const cashCurr = item.cashCurrency || getDefaultCashCurrencyForCategory(item);
       const bk = computeMultiHoldingBreakdownKrw(modalDraftHoldings, cashVal, cashCurr, state.exchangeRates);
 
       const badgeEl = document.getElementById('monthlyModalLiveTotalBadge');
@@ -10199,7 +10610,7 @@
       const item = findAssetById(assetId);
       const previewEl = document.getElementById('modalReconcilePreviewText');
       if (!item || !previewEl) return;
-      if (isMultiHoldingCategory(item.category)) return;
+      if (isMultiHoldingAccount(item)) return;
       const prevKrw = Math.round(assetToKrw(item));
       const newAmt = Number(document.getElementById('monthlyModalAmount').value) || 0;
       const newKrw = Math.round(convertCurrencyToKrw(newAmt, item.currency, state.exchangeRates));
@@ -10209,18 +10620,25 @@
     }
 
     function handleAssetCategoryChange() {
-      const cat = document.getElementById('assetCategory').value;
+      let cat = document.getElementById('assetCategory').value;
+      const nameVal = (document.getElementById('assetName') && document.getElementById('assetName').value) || '';
+      if (cat === '단기투자 자산' && isKoreaInvestmentSecuritiesText(nameVal)) {
+        cat = '장기투자 자산';
+        document.getElementById('assetCategory').value = '장기투자 자산';
+        showToast('한국투자증권 계좌는 요청하신 기준에 따라 [장기투자 자산]으로 자동 반영됩니다.');
+      }
+      const activeSub = populateAssetSubTypeOptions(cat);
       const curr = document.getElementById('assetCurrency');
       const cashCurrEl = document.getElementById('assetCashCurrency');
-      if (cat === '미국 개별주식 & 미국 ETF') curr.value = 'USD';
-      else if (cat === '일본 개별주식 & 일본 ETF') curr.value = 'JPY';
+      if (activeSub === '미국 개별주식 & 미국 ETF') curr.value = 'USD';
+      else if (activeSub === '일본 개별주식 & 일본 ETF') curr.value = 'JPY';
       else curr.value = 'KRW';
 
       if (cashCurrEl && !document.getElementById('assetEditId').value) {
-        cashCurrEl.value = getDefaultCashCurrencyForCategory(cat);
+        cashCurrEl.value = getDefaultCashCurrencyForCategory(cat, activeSub);
       }
 
-      syncAssetFormVisibilityByCategory(cat);
+      syncAssetFormVisibilityByCategory(cat, activeSub);
 
       if (document.getElementById('assetEditId').value) {
         document.getElementById('assetAutoReconcileCheck').checked = isReconcileDefaultCategory(cat);
@@ -10231,10 +10649,17 @@
     function handleAssetSubmit(e) {
       e.preventDefault();
       const editId = document.getElementById('assetEditId').value;
-      const cat = document.getElementById('assetCategory').value;
-      const isMulti = isMultiHoldingCategory(cat);
       const name = document.getElementById('assetName').value.trim();
       if (!name) return;
+      const locText = document.getElementById('assetLocation').value.trim();
+      let cat = document.getElementById('assetCategory').value;
+      if (isKoreaInvestmentSecuritiesText(name + ' ' + locText) && cat !== '연금성 자산' && !isLiabilityCategory(cat) && cat !== '입출금통장') {
+        cat = '장기투자 자산';
+      }
+      const selectedSubType = (cat === '단기투자 자산' || cat === '장기투자 자산' || cat === '연금성 자산')
+        ? ((document.getElementById('assetSubType') && document.getElementById('assetSubType').value) || (cat === '연금성 자산' ? '연금저축펀드' : '국내 개별주식 & 국내 ETF'))
+        : '';
+      const isMulti = isMultiHoldingCategory(cat, selectedSubType);
 
       if (isMulti) {
         const pendingSym = (document.getElementById('holdingSymbolInput').value || '').trim() || document.getElementById('holdingPresetSelect').value;
@@ -10249,17 +10674,18 @@
             return {
               symbol: h.symbol,
               name: h.name || h.symbol,
-              market: h.market || getMarketCodeForAssetCategory(cat),
-              currency: h.currency || 'USD',
+              market: h.market || getMarketCodeForAssetCategory(cat, selectedSubType),
+              currency: h.currency || (getMarketCodeForAssetCategory(cat, selectedSubType) === 'US' ? 'USD' : 'KRW'),
               qty: Number(h.qty),
               unitPrice: h.manualPriceLocked ? (Number(h.unitPrice) || 0) : (getLiveUnitPriceForHolding(h) || Number(h.unitPrice) || 0),
               manualPriceLocked: Boolean(h.manualPriceLocked),
-              avgCost: Number(h.avgCost) || 0
+              avgCost: Number(h.avgCost) || 0,
+              isLongTerm: cat === '장기투자 자산' ? true : Boolean(h.isLongTerm)
             };
           })
         : [];
 
-      const cashCurr = isMulti ? (document.getElementById('assetCashCurrency').value || getDefaultCashCurrencyForCategory(cat)) : 'KRW';
+      const cashCurr = isMulti ? (document.getElementById('assetCashCurrency').value || getDefaultCashCurrencyForCategory(cat, selectedSubType)) : 'KRW';
       const cashBal = isMulti ? (parseFloat(document.getElementById('assetCashBalance').value) || 0) : 0;
 
       if (isMulti && !cleanedHoldings.length && cashBal === 0) {
@@ -10331,6 +10757,7 @@
             id: a.id,
             owner: document.getElementById('assetOwner').value,
             category: cat,
+            subType: selectedSubType,
             hasPortfolioHoldings: isMulti,
             holdings: cleanedHoldings,
             cashBalance: cashBal,
@@ -10373,6 +10800,7 @@
           id: 'ast_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           owner: document.getElementById('assetOwner').value,
           category: cat,
+          subType: selectedSubType,
           hasPortfolioHoldings: isMulti,
           holdings: cleanedHoldings,
           cashBalance: cashBal,
@@ -10413,20 +10841,22 @@
       document.getElementById('assetEditId').value = item.id;
       document.getElementById('assetOwner').value = item.owner;
       document.getElementById('assetCategory').value = item.category;
+      const itemSub = item.subType || '';
+      populateAssetSubTypeOptions(item.category, itemSub);
 
-      if (isMultiHoldingCategory(item.category)) {
+      if (isMultiHoldingCategory(item)) {
         const wasAlreadyMulti = isMultiHoldingAccount(item);
         draftAssetHoldings = Array.isArray(item.holdings)
           ? item.holdings.map(function (h) { return Object.assign({}, h); })
           : [];
-        document.getElementById('assetCashCurrency').value = item.cashCurrency || getDefaultCashCurrencyForCategory(item.category);
+        document.getElementById('assetCashCurrency').value = item.cashCurrency || getDefaultCashCurrencyForCategory(item);
         document.getElementById('assetCashBalance').value = wasAlreadyMulti
           ? (typeof item.cashBalance === 'number' ? item.cashBalance : 0)
           : (Number(item.amount) || 0);
       } else {
         draftAssetHoldings = [];
       }
-      syncAssetFormVisibilityByCategory(item.category);
+      syncAssetFormVisibilityByCategory(item.category, itemSub);
       if (isCreditCardCategory(item.category)) {
         populateCcLinkedBankSelect(item.linkedBankId || '', item.owner);
         const bDayEl = document.getElementById('ccBillingDaySelect');
@@ -10462,10 +10892,10 @@
       }
       previewAssetFormReconcile();
 
-      document.getElementById('assetFormHeading').textContent = isMultiHoldingCategory(item.category)
+      document.getElementById('assetFormHeading').textContent = isMultiHoldingCategory(item)
         ? '계좌 보유 종목 · 수량 · 예수금 수정'
         : '실제 잔액 업데이트 / 자산 항목 수정';
-      document.getElementById('assetSubmitBtn').textContent = isMultiHoldingCategory(item.category)
+      document.getElementById('assetSubmitBtn').textContent = isMultiHoldingCategory(item)
         ? '보유 종목·예수금 저장'
         : '실제 잔액 및 보정 저장';
       document.getElementById('cancelAssetEditBtn').classList.remove('hidden');
@@ -10596,13 +11026,13 @@
 
         modalDraftHoldings = (item.holdings || []).map(function (h) { return Object.assign({}, h); });
         const rowsEl = document.getElementById('monthlyModalHoldingsRows');
-        const unitWord = isAnyCryptoCategory(item.category) ? '개' : '주';
+        const unitWord = isGoldSpotSubType(item) ? 'g' : (isAnyCryptoCategory(item) ? '개' : '주');
         if (rowsEl) {
           if (!modalDraftHoldings.length) {
             rowsEl.innerHTML = '<p class="text-xs text-slate-500">등록된 보유 종목이 없습니다 (예수금 기준 반영).</p>';
           } else {
             rowsEl.innerHTML = modalDraftHoldings.map(function (h, idx) {
-              const modalDisp = formatAssetHoldingDisplayLabel(h, item.category);
+              const modalDisp = formatAssetHoldingDisplayLabel(h, item);
               return '<div class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-1.5 border border-indigo-100 text-xs">' +
                 '<div class="min-w-0 flex-1 truncate">' +
                   '<strong class="text-slate-900">' + escapeHtml(modalDisp) + '</strong>' +
@@ -10615,7 +11045,7 @@
             }).join('');
           }
         }
-        const cashCurr = item.cashCurrency || getDefaultCashCurrencyForCategory(item.category);
+        const cashCurr = item.cashCurrency || getDefaultCashCurrencyForCategory(item);
         document.getElementById('monthlyModalCashLabel').textContent = '계좌 예수금 (' + cashCurr + '):';
         document.getElementById('monthlyModalCashInput').value = Number(item.cashBalance) || 0;
         recalcMonthlyModalPortfolio();
@@ -10681,7 +11111,7 @@
       if (!assetId || !m || !prevAsset) return;
 
       const isMulti = isMultiHoldingAccount(prevAsset);
-      const cashCurr = prevAsset.cashCurrency || getDefaultCashCurrencyForCategory(prevAsset.category);
+      const cashCurr = prevAsset.cashCurrency || getDefaultCashCurrencyForCategory(prevAsset);
       const nextCash = isMulti ? (parseFloat(document.getElementById('monthlyModalCashInput').value) || 0) : 0;
       const nextHoldings = isMulti
         ? modalDraftHoldings.filter(function (h) { return h && Number(h.qty) > 0; }).map(function (h) { return Object.assign({}, h); })
@@ -10858,6 +11288,57 @@
       '</div>';
     }
 
+    function toggleAccountHorizonCategory(assetId) {
+      const target = findAssetById(assetId);
+      if (!target) return;
+      if (isKoreaInvestmentSecuritiesText(String(target.name || '') + ' ' + String(target.location || ''))) {
+        showToast('한국투자증권 계좌는 요청하신 원칙에 따라 [장기투자 자산]으로 고정됩니다.');
+        return;
+      }
+      const nextCat = target.category === '단기투자 자산' ? '장기투자 자산' : '단기투자 자산';
+      state.assets = state.assets.map(function (a) {
+        if (a.id !== assetId) return a;
+        const nextHoldings = Array.isArray(a.holdings)
+          ? a.holdings.map(function (h) {
+              return Object.assign({}, h, { isLongTerm: nextCat === '장기투자 자산' ? true : isDefaultLongTermTicker(h.symbol, h.name) });
+            })
+          : a.holdings;
+        return Object.assign({}, a, {
+          category: nextCat,
+          holdings: nextHoldings,
+          updatedAt: Date.now()
+        });
+      });
+      state.isDemoMode = false;
+      saveState(true);
+      renderAll();
+      showToast('[' + target.name + '] 계좌가 [' + nextCat + '] 카테고리로 이동되었습니다.');
+    }
+
+    function toggleSavedHoldingLongTerm(assetId, holdingIdx) {
+      const target = findAssetById(assetId);
+      if (!target || !Array.isArray(target.holdings) || !target.holdings[holdingIdx]) return;
+      let toggledHoldingName = '';
+      let nextFlag = false;
+      state.assets = state.assets.map(function (a) {
+        if (a.id !== assetId) return a;
+        const nextHoldings = a.holdings.map(function (h, idx) {
+          if (idx !== holdingIdx) return h;
+          nextFlag = !h.isLongTerm;
+          toggledHoldingName = formatAssetHoldingDisplayLabel(h, a.subType || a.category);
+          return Object.assign({}, h, { isLongTerm: nextFlag });
+        });
+        return Object.assign({}, a, {
+          holdings: nextHoldings,
+          updatedAt: Date.now()
+        });
+      });
+      state.isDemoMode = false;
+      saveState(true);
+      renderAll();
+      showToast(toggledHoldingName + ' 종목이 ' + (nextFlag ? '[장기묵힘 · 월간 순자산증가액 등락 제외]' : '[단기운용 · 월간 순자산증가액 반영]') + '로 설정되었습니다.');
+    }
+
     function renderAssets() {
       const container = document.getElementById('assetCategoriesContainer');
       if (!state.assets.length) {
@@ -10916,10 +11397,10 @@
           }
           let portfolioChipsHtml = '';
           if (isMulti) {
-            const unitWord = isAnyCryptoCategory(i.category) ? '개' : '주';
-            const hPills = (i.holdings || []).map(function (h) {
+            const unitWord = isGoldSpotSubType(i) ? 'g' : (isAnyCryptoCategory(i) ? '개' : '주');
+            const hPills = (i.holdings || []).map(function (h, hIdx) {
               const qFmt = Number(h.qty).toLocaleString('ko-KR', { maximumFractionDigits: 6 });
-              const dispLabel = formatAssetHoldingDisplayLabel(h, i.category);
+              const dispLabel = formatAssetHoldingDisplayLabel(h, i.subType || i.category);
               const liveUnitP = getLiveUnitPriceForHolding(h);
               if (!(liveUnitP > 0)) {
                 return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-300 text-[11px] text-amber-900" title="시세가 0원으로 잡혀 합산에서 누락되고 있습니다. [수정]을 눌러 종목코드/임시단가를 확인해 주세요.">' +
@@ -10931,9 +11412,19 @@
               const hValKrw = computeHoldingKrw(h, state.exchangeRates);
               const hCurr = h.currency || (h.market === 'US' || h.market === 'CRYPTO' ? 'USD' : (h.market === 'JP' ? 'JPY' : 'KRW'));
               const hTip = dispLabel + ' · 단가 ' + formatCurrencyNativeAmount(liveUnitP, hCurr) + ' × ' + qFmt + unitWord + ' = 평가액 ' + formatKrw(hValKrw);
-              return '<span title="' + escapeHtml(hTip) + '" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50/90 border border-indigo-100 text-[11px] text-slate-700">' +
+              const canToggleHoldingLong = i.category === '단기투자 자산';
+              const hLongTag = canToggleHoldingLong
+                ? '<button type="button" onclick="toggleSavedHoldingLongTerm(\'' + i.id + '\', ' + hIdx + ')" title="클릭하여 개별 종목 단기운용 ↔ 장기묵힘(이번 달 순자산 증가액 변동 제외) 전환" class="ml-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold transition ' +
+                    (h.isLongTerm ? 'bg-violet-600 text-white' : 'bg-white/90 text-slate-500 hover:bg-sky-100 hover:text-sky-800 border border-slate-200') + '">' +
+                    (h.isLongTerm ? '장기' : '단기') + '</button>'
+                : '';
+              const pillTheme = (canToggleHoldingLong && h.isLongTerm)
+                ? 'bg-violet-50/90 border-violet-200 text-slate-700'
+                : 'bg-indigo-50/90 border-indigo-100 text-slate-700';
+              return '<span title="' + escapeHtml(hTip) + '" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md border text-[11px] ' + pillTheme + '">' +
                 '<strong class="text-indigo-900">' + escapeHtml(dispLabel) + '</strong> ' +
                 '<span class="font-semibold text-slate-700">' + qFmt + unitWord + '</span>' +
+                hLongTag +
               '</span>';
             });
             const cCurr = i.cashCurrency || 'KRW';
@@ -10968,9 +11459,28 @@
               '</div>'
             : '';
 
+          const subLabel = formatShortSubTypeBadge(i);
+          const subPillHtml = subLabel
+            ? '<span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10.5px] font-semibold">' + escapeHtml(subLabel) + '</span>'
+            : '';
+          const isKisLockedLong = isKoreaInvestmentSecuritiesText(String(i.name || '') + ' ' + String(i.location || ''));
+          let horizonSwitchBtnHtml = '';
+          if (i.category === '단기투자 자산' || i.category === '장기투자 자산') {
+            if (isKisLockedLong) {
+              horizonSwitchBtnHtml = '<span class="px-2 py-0.5 rounded-md bg-violet-50 border border-violet-200 text-violet-700 text-[10.5px] font-bold" title="한국투자증권 계좌는 항상 장기투자 자산으로 자동 분류됩니다">한투·장기고정</span>';
+            } else {
+              const nextHorizonWord = i.category === '단기투자 자산' ? '장기전환' : '단기전환';
+              horizonSwitchBtnHtml = '<button type="button" onclick="toggleAccountHorizonCategory(\'' + i.id + '\')" class="px-2 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-[11px] font-bold text-violet-700 transition">' + nextHorizonWord + '</button>';
+            }
+          }
+          const showRowInlineDelta = !isCardCat && isIncludedInMonthlyNetWorthGain(i);
+
           return '<div class="py-3.5 space-y-1.5">' +
             '<div class="flex items-center justify-between gap-2">' +
-              '<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ' + badgeTone + '">' + escapeHtml(i.owner) + '</span>' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ' + badgeTone + '">' + escapeHtml(i.owner) + '</span>' +
+                subPillHtml +
+              '</div>' +
               itemReorderBtns +
             '</div>' +
             '<p class="text-xs md:text-sm font-bold text-slate-900 break-words">' + escapeHtml(i.name) + '</p>' +
@@ -10978,9 +11488,10 @@
               '<div class="flex flex-wrap items-baseline gap-1">' +
                 '<span class="text-sm md:text-base font-extrabold ' + (isCardCat ? 'text-amber-700' : (isDebt ? 'text-rose-600' : 'text-slate-900')) + '">' + (isCardCat ? '' : (isDebt ? '-' : '')) + formatKrw(krw) + '</span>' +
                 fSub +
-                (isCardCat ? '' : inlineDelta) +
+                (showRowInlineDelta ? inlineDelta : '') +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
+                horizonSwitchBtnHtml +
                 (isCardCat
                   ? '<button type="button" onclick="openQuickCardExpenseModal(\'' + i.id + '\')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-[11px] font-bold text-white shadow-sm">+ 카드지출</button>' +
                     '<button type="button" onclick="openCardSettleModal(\'' + i.id + '\')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-[11px] font-bold text-amber-900">결제출금</button>'
@@ -11021,7 +11532,7 @@
         sel.innerHTML = '<option value="">등록된 자산 계좌가 없습니다 (자산관리 탭에서 계좌 추가 또는 직접 입력 선택)</option>';
         return;
       }
-      const priority = ['예금&적금', '입출금통장', '충전 페이류', '국내 개별주식 & 국내 ETF', '미국 개별주식 & 미국 ETF', '연금저축펀드'];
+      const priority = ['예금&적금', '입출금통장', '단기투자 자산', '장기투자 자산', '연금성 자산', '충전 페이류'];
       const orderedCats = priority.concat(
         ASSET_CATEGORIES.filter(function (c) { return !isLiabilityCategory(c) && priority.indexOf(c) === -1; })
       );
@@ -11985,6 +12496,11 @@
         const lPop = document.getElementById('safeLiquidityPopover');
         if (lPop && !lPop.classList.contains('hidden') && lWrap && typeof lWrap.contains === 'function' && !lWrap.contains(ev.target)) {
           lPop.classList.add('hidden');
+        }
+        const pWrap = document.getElementById('pensionAssetsWrap');
+        const pPop = document.getElementById('pensionAssetsPopover');
+        if (pPop && !pPop.classList.contains('hidden') && pWrap && typeof pWrap.contains === 'function' && !pWrap.contains(ev.target)) {
+          pPop.classList.add('hidden');
         }
       });
       processDueCreditCardBillings(false);
