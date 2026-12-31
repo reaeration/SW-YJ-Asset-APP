@@ -281,7 +281,7 @@
           </div>
           <div>
             <label for="txDate" class="block text-xs font-medium text-slate-600 mb-1">날짜</label>
-            <input type="date" id="txDate" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
+            <input type="date" id="txDate" required onchange="refreshTxAnomalyPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
           </div>
           <div>
             <label for="txCategory" class="block text-xs font-medium text-slate-600 mb-1">카테고리</label>
@@ -289,7 +289,7 @@
           </div>
           <div class="col-span-2 md:col-span-1">
             <label id="txMerchantLabel" for="txMerchant" class="block text-xs font-medium text-slate-600 mb-1">사용처 / 내용</label>
-            <input type="text" id="txMerchant" required placeholder="예: 이마트 장보기 / SCHD 배당" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="text" id="txMerchant" required oninput="refreshTxAnomalyPreview()" placeholder="예: 이마트 장보기 / SCHD 배당" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
           </div>
           <div>
             <label for="txCurrency" class="block text-xs font-medium text-slate-600 mb-1">통화</label>
@@ -314,15 +314,16 @@
           </div>
           <div id="txAssetWrap" class="col-span-2 md:col-span-7 pt-1">
             <label id="txMethodLabel" for="txMethod" class="block text-xs font-medium text-slate-600 mb-1">결제수단(출금대상)</label>
-            <select id="txMethod" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
+            <select id="txMethod" onchange="refreshTxAnomalyPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
           </div>
           <div id="txToAssetWrap" class="hidden col-span-2 md:col-span-7">
             <label for="txToAssetId" class="block text-xs font-medium text-slate-600 mb-1">입금 계좌 (내·부부 계좌 이체 시 선택)</label>
-            <select id="txToAssetId" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
+            <select id="txToAssetId" onchange="refreshTxAnomalyPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white"></select>
           </div>
+          <div id="txAnomalyGuardBox" class="hidden col-span-2 md:col-span-7 rounded-xl border border-amber-300 bg-amber-50/90 p-3 space-y-1.5 text-xs"></div>
           <div id="txMemoWrap" class="col-span-2 md:col-span-5 pt-0.5">
             <label for="txMemo" class="block text-xs font-medium text-slate-600 mb-1">메모</label>
-            <input type="text" id="txMemo" placeholder="예: SCHD 세후 배당금, 주말 장보기, 할부 등 직접 입력" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="text" id="txMemo" oninput="refreshTxAnomalyPreview()" placeholder="예: SCHD 세후 배당금, 주말 장보기, 할부 등 직접 입력" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
           </div>
           <div id="txSubmitWrap" class="col-span-2 md:col-span-2 flex items-end pt-0.5">
             <button type="submit" id="txSubmitBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">가계부에 저장</button>
@@ -904,6 +905,26 @@
         </div>
       </section>
 
+      <!-- 2027+ Overseas Stock Capital Gains Tax Estimator (Annual > 2.5M KRW -> 22% Next May Filing) -->
+      <section id="jrOverseasTaxSection" class="hidden bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-amber-200/90 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-extrabold" id="jrTaxFilingBadge">2028년 5월 신고·납부</span>
+            <h3 id="jrTaxSectionTitle" class="text-sm font-bold text-slate-900">2027년 귀속 해외주식 양도소득세 예상 계산</h3>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
+            <span id="jrTaxCoupleTotalLabel" class="text-slate-300">다음 해 5월 예상 세액 합계:</span>
+            <strong id="jrTaxCoupleTotalValue" class="text-amber-300 text-sm font-extrabold">0원</strong>
+          </div>
+        </div>
+
+        <div id="jrTaxOwnerCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          ※ 미국·일본 등 해외상장 주식·ETF 매도 실현손익(수수료·세금 차감 후 체결 시점 환율 원화환산, 연금계좌·국내상장 ETF·코인 제외)을 1인별 연간 손익통산하여 <strong>기본공제 연 250만 원 초과분에 22%(양도소득세 20% + 지방소득세 2%)</strong>를 적용한 추산치입니다. 실제 다음 해 5월(5/1~5/31) 확정신고 세액은 증권사 연간 양도소득세 계산내역서(결제일 기준 환율 및 선입선출·이동평균법)로 최종 확인하세요.
+        </p>
+      </section>
+
       <!-- Universal Stock & Crypto Trade Log Form -->
       <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-3">
@@ -931,7 +952,7 @@
           <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
             <div>
               <label for="jrDate" class="block text-xs font-medium text-slate-600 mb-1">매매 일자</label>
-              <input type="date" id="jrDate" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
+              <input type="date" id="jrDate" required onchange="recalcJournalPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
             </div>
             <div>
               <label for="jrOwner" class="block text-xs font-medium text-slate-600 mb-1">작성자</label>
@@ -952,7 +973,7 @@
             </div>
             <div>
               <label for="jrSide" class="block text-xs font-medium text-slate-600 mb-1">매매 구분</label>
-              <select id="jrSide" onchange="recalcJournalPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+              <select id="jrSide" onchange="handleJrSideChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
                 <option value="매수">매수 (신규·추가진입)</option>
                 <option value="매도">매도 (익절·손절·청산)</option>
                 <option value="분할매수">분할매수</option>
@@ -973,23 +994,23 @@
           <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
             <div class="col-span-2 md:col-span-1">
               <label for="jrTicker" class="block text-xs font-medium text-slate-600 mb-1">종목명 / 티커(종류)</label>
-              <input type="text" id="jrTicker" required oninput="recalcJournalPreview()" placeholder="예: 삼성전자, VOO, 7203, BTC" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold">
+              <input type="text" id="jrTicker" required oninput="handleJrTickerInput()" placeholder="예: 삼성전자, VOO, 7203, BTC" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold">
             </div>
             <div>
-              <label for="jrPrice" class="block text-xs font-medium text-slate-600 mb-1">체결 단가</label>
-              <input type="number" id="jrPrice" required min="0" step="any" oninput="recalcJournalPreview()" placeholder="단가" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+              <label id="jrPriceLabel" for="jrPrice" class="block text-xs font-medium text-slate-600 mb-1">매수 단가</label>
+              <input type="number" id="jrPrice" required min="0" step="any" oninput="recalcJournalPreview()" placeholder="매수 단가" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
             </div>
             <div>
               <label for="jrQty" class="block text-xs font-medium text-slate-600 mb-1">체결 수량</label>
-              <input type="number" id="jrQty" required min="0.00000001" step="any" oninput="recalcJournalPreview()" placeholder="수량 (소수점 가능)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+              <input type="number" id="jrQty" required min="0.00000001" step="any" oninput="recalcJournalPreview()" placeholder="수량 (소수점 가능)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
             </div>
             <div>
-              <label for="jrAvgCost" class="block text-xs font-medium text-slate-600 mb-1">보유 평단가 (매도 시)</label>
-              <input type="number" id="jrAvgCost" min="0" step="any" oninput="recalcJournalPreview()" placeholder="자동 손익계산용" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+              <label id="jrSellPriceLabel" for="jrAvgCost" class="block text-xs font-medium text-slate-600 mb-1">매도 단가 (매도 시)</label>
+              <input type="number" id="jrAvgCost" min="0" step="any" oninput="recalcJournalPreview()" placeholder="매도 선택 시 입력" disabled class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-100 text-slate-400 cursor-not-allowed">
             </div>
             <div>
-              <label for="jrFee" class="block text-xs font-medium text-slate-600 mb-1">수수료·세금 (선택)</label>
-              <input type="number" id="jrFee" min="0" step="any" oninput="recalcJournalPreview()" placeholder="0" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
+              <label id="jrFeeInputLabel" for="jrFee" class="block text-xs font-medium text-slate-600 mb-1">수수료·세금 (선택 · KRW 원)</label>
+              <input type="number" id="jrFee" min="0" step="any" oninput="recalcJournalPreview()" placeholder="0 (원)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
             </div>
           </div>
 
@@ -1001,12 +1022,13 @@
                 <strong id="jrCalcTotalText" class="ml-1 text-slate-900">0원</strong>
               </div>
               <div class="flex items-center gap-2">
-                <label for="jrPnlInput" class="text-slate-500">실현손익(매도 시 자동계산·직접수정 가능):</label>
+                <label id="jrPnlInputLabel" for="jrPnlInput" class="text-slate-500">실현손익(매도 시 자동계산·직접수정 가능):</label>
                 <input type="number" id="jrPnlInput" step="any" placeholder="0" class="w-28 rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold text-right bg-white">
                 <span id="jrCalcRoiBadge" class="font-bold text-slate-500">0.0%</span>
               </div>
             </div>
             <p id="jrAccountImpactText" class="text-[11px] font-semibold text-indigo-700"></p>
+            <div id="jrAnomalyGuardBox" class="hidden mt-2 rounded-xl border border-amber-300 bg-amber-50/95 p-2.5 space-y-1.5 text-xs"></div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -1084,7 +1106,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="text-sm md:text-base font-bold text-slate-900">실시간 자동 클라우드 동기화</h2>
-              <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[11px] font-bold">v4.5 · 잔액 무결성 보호</span>
+              <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[11px] font-bold">v4.7 · 오기입방지 · 잔액보호</span>
               <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
             </div>
           </div>
@@ -1377,6 +1399,22 @@
     </div>
   </div>
 
+  <!-- Input Mistake / Anomaly Pre-Save Safety Modal -->
+  <div id="anomalyConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-amber-200 space-y-4">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-extrabold">오기입 방지 점검</span>
+        <h3 id="anomalyModalTitle" class="text-base font-bold text-slate-900">저장 전 입력값을 한 번 더 확인해 주세요</h3>
+      </div>
+      <div id="anomalyModalList" class="space-y-2 text-xs text-slate-700 leading-relaxed max-h-64 overflow-y-auto"></div>
+      <p class="text-[11px] text-slate-500">실수 입력이라면 [돌아가서 수정하기]를, 실제 정상 거래(분할체결·정리매매 등)가 맞다면 [이상 없음 · 그대로 저장]을 눌러 주세요.</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="anomalyBackEditBtn" onclick="closeAnomalyConfirmModal(true)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">돌아가서 수정하기</button>
+        <button type="button" id="anomalyForceSaveBtn" onclick="confirmProceedDespiteAnomaly()" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold">이상 없음 · 그대로 저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toastBox" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold"></div>
 
@@ -1474,6 +1512,13 @@
         else if (curr === 'JPY') frozenRates2.JPY100 = out.appliedFxRate;
         else if (curr === 'EUR') frozenRates2.EUR = out.appliedFxRate;
         out.snapshotPnlKrw = Math.round(convertCurrencyToKrw(Number(out.pnl) || 0, curr, frozenRates2));
+      }
+      if (typeof out.snapshotFeeKrw !== 'number' && Number(out.fee)) {
+        const frozenRates3 = Object.assign({}, DEFAULT_FX_RATES, ratesObj || {});
+        if (curr === 'USD') frozenRates3.USD = out.appliedFxRate;
+        else if (curr === 'JPY') frozenRates3.JPY100 = out.appliedFxRate;
+        else if (curr === 'EUR') frozenRates3.EUR = out.appliedFxRate;
+        out.snapshotFeeKrw = Math.round(convertCurrencyToKrw(Number(out.fee) || 0, curr, frozenRates3));
       }
       return out;
     }
@@ -7613,6 +7658,140 @@
       el.setAttribute('data-bound-value', displayVal || '');
     }
 
+    let lastJrSideWasBuy = true;
+
+    function isJrBuySide(sideVal) {
+      return sideVal === '매수' || sideVal === '분할매수';
+    }
+
+    function getJrCurrencyMetaLabel(curr) {
+      if (curr === 'USD') return { badge: 'USD $', placeholder: '0.00 ($)', symbol: '$' };
+      if (curr === 'JPY') return { badge: 'JPY ¥', placeholder: '0 (¥)', symbol: '¥' };
+      if (curr === 'EUR') return { badge: 'EUR €', placeholder: '0.00 (€)', symbol: '€' };
+      return { badge: 'KRW 원', placeholder: '0 (원)', symbol: '원' };
+    }
+
+    // Maps the two price inputs according to 매수 vs 매도:
+    // - 매수 / 분할매수: #jrPrice = 매수 단가 (execPrice), #jrAvgCost (매도 단가) = disabled
+    // - 매도 / 분할매도: #jrPrice = 보유 평단가 (avgCost), #jrAvgCost = 매도 단가 (매도 시) (execPrice)
+    function readJrFormPriceAndAvgCost() {
+      const sideEl = document.getElementById('jrSide');
+      const side = sideEl ? sideEl.value : '매수';
+      const isBuy = isJrBuySide(side);
+      const col2Val = parseFloat(document.getElementById('jrPrice').value) || 0;
+      const col4Val = parseFloat(document.getElementById('jrAvgCost').value) || 0;
+      if (isBuy) {
+        return { isBuy: true, execPrice: col2Val, avgCost: 0 };
+      }
+      return { isBuy: false, avgCost: col2Val, execPrice: col4Val };
+    }
+
+    function syncJrFormLabelsAndState(didFlipSide) {
+      const sideEl = document.getElementById('jrSide');
+      const currEl = document.getElementById('jrCurrency');
+      const priceLbl = document.getElementById('jrPriceLabel');
+      const sellLbl = document.getElementById('jrSellPriceLabel');
+      const feeLbl = document.getElementById('jrFeeInputLabel');
+      const pnlLbl = document.getElementById('jrPnlInputLabel');
+      const priceIn = document.getElementById('jrPrice');
+      const sellIn = document.getElementById('jrAvgCost');
+      const feeIn = document.getElementById('jrFee');
+      if (!sideEl || !priceIn || !sellIn) return;
+
+      const isBuy = isJrBuySide(sideEl.value);
+      const curr = (currEl && currEl.value) || 'KRW';
+      const cMeta = getJrCurrencyMetaLabel(curr);
+
+      if (priceLbl) priceLbl.textContent = isBuy ? '매수 단가' : '보유 평단가';
+      if (sellLbl) sellLbl.textContent = '매도 단가 (매도 시)';
+      if (feeLbl) feeLbl.textContent = '수수료·세금 (선택 · ' + cMeta.badge + ')';
+      if (feeIn) feeIn.placeholder = cMeta.placeholder;
+      if (pnlLbl) pnlLbl.textContent = '실현손익(' + cMeta.badge + ' · 매도 시 자동계산·직접수정 가능):';
+
+      if (isBuy) {
+        if (didFlipSide) {
+          const prevSellVal = sellIn.value;
+          sellIn.value = '';
+          const assetId = document.getElementById('jrAssetId') ? document.getElementById('jrAssetId').value : '';
+          const acc = findAssetById(assetId);
+          const tickerText = (document.getElementById('jrTicker').value || '').trim();
+          const hIdx = (acc && tickerText) ? findMatchingHoldingInAccount(acc.holdings, tickerText, getBoundJrTickerSymbol(), acc.category) : -1;
+          if (hIdx !== -1 && acc.holdings[hIdx]) {
+            const liveP = getLiveUnitPriceForHolding(acc.holdings[hIdx]);
+            if (liveP > 0) priceIn.value = liveP;
+          } else if (prevSellVal && !priceIn.value) {
+            priceIn.value = prevSellVal;
+          }
+        }
+        priceIn.required = true;
+        priceIn.placeholder = '매수 단가';
+        sellIn.disabled = true;
+        sellIn.required = false;
+        sellIn.value = '';
+        sellIn.placeholder = '매도 선택 시 입력';
+        sellIn.className = 'w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-100 text-slate-400 cursor-not-allowed';
+      } else {
+        if (didFlipSide) {
+          const prevBuyVal = priceIn.value;
+          const assetId = document.getElementById('jrAssetId') ? document.getElementById('jrAssetId').value : '';
+          const acc = findAssetById(assetId);
+          const tickerText = (document.getElementById('jrTicker').value || '').trim();
+          const hIdx = (acc && tickerText) ? findMatchingHoldingInAccount(acc.holdings, tickerText, getBoundJrTickerSymbol(), acc.category) : -1;
+          if (hIdx !== -1 && acc.holdings[hIdx]) {
+            const h = acc.holdings[hIdx];
+            const liveP = getLiveUnitPriceForHolding(h);
+            const holdAvg = Number(h.avgCost) > 0 ? h.avgCost : (liveP > 0 ? liveP : '');
+            priceIn.value = holdAvg;
+            if (!sellIn.value) {
+              sellIn.value = liveP > 0 ? liveP : (prevBuyVal || '');
+            }
+          } else if (prevBuyVal && !sellIn.value) {
+            sellIn.value = prevBuyVal;
+            priceIn.value = '';
+          }
+        }
+        priceIn.required = false;
+        priceIn.placeholder = '보유 평단가';
+        sellIn.disabled = false;
+        sellIn.required = true;
+        sellIn.placeholder = '매도 단가';
+        sellIn.className = 'w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white text-slate-900';
+      }
+      lastJrSideWasBuy = isBuy;
+    }
+
+    function handleJrSideChange() {
+      const sideEl = document.getElementById('jrSide');
+      const nowBuy = isJrBuySide(sideEl ? sideEl.value : '매수');
+      const flipped = (nowBuy !== lastJrSideWasBuy);
+      syncJrFormLabelsAndState(flipped);
+      recalcJournalPreview();
+    }
+
+    function handleJrTickerInput() {
+      const sideEl = document.getElementById('jrSide');
+      const isBuy = isJrBuySide(sideEl ? sideEl.value : '매수');
+      if (!isBuy) {
+        const priceIn = document.getElementById('jrPrice');
+        const assetId = document.getElementById('jrAssetId') ? document.getElementById('jrAssetId').value : '';
+        const acc = findAssetById(assetId);
+        const tickerText = (document.getElementById('jrTicker').value || '').trim();
+        if (acc && tickerText && priceIn && !priceIn.value) {
+          const hIdx = findMatchingHoldingInAccount(acc.holdings, tickerText, getBoundJrTickerSymbol(), acc.category);
+          if (hIdx !== -1 && acc.holdings[hIdx]) {
+            const h = acc.holdings[hIdx];
+            const liveP = getLiveUnitPriceForHolding(h);
+            if (Number(h.avgCost) > 0) {
+              priceIn.value = h.avgCost;
+            } else if (liveP > 0) {
+              priceIn.value = liveP;
+            }
+          }
+        }
+      }
+      recalcJournalPreview();
+    }
+
     function pickJrHoldingChip(assetId, holdingIdx) {
       const acc = findAssetById(assetId);
       if (!acc || !Array.isArray(acc.holdings) || !acc.holdings[holdingIdx]) return;
@@ -7627,14 +7806,20 @@
       if (h.currency && ['KRW', 'USD', 'JPY', 'EUR'].indexOf(h.currency) !== -1) {
         currEl.value = h.currency;
       }
+      syncJrFormLabelsAndState(false);
+
+      const isBuy = isJrBuySide(document.getElementById('jrSide').value);
       const liveP = getLiveUnitPriceForHolding(h);
+      const holdAvg = Number(h.avgCost) > 0 ? h.avgCost : (liveP > 0 ? liveP : '');
       const priceIn = document.getElementById('jrPrice');
-      if (priceIn && liveP > 0) {
-        priceIn.value = liveP;
-      }
-      const avgIn = document.getElementById('jrAvgCost');
-      if (avgIn) {
-        avgIn.value = Number(h.avgCost) > 0 ? h.avgCost : (liveP > 0 ? liveP : '');
+      const sellIn = document.getElementById('jrAvgCost');
+
+      if (isBuy) {
+        if (priceIn) priceIn.value = liveP > 0 ? liveP : '';
+        if (sellIn) sellIn.value = '';
+      } else {
+        if (priceIn) priceIn.value = holdAvg;
+        if (sellIn) sellIn.value = liveP > 0 ? liveP : '';
       }
       recalcJournalPreview();
       document.getElementById('jrQty').focus();
@@ -7646,6 +7831,7 @@
       if (mkt === '미국주식·ETF') curr.value = 'USD';
       else if (mkt === '일본주식·ETF') curr.value = 'JPY';
       else curr.value = 'KRW';
+      syncJrFormLabelsAndState(false);
       recalcJournalPreview();
     }
 
@@ -7687,26 +7873,34 @@
     }
 
     function recalcJournalPreview() {
+      syncJrFormLabelsAndState(false);
       const side = document.getElementById('jrSide').value;
       const curr = document.getElementById('jrCurrency').value;
-      const price = parseFloat(document.getElementById('jrPrice').value) || 0;
+      const parsedPrices = readJrFormPriceAndAvgCost();
+      const isBuy = parsedPrices.isBuy;
+      const price = parsedPrices.execPrice;
+      const avgCost = parsedPrices.avgCost;
       const qty = parseFloat(document.getElementById('jrQty').value) || 0;
-      const avgCost = parseFloat(document.getElementById('jrAvgCost').value) || 0;
       const fee = parseFloat(document.getElementById('jrFee').value) || 0;
 
       const rawTotal = price * qty;
       const totalKrw = Math.round(convertCurrencyToKrw(rawTotal, curr, state.exchangeRates));
-      if (curr !== 'KRW') {
-        document.getElementById('jrCalcTotalText').textContent =
-          formatCurrencyNativeAmount(rawTotal, curr) + ' (' + formatKrw(totalKrw) + ')';
-      } else {
-        document.getElementById('jrCalcTotalText').textContent = formatKrw(totalKrw);
+      const feeKrw = fee > 0 ? Math.round(convertCurrencyToKrw(fee, curr, state.exchangeRates)) : 0;
+      let totalDispText = curr !== 'KRW'
+        ? (formatCurrencyNativeAmount(rawTotal, curr) + ' (' + formatKrw(totalKrw) + ')')
+        : formatKrw(totalKrw);
+      if (fee > 0) {
+        const feeDisp = curr !== 'KRW'
+          ? (formatCurrencyNativeAmount(fee, curr) + ' [' + formatKrw(feeKrw) + ']')
+          : formatKrw(feeKrw);
+        totalDispText += ' · 수수료·세금 ' + feeDisp;
       }
+      document.getElementById('jrCalcTotalText').textContent = totalDispText;
 
       const pnlInput = document.getElementById('jrPnlInput');
       const roiBadge = document.getElementById('jrCalcRoiBadge');
 
-      if ((side === '매도' || side === '분할매도') && avgCost > 0 && price > 0 && qty > 0) {
+      if (!isBuy && avgCost > 0 && price > 0 && qty > 0) {
         const rawPnl = (price - avgCost) * qty - fee;
         const roundedPnl = curr === 'KRW' || curr === 'JPY' ? Math.round(rawPnl) : Math.round(rawPnl * 100) / 100;
         if (document.activeElement !== pnlInput) {
@@ -7715,7 +7909,10 @@
         const roi = ((price - avgCost) / avgCost) * 100;
         roiBadge.textContent = (roi >= 0 ? '+' : '') + roi.toFixed(2) + '%';
         roiBadge.className = 'font-bold ' + (roi >= 0 ? 'text-rose-600' : 'text-blue-600');
-      } else if (side === '매수' || side === '분할매수') {
+      } else if (!isBuy) {
+        roiBadge.textContent = '평단·매도가 입력';
+        roiBadge.className = 'font-bold text-slate-400';
+      } else {
         if (document.activeElement !== pnlInput) pnlInput.value = 0;
         roiBadge.textContent = '진입 기록';
         roiBadge.className = 'font-bold text-slate-500';
@@ -7730,14 +7927,14 @@
         return;
       }
 
-      const isBuy = side === '매수' || side === '분할매수';
       const tickerText = (document.getElementById('jrTicker').value || '').trim();
       const unitWord = isAnyCryptoCategory(acc) ? '개' : '주';
       const cashCurr = acc.cashCurrency || getDefaultCashCurrencyForCategory(acc);
       const curCash = Number(acc.cashBalance) || 0;
 
       if (price <= 0 || qty <= 0) {
-        impactEl.textContent = '연동 계좌 [' + acc.name + '] 현재 예수금: ' + formatCurrencyNativeAmount(curCash, cashCurr) + ' — 단가·수량 입력 시 변동 후 예수금이 자동 계산됩니다.';
+        const guideWord = isBuy ? '매수 단가·수량' : '매도 단가·수량';
+        impactEl.textContent = '연동 계좌 [' + acc.name + '] 현재 예수금: ' + formatCurrencyNativeAmount(curCash, cashCurr) + ' — ' + guideWord + ' 입력 시 변동 후 예수금이 자동 계산됩니다.';
         return;
       }
 
@@ -7753,9 +7950,328 @@
 
       impactEl.textContent = '자동 반영 예정 [' + acc.name + ']: 보유수량 ' + curQty + unitWord + ' → ' + afterQty + unitWord +
         ' · 예수금 ' + formatCurrencyNativeAmount(curCash, cashCurr) + ' → ' + formatCurrencyNativeAmount(afterCash, cashCurr);
+      renderJrAnomalyPreviewBox();
     }
 
-    function applyTradeBalanceEffect(trade, direction) {
+    // ==========================================
+    // REAL-TIME INPUT MISTAKE & ANOMALY PREVENTION ENGINE (v4.7)
+    // Catches 10x decimal-point typos ($43.8 -> $438), total-in-unit-price mistakes,
+    // KRW-in-USD fee mixups, duplicate same-day trades/txs, negative balances, and category slips.
+    // ==========================================
+    let bypassAnomalyGuardOnce = false;
+    let pendingAnomalyContext = null; // { formType: 'journal' | 'tx', focusId: string }
+
+    function formatKoreanUnitReadout(krwNum) {
+      const absVal = Math.round(Math.abs(Number(krwNum) || 0));
+      if (absVal < 10000) return absVal.toLocaleString('ko-KR') + '원';
+      const eok = Math.floor(absVal / 100000000);
+      const remAfterEok = absVal % 100000000;
+      const man = Math.floor(remAfterEok / 10000);
+      const rest = remAfterEok % 10000;
+      const parts = [];
+      if (eok > 0) parts.push(eok.toLocaleString('ko-KR') + '억');
+      if (man > 0) parts.push(man.toLocaleString('ko-KR') + '만');
+      if (rest > 0) parts.push(rest.toLocaleString('ko-KR'));
+      return (krwNum < 0 ? '-' : '') + parts.join(' ') + '원';
+    }
+
+    function openAnomalyConfirmModal(formType, highRiskItems, focusId) {
+      const modal = document.getElementById('anomalyConfirmModal');
+      const listEl = document.getElementById('anomalyModalList');
+      if (!modal || !listEl) return;
+      pendingAnomalyContext = { formType: formType, focusId: focusId || '' };
+      listEl.innerHTML = (highRiskItems || []).map(function (w) {
+        return '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200/90 space-y-1">' +
+          '<p class="font-extrabold text-amber-950">' + escapeHtml(w.title) + '</p>' +
+          '<p class="text-slate-700">' + escapeHtml(w.desc) + '</p>' +
+        '</div>';
+      }).join('');
+      modal.classList.remove('hidden');
+      const backBtn = document.getElementById('anomalyBackEditBtn');
+      if (backBtn && typeof backBtn.focus === 'function') backBtn.focus();
+    }
+
+    function closeAnomalyConfirmModal(shouldFocusField) {
+      const modal = document.getElementById('anomalyConfirmModal');
+      if (modal) modal.classList.add('hidden');
+      const ctx = pendingAnomalyContext;
+      pendingAnomalyContext = null;
+      if (shouldFocusField && ctx && ctx.focusId) {
+        const targetEl = document.getElementById(ctx.focusId);
+        if (targetEl && typeof targetEl.focus === 'function') targetEl.focus();
+      }
+    }
+
+    function confirmProceedDespiteAnomaly() {
+      const ctx = pendingAnomalyContext;
+      closeAnomalyConfirmModal(false);
+      if (!ctx) return;
+      bypassAnomalyGuardOnce = true;
+      try {
+        if (ctx.formType === 'journal') {
+          handleJournalSubmit({ preventDefault: function () {} });
+        } else if (ctx.formType === 'tx') {
+          handleTxSubmit({ preventDefault: function () {} });
+        }
+      } finally {
+        bypassAnomalyGuardOnce = false;
+      }
+    }
+
+    function resolveReferenceUnitPriceForJournalForm(acc, tickerText, boundSym, curr) {
+      if (!tickerText) return { price: 0, source: '' };
+      if (acc && Array.isArray(acc.holdings)) {
+        const hIdx = findMatchingHoldingInAccount(acc.holdings, tickerText, boundSym, acc.category);
+        if (hIdx !== -1 && acc.holdings[hIdx]) {
+          const h = acc.holdings[hIdx];
+          const hCurr = h.currency || curr;
+          const liveP = getLiveUnitPriceForHolding(h);
+          const rawRef = liveP > 0 ? liveP : (Number(h.avgCost) || 0);
+          if (rawRef > 0) {
+            const conv = hCurr === curr ? rawRef : convertBetweenCurrencies(rawRef, hCurr, curr, state.exchangeRates);
+            return { price: conv, source: '보유종목 현재가', holdingAvgCost: Number(h.avgCost) || 0, canonicalSym: h.symbol };
+          }
+        }
+      }
+      const mktHint = document.getElementById('jrMarket') ? document.getElementById('jrMarket').value : '';
+      const catOrMkt = acc || (mktHint.indexOf('미국') !== -1 ? '미국주식' : (mktHint.indexOf('일본') !== -1 ? '일본주식' : (mktHint.indexOf('암호화폐') !== -1 ? '암호화폐' : '국내주식')));
+      const meta = resolveSecurityMetadata(boundSym || tickerText, catOrMkt, curr, 0);
+      const canonSym = String((meta && meta.symbol) || boundSym || tickerText).trim().toUpperCase();
+      if (canonSym && liveSecurityMeta[canonSym] && Number(liveSecurityMeta[canonSym].price) > 0) {
+        const lCurr = liveSecurityMeta[canonSym].currency || curr;
+        const lPrice = Number(liveSecurityMeta[canonSym].price);
+        return {
+          price: lCurr === curr ? lPrice : convertBetweenCurrencies(lPrice, lCurr, curr, state.exchangeRates),
+          source: '실시간 시세',
+          holdingAvgCost: 0,
+          canonicalSym: canonSym
+        };
+      }
+      if (meta && Number(meta.unitPrice) > 0) {
+        const mCurr = meta.currency || curr;
+        return {
+          price: mCurr === curr ? Number(meta.unitPrice) : convertBetweenCurrencies(Number(meta.unitPrice), mCurr, curr, state.exchangeRates),
+          source: '기준 시세',
+          holdingAvgCost: 0,
+          canonicalSym: canonSym
+        };
+      }
+      // Fallback: check most recent trade log of same symbol in same currency
+      const editId = document.getElementById('jrEditId') ? document.getElementById('jrEditId').value : '';
+      const recentLog = (state.tradeLogs || []).find(function (j) {
+        if (!j || j.id === editId || isDemoSampleId(j.id)) return false;
+        return j.currency === curr && String(j.tickerSymbol || '').toUpperCase() === canonSym && Number(j.price) > 0;
+      });
+      if (recentLog) {
+        return { price: Number(recentLog.price), source: '직전 매매단가', holdingAvgCost: 0, canonicalSym: canonSym };
+      }
+      return { price: 0, source: '', holdingAvgCost: 0, canonicalSym: canonSym };
+    }
+
+    function applyJrSuggestedExecPrice(val) {
+      const side = document.getElementById('jrSide').value;
+      const targetId = isJrBuySide(side) ? 'jrPrice' : 'jrAvgCost';
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.value = val;
+        recalcJournalPreview();
+      }
+    }
+
+    function applyJrSuggestedAvgCost(val) {
+      const el = document.getElementById('jrPrice');
+      if (el) {
+        el.value = val;
+        recalcJournalPreview();
+      }
+    }
+
+    function applyJrSuggestedFee(val) {
+      const el = document.getElementById('jrFee');
+      if (el) {
+        el.value = val;
+        recalcJournalPreview();
+      }
+    }
+
+    function evaluateJournalAnomalies() {
+      const warnings = [];
+      const editId = document.getElementById('jrEditId') ? document.getElementById('jrEditId').value : '';
+      const dateVal = document.getElementById('jrDate') ? document.getElementById('jrDate').value : '';
+      const side = document.getElementById('jrSide') ? document.getElementById('jrSide').value : '매수';
+      const curr = document.getElementById('jrCurrency') ? document.getElementById('jrCurrency').value : 'KRW';
+      const tickerText = (document.getElementById('jrTicker') && document.getElementById('jrTicker').value || '').trim();
+      const qty = parseFloat(document.getElementById('jrQty') && document.getElementById('jrQty').value) || 0;
+      const fee = parseFloat(document.getElementById('jrFee') && document.getElementById('jrFee').value) || 0;
+      const parsedPrices = readJrFormPriceAndAvgCost();
+      const isBuy = parsedPrices.isBuy;
+      const execPrice = parsedPrices.execPrice;
+      const avgCost = parsedPrices.avgCost;
+      const assetId = document.getElementById('jrAssetId') ? document.getElementById('jrAssetId').value : '';
+      const acc = findAssetById(assetId);
+      const boundSym = getBoundJrTickerSymbol();
+      const execFieldId = isBuy ? 'jrPrice' : 'jrAvgCost';
+
+      const refInfo = resolveReferenceUnitPriceForJournalForm(acc, tickerText, boundSym, curr);
+      const refPrice = Number(refInfo.price) || 0;
+      const canonSym = refInfo.canonicalSym || tickerText.toUpperCase();
+
+      // 1) 10x decimal-point typo or total-amount-in-unit-price check (e.g. BAC $43.80 -> $438)
+      if (refPrice > 0 && execPrice > 0) {
+        const ratio = execPrice / refPrice;
+        if (ratio >= 1.85 || ratio <= 0.52) {
+          let suggested = 0;
+          const candidates = [execPrice / 10, execPrice / 100, execPrice * 10];
+          if (qty > 1) candidates.unshift(execPrice / qty);
+          for (let ci = 0; ci < candidates.length; ci++) {
+            const c = candidates[ci];
+            if (c > 0 && (c / refPrice) >= 0.65 && (c / refPrice) <= 1.45) {
+              suggested = (curr === 'KRW' || curr === 'JPY') ? Math.round(c * 100) / 100 : Math.round(c * 1000) / 1000;
+              break;
+            }
+          }
+          const perShareKrw = Math.round(convertCurrencyToKrw(execPrice, curr, state.exchangeRates));
+          const ratioDesc = ratio >= 1
+            ? (ratio.toFixed(1) + '배 높습니다')
+            : (Math.round((1 - ratio) * 100) + '% 낮습니다');
+          warnings.push({
+            code: 'PRICE_DEVIATION',
+            highRisk: true,
+            focusId: execFieldId,
+            title: (isBuy ? '매수 단가' : '매도 단가') + ' 오기입 의심 (' + refInfo.source + ' 대비 ' + ratioDesc + ')',
+            desc: '입력하신 1주당 단가는 ' + formatCurrencyNativeAmount(execPrice, curr) +
+              (curr !== 'KRW' ? (' (1주당 약 ' + formatKoreanUnitReadout(perShareKrw) + ')') : '') +
+              '이며, ' + refInfo.source + '는 ' + formatCurrencyNativeAmount(refPrice, curr) +
+              '입니다. 소수점 누락이나 총 체결금액을 단가 칸에 입력하지 않았는지 확인해 주세요.',
+            actionLabel: suggested > 0 ? ('단가 ' + formatCurrencyNativeAmount(suggested, curr) + '로 자동 교정') : '',
+            actionJs: suggested > 0 ? ('applyJrSuggestedExecPrice(' + suggested + ')') : ''
+          });
+        }
+      }
+
+      // 2) On Sell: check if 보유 평단가 (#jrPrice) has a 10x typo compared to saved holding avgCost or refPrice
+      if (!isBuy && avgCost > 0) {
+        const avgAnchor = Number(refInfo.holdingAvgCost) > 0 ? Number(refInfo.holdingAvgCost) : refPrice;
+        if (avgAnchor > 0 && ((avgCost / avgAnchor) >= 2.5 || (avgCost / avgAnchor) <= 0.38)) {
+          const sugAvg = Number(refInfo.holdingAvgCost) > 0
+            ? Number(refInfo.holdingAvgCost)
+            : ((avgCost / 10 / avgAnchor >= 0.65 && avgCost / 10 / avgAnchor <= 1.45) ? Math.round((avgCost / 10) * 100) / 100 : 0);
+          warnings.push({
+            code: 'AVG_COST_DEVIATION',
+            highRisk: true,
+            focusId: 'jrPrice',
+            title: '보유 평단가 자릿수·소수점 확인',
+            desc: '입력된 보유 평단가(' + formatCurrencyNativeAmount(avgCost, curr) + ')가 기존 기준 단가(' + formatCurrencyNativeAmount(avgAnchor, curr) + ')와 크게 차이 납니다.',
+            actionLabel: sugAvg > 0 ? ('보유 평단가 ' + formatCurrencyNativeAmount(sugAvg, curr) + ' 적용') : '',
+            actionJs: sugAvg > 0 ? ('applyJrSuggestedAvgCost(' + sugAvg + ')') : ''
+          });
+        }
+      }
+
+      // 3) Fee > 5% of trade total (catches typing KRW fee into USD/JPY fee box!)
+      const rawTotal = execPrice * qty;
+      if (fee > 0 && rawTotal > 0 && (fee / rawTotal) > 0.05) {
+        let sugFee = 0;
+        if (curr !== 'KRW') {
+          const fxBasis = getFxRateForTradeCurrency(curr, state.exchangeRates);
+          const convFromKrw = curr === 'JPY' ? Math.round(fee / (fxBasis / 100)) : (Math.round((fee / fxBasis) * 100) / 100);
+          if (convFromKrw > 0 && (convFromKrw / rawTotal) <= 0.03) {
+            sugFee = convFromKrw;
+          }
+        }
+        warnings.push({
+          code: 'EXCESSIVE_FEE',
+          highRisk: true,
+          focusId: 'jrFee',
+          title: '수수료·세금 통화 또는 금액 과다 입력 의심',
+          desc: '입력된 수수료·세금(' + formatCurrencyNativeAmount(fee, curr) + ')이 총 체결금액의 ' + ((fee / rawTotal) * 100).toFixed(1) + '%입니다. ' +
+            (curr !== 'KRW' ? ('원화(원) 금액을 ' + curr + ' 칸에 입력하지 않았는지 확인해 주세요.') : '수수료 자릿수를 확인해 주세요.'),
+          actionLabel: sugFee > 0 ? (curr + ' 환산 수수료 ' + formatCurrencyNativeAmount(sugFee, curr) + ' 적용') : '',
+          actionJs: sugFee > 0 ? ('applyJrSuggestedFee(' + sugFee + ')') : ''
+        });
+      }
+
+      // 4) Duplicate trade on same date + same symbol + same side family + same account
+      if (tickerText && dateVal && qty > 0) {
+        const dup = (state.tradeLogs || []).find(function (j) {
+          if (!j || j.id === editId || isDemoSampleId(j.id)) return false;
+          if (j.date !== dateVal) return false;
+          if ((j.assetId || '') !== (assetId || '')) return false;
+          if (isJrBuySide(j.side) !== isBuy) return false;
+          const jSym = String(j.tickerSymbol || '').trim().toUpperCase();
+          return (canonSym && jSym === canonSym) || normalizeSecuritySearchKey(j.ticker) === normalizeSecuritySearchKey(tickerText);
+        });
+        if (dup) {
+          const unitW = (acc && isAnyCryptoCategory(acc)) ? '개' : '주';
+          warnings.push({
+            code: 'DUPLICATE_TRADE',
+            highRisk: true,
+            focusId: 'jrDate',
+            title: '동일 일자·종목 중복 매매일지 감지',
+            desc: dateVal + '에 이미 [' + (dup.ticker || dup.tickerSymbol) + ' ' + dup.qty + unitW + ' @ ' + formatCurrencyNativeAmount(dup.price, dup.currency || curr) + '] ' + dup.side + ' 기록이 있습니다. 같은 날 추가 분할 체결된 건이 맞는지 확인해 주세요.',
+            actionLabel: '',
+            actionJs: ''
+          });
+        }
+      }
+
+      // 5) Insufficient cash balance on Buy (projected cash < 0, accounting for oldEntry refund on edit)
+      if (isBuy && acc && isMultiHoldingCategory(acc) && execPrice > 0 && qty > 0) {
+        const cashCurr = acc.cashCurrency || getDefaultCashCurrencyForCategory(acc);
+        let baseCash = Number(acc.cashBalance) || 0;
+        if (editId) {
+          const oldJ = (state.tradeLogs || []).find(function (j) { return j && j.id === editId; });
+          if (oldJ && oldJ.assetId === acc.id && !isDemoSampleId(oldJ.id)) {
+            const oldIsBuy = isJrBuySide(oldJ.side);
+            const oldFlow = oldIsBuy
+              ? +((Number(oldJ.price) || 0) * (Number(oldJ.qty) || 0) + (Number(oldJ.fee) || 0))
+              : -((Number(oldJ.price) || 0) * (Number(oldJ.qty) || 0) - (Number(oldJ.fee) || 0));
+            baseCash += convertBetweenCurrencies(oldFlow, oldJ.currency || 'KRW', cashCurr, state.exchangeRates);
+          }
+        }
+        const needCash = convertBetweenCurrencies(-(rawTotal + fee), curr, cashCurr, state.exchangeRates);
+        const projectedCash = (cashCurr === 'KRW' || cashCurr === 'JPY')
+          ? Math.round(baseCash + needCash)
+          : (Math.round((baseCash + needCash) * 100) / 100);
+        if (projectedCash < (cashCurr === 'KRW' ? -1 : -0.01)) {
+          warnings.push({
+            code: 'NEGATIVE_CMA_CASH',
+            highRisk: true,
+            focusId: execFieldId,
+            title: '매수 후 계좌 예수금 마이너스(' + formatCurrencyNativeAmount(projectedCash, cashCurr) + ') 경고',
+            desc: '[' + acc.name + '] 현재 가용 예수금(' + formatCurrencyNativeAmount(baseCash, cashCurr) + ')보다 매수 필요 금액이 더 큽니다. 단가·수량 오타 또는 선행 이체·환전 누락을 확인해 주세요.',
+            actionLabel: '',
+            actionJs: ''
+          });
+        }
+      }
+
+      return warnings;
+    }
+
+    function renderJrAnomalyPreviewBox() {
+      const box = document.getElementById('jrAnomalyGuardBox');
+      if (!box) return;
+      const warnings = evaluateJournalAnomalies();
+      if (!warnings.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = warnings.map(function (w) {
+        const btnHtml = (w.actionLabel && w.actionJs)
+          ? ('<button type="button" onclick="' + w.actionJs + '" class="mt-1 inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition">' + escapeHtml(w.actionLabel) + '</button>')
+          : '';
+        return '<div class="flex flex-col gap-0.5">' +
+          '<p class="font-extrabold text-amber-950">⚠️ ' + escapeHtml(w.title) + '</p>' +
+          '<p class="text-[11px] text-amber-900 leading-relaxed">' + escapeHtml(w.desc) + '</p>' +
+          (btnHtml ? ('<div>' + btnHtml + '</div>') : '') +
+        '</div>';
+      }).join('<div class="border-t border-amber-200/80 my-1"></div>');
+    }
+
+    function applyTradeBalanceEffect(trade, direction, allowNegativeInterimQty) {
       if (!trade || !trade.assetId) return false;
       const acc = findAssetById(trade.assetId);
       if (!acc || !isMultiHoldingCategory(acc)) return false;
@@ -7802,12 +8318,12 @@
           if (!(getLiveUnitPriceForHolding(item) > 0) && nativeUnitPrice > 0) {
             item.unitPrice = nativeUnitPrice;
           }
-          if (newQty <= 1e-9) {
+          if (newQty <= 1e-9 && !allowNegativeInterimQty) {
             nextHoldings.splice(matchIdx, 1);
           } else {
             item.qty = newQty;
           }
-        } else if (qtyDelta > 0) {
+        } else if (qtyDelta > 0 || (allowNegativeInterimQty && qtyDelta !== 0)) {
           nextHoldings.push({
             symbol: meta.symbol,
             name: meta.name || trade.ticker,
@@ -7817,6 +8333,13 @@
             unitPrice: meta.unitPrice > 0 ? meta.unitPrice : nativeUnitPrice,
             avgCost: nativeUnitPrice
           });
+        }
+        if (!allowNegativeInterimQty) {
+          for (let hi = nextHoldings.length - 1; hi >= 0; hi--) {
+            if (!(Number(nextHoldings[hi].qty) > 1e-9)) {
+              nextHoldings.splice(hi, 1);
+            }
+          }
         }
 
         const beforeTradeKrw = assetToKrw(a);
@@ -7852,17 +8375,32 @@
       e.preventDefault();
       const editId = document.getElementById('jrEditId').value;
       const ticker = document.getElementById('jrTicker').value.trim();
-      const price = parseFloat(document.getElementById('jrPrice').value) || 0;
+      const side = document.getElementById('jrSide').value;
+      const parsedPrices = readJrFormPriceAndAvgCost();
+      const price = parsedPrices.execPrice;
+      const avgCostInputVal = parsedPrices.avgCost;
       const qty = parseFloat(document.getElementById('jrQty').value) || 0;
-      if (!ticker || price <= 0 || qty <= 0) return;
+      if (!ticker || price <= 0 || qty <= 0) {
+        if (!parsedPrices.isBuy && !(price > 0)) {
+          showToast('매도 단가 (매도 시)를 입력해 주세요.');
+        }
+        return;
+      }
+
+      if (!bypassAnomalyGuardOnce) {
+        const jrHighRisk = evaluateJournalAnomalies().filter(function (w) { return w.highRisk; });
+        if (jrHighRisk.length > 0) {
+          openAnomalyConfirmModal('journal', jrHighRisk, jrHighRisk[0].focusId);
+          return;
+        }
+      }
 
       const assetId = document.getElementById('jrAssetId') ? document.getElementById('jrAssetId').value : '';
-      const side = document.getElementById('jrSide').value;
 
       let oldEntry = null;
       if (editId) {
         oldEntry = state.tradeLogs.find(function (j) { return j.id === editId; }) || null;
-        if (oldEntry && !isDemoSampleId(oldEntry.id)) applyTradeBalanceEffect(oldEntry, -1);
+        if (oldEntry && !isDemoSampleId(oldEntry.id)) applyTradeBalanceEffect(oldEntry, -1, true);
       }
 
       const boundSym = getBoundJrTickerSymbol();
@@ -7953,7 +8491,7 @@
         snapshotKrw: frozenSnapshotKrw,
         snapshotPnlKrw: frozenSnapshotPnlKrw,
         snapshotFeeKrw: frozenSnapshotFeeKrw,
-        avgCost: parseFloat(document.getElementById('jrAvgCost').value) || 0,
+        avgCost: avgCostInputVal,
         fee: rawFeeVal,
         pnl: rawPnlVal,
         setupTag: document.getElementById('jrSetupTag').value,
@@ -7994,11 +8532,18 @@
       document.getElementById('jrMarket').value = item.market;
       document.getElementById('jrSide').value = item.side;
       document.getElementById('jrCurrency').value = item.currency;
+      lastJrSideWasBuy = isJrBuySide(item.side);
+      syncJrFormLabelsAndState(false);
       document.getElementById('jrTicker').value = item.ticker;
       setBoundJrTickerSymbol(item.tickerSymbol || '', item.ticker || '');
-      document.getElementById('jrPrice').value = item.price;
+      if (isJrBuySide(item.side)) {
+        document.getElementById('jrPrice').value = item.price;
+        document.getElementById('jrAvgCost').value = '';
+      } else {
+        document.getElementById('jrPrice').value = item.avgCost || '';
+        document.getElementById('jrAvgCost').value = item.price;
+      }
       document.getElementById('jrQty').value = item.qty;
-      document.getElementById('jrAvgCost').value = item.avgCost || '';
       document.getElementById('jrFee').value = item.fee || '';
       document.getElementById('jrPnlInput').value = item.pnl || 0;
       const normTag = normalizeTradeSetupTag(item.setupTag);
@@ -8021,6 +8566,8 @@
     function resetJournalForm() {
       document.getElementById('jrEditId').value = '';
       document.getElementById('jrDate').value = getLocalTodayStr();
+      document.getElementById('jrSide').value = '매수';
+      lastJrSideWasBuy = true;
       document.getElementById('jrTicker').value = '';
       setBoundJrTickerSymbol('', '');
       document.getElementById('jrPrice').value = '';
@@ -8032,6 +8579,7 @@
       document.getElementById('jrCalcTotalText').textContent = '0원';
       document.getElementById('jrCalcRoiBadge').textContent = '0.0%';
       populateJrAccountDropdown(true);
+      syncJrFormLabelsAndState(false);
       recalcJournalPreview();
       document.getElementById('jrFormHeading').textContent = '오늘의 매매일지 작성';
       document.getElementById('jrSubmitBtn').textContent = '매매일지 저장';
@@ -8051,6 +8599,164 @@
       state.journalMarketFilter = mkt;
       saveState();
       renderJournal();
+    }
+
+    const OVERSEAS_STOCK_BASIC_DEDUCTION_KRW = 2500000;
+    const OVERSEAS_STOCK_TAX_START_YEAR = 2027;
+
+    function isTaxableOverseasStockTrade(j) {
+      if (!j || typeof j !== 'object') return false;
+      if (isJrBuySide(j.side)) return false;
+      const mkt = String(j.market || '');
+      if (mkt === '암호화폐(코인)' || mkt === '국내주식·ETF' || mkt === '금·기타자산') return false;
+
+      // Exclude trades inside tax-deferred pension accounts (연금저축펀드 / IRP)
+      const linkedAcc = j.assetId ? findAssetById(j.assetId) : null;
+      if (linkedAcc && linkedAcc.category === '연금성 자산') return false;
+      const accLabel = ((linkedAcc && linkedAcc.name) || '') + ' ' + (j.linkedAccountName || '');
+      if (isPensionAccountText(accLabel)) return false;
+
+      if (mkt === '미국주식·ETF' || mkt === '일본주식·ETF') return true;
+      return Boolean(j.currency && j.currency !== 'KRW');
+    }
+
+    function computeAnnualOverseasStockTaxSummary(taxYear) {
+      const owners = ['승원★', '유진☆'];
+      const byOwner = {};
+      owners.forEach(function (ow) {
+        byOwner[ow] = {
+          owner: ow,
+          sellCount: 0,
+          usCount: 0,
+          jpCount: 0,
+          otherCount: 0,
+          grossProfitKrw: 0,
+          grossLossKrw: 0,
+          netGainKrw: 0,
+          deductionKrw: OVERSEAS_STOCK_BASIC_DEDUCTION_KRW,
+          taxBaseKrw: 0,
+          incomeTax20Krw: 0,
+          localTax2Krw: 0,
+          estimatedTax22Krw: 0,
+          remainingDeductionKrw: OVERSEAS_STOCK_BASIC_DEDUCTION_KRW,
+          quotaUsedPct: 0
+        };
+      });
+
+      const yearPrefix = String(taxYear) + '-';
+      (state.tradeLogs || []).forEach(function (j) {
+        if (!j || !j.date || j.date.indexOf(yearPrefix) !== 0) return;
+        if (!state.isDemoMode && isDemoSampleId(j.id)) return;
+        if (!isTaxableOverseasStockTrade(j)) return;
+
+        const ow = normalizeOwnerName(j.owner);
+        const bucket = byOwner[ow] || byOwner['승원★'];
+        const curr = j.currency || 'USD';
+        const pnlKrw = typeof j.snapshotPnlKrw === 'number'
+          ? Math.round(j.snapshotPnlKrw)
+          : Math.round(convertCurrencyToKrw(Number(j.pnl) || 0, curr, state.exchangeRates));
+
+        bucket.sellCount += 1;
+        if (j.market === '미국주식·ETF' || curr === 'USD') bucket.usCount += 1;
+        else if (j.market === '일본주식·ETF' || curr === 'JPY') bucket.jpCount += 1;
+        else bucket.otherCount += 1;
+
+        if (pnlKrw >= 0) bucket.grossProfitKrw += pnlKrw;
+        else bucket.grossLossKrw += pnlKrw;
+        bucket.netGainKrw += pnlKrw;
+      });
+
+      let coupleTotalTaxKrw = 0;
+      owners.forEach(function (ow) {
+        const b = byOwner[ow];
+        const positiveNet = Math.max(0, b.netGainKrw);
+        b.taxBaseKrw = Math.max(0, b.netGainKrw - OVERSEAS_STOCK_BASIC_DEDUCTION_KRW);
+        b.incomeTax20Krw = Math.round(b.taxBaseKrw * 0.20);
+        b.localTax2Krw = Math.round(b.taxBaseKrw * 0.02);
+        b.estimatedTax22Krw = b.incomeTax20Krw + b.localTax2Krw;
+        b.remainingDeductionKrw = Math.max(0, OVERSEAS_STOCK_BASIC_DEDUCTION_KRW - positiveNet);
+        b.quotaUsedPct = Math.min(100, Math.max(0, (positiveNet / OVERSEAS_STOCK_BASIC_DEDUCTION_KRW) * 100));
+        coupleTotalTaxKrw += b.estimatedTax22Krw;
+      });
+
+      return {
+        taxYear: taxYear,
+        filingYear: taxYear + 1,
+        coupleTotalTaxKrw: coupleTotalTaxKrw,
+        owners: owners.map(function (ow) { return byOwner[ow]; })
+      };
+    }
+
+    function renderOverseasStockTaxEstimator(targetMonthStr) {
+      const sec = document.getElementById('jrOverseasTaxSection');
+      if (!sec) return;
+      const ym = String(targetMonthStr || getLocalTodayStr().slice(0, 7));
+      const viewYear = parseInt(ym.slice(0, 4), 10) || 2026;
+      if (viewYear < OVERSEAS_STOCK_TAX_START_YEAR) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+
+      const summary = computeAnnualOverseasStockTaxSummary(viewYear);
+      const badgeEl = document.getElementById('jrTaxFilingBadge');
+      const titleEl = document.getElementById('jrTaxSectionTitle');
+      const totalLblEl = document.getElementById('jrTaxCoupleTotalLabel');
+      const totalValEl = document.getElementById('jrTaxCoupleTotalValue');
+      const gridEl = document.getElementById('jrTaxOwnerCardsGrid');
+
+      if (badgeEl) badgeEl.textContent = summary.filingYear + '년 5월(5/1~5/31) 확정신고·납부';
+      if (titleEl) titleEl.textContent = summary.taxYear + '년 귀속 해외주식 양도소득세 실시간 추산 (연 250만 원 초과분 22%)';
+      if (totalLblEl) totalLblEl.textContent = summary.filingYear + '년 5월 부부 예상 납부세액:';
+      if (totalValEl) totalValEl.textContent = formatKrw(summary.coupleTotalTaxKrw);
+      if (!gridEl) return;
+
+      gridEl.innerHTML = summary.owners.map(function (b) {
+        const isSw = b.owner === '승원★';
+        const ownerBadgeCls = isSw ? 'bg-indigo-100 text-indigo-800' : 'bg-pink-100 text-pink-800';
+        const isTaxable = b.taxBaseKrw > 0;
+        const barColor = isTaxable ? 'bg-amber-500' : 'bg-emerald-500';
+        const mktParts = [];
+        if (b.usCount > 0) mktParts.push('미국 ' + b.usCount + '건');
+        if (b.jpCount > 0) mktParts.push('일본 ' + b.jpCount + '건');
+        if (b.otherCount > 0) mktParts.push('기타해외 ' + b.otherCount + '건');
+        const countDesc = b.sellCount > 0 ? ('매도 ' + b.sellCount + '건 (' + mktParts.join(' · ') + ')') : '해외주식 매도 기록 없음';
+        const netTone = b.netGainKrw > 0 ? 'text-emerald-700' : (b.netGainKrw < 0 ? 'text-rose-600' : 'text-slate-700');
+
+        const statusLineHtml = isTaxable
+          ? '<div class="flex flex-wrap items-center justify-between gap-1 text-xs pt-1 border-t border-amber-200/70">' +
+              '<span class="text-slate-600">250만 원 초과 과세표준: <strong class="text-slate-900">' + formatKrw(b.taxBaseKrw) + '</strong></span>' +
+              '<span class="font-extrabold text-amber-800">' + summary.filingYear + '년 5월 예상 세액: ' + formatKrw(b.estimatedTax22Krw) + '</span>' +
+            '</div>' +
+            '<p class="text-[11px] text-slate-500">양도소득세(20%) ' + formatKrw(b.incomeTax20Krw) + ' + 지방소득세(2%) ' + formatKrw(b.localTax2Krw) + '</p>'
+          : '<div class="flex flex-wrap items-center justify-between gap-1 text-xs pt-1 border-t border-slate-200/70">' +
+              '<span class="text-emerald-700 font-semibold">비과세 공제 구간 (남은 기본공제 여유: ' + formatKrw(b.remainingDeductionKrw) + ')</span>' +
+              '<span class="font-bold text-slate-700">예상 세액 0원</span>' +
+            '</div>';
+
+        const gainBreakdownText = b.sellCount > 0
+          ? ('익절 ' + formatSignedKrw(b.grossProfitKrw) + (b.grossLossKrw < 0 ? (' / 손절 ' + formatSignedKrw(b.grossLossKrw) + ' 손익통산') : ''))
+          : (summary.taxYear + '년 미국·일본 등 해외주식 매도 시 자동 집계');
+
+        return '<div class="rounded-xl p-3.5 border ' + (isTaxable ? 'bg-amber-50/50 border-amber-200' : 'bg-slate-50/80 border-slate-200/80') + ' space-y-2">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-1.5">' +
+              '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ' + ownerBadgeCls + '">' + escapeHtml(b.owner) + '</span>' +
+              '<span class="text-[11px] text-slate-500 font-medium">1인 기본공제 연 250만 원</span>' +
+            '</div>' +
+            '<span class="text-[11px] text-slate-500 font-semibold">' + escapeHtml(countDesc) + '</span>' +
+          '</div>' +
+          '<div class="flex items-baseline justify-between gap-2">' +
+            '<span class="text-xs text-slate-600 font-medium">' + summary.taxYear + '년 해외주식 순실현손익</span>' +
+            '<strong class="text-sm font-extrabold ' + netTone + '">' + formatSignedKrw(b.netGainKrw) + '</strong>' +
+          '</div>' +
+          '<p class="text-[11px] text-slate-500">' + escapeHtml(gainBreakdownText) + '</p>' +
+          '<div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">' +
+            '<div class="h-full ' + barColor + ' transition-all" style="width:' + b.quotaUsedPct.toFixed(1) + '%"></div>' +
+          '</div>' +
+          statusLineHtml +
+        '</div>';
+      }).join('');
     }
 
     function renderJournal() {
@@ -8116,6 +8822,7 @@
       document.getElementById('jrRealizedPnl').className = 'text-sm md:text-base font-bold mt-0.5 ' +
         (totalPnlKrw >= 0 ? 'text-emerald-300' : 'text-rose-300');
       document.getElementById('jrFeeSum').textContent = formatKrw(totalFeeKrw);
+      renderOverseasStockTaxEstimator(targetMonth);
 
       const container = document.getElementById('journalListContainer');
       if (!filtered.length) {
@@ -8141,17 +8848,29 @@
         const unitWord = isCoinTrade ? '개' : '주';
         const qtyStr = Number(j.qty).toLocaleString('ko-KR', { maximumFractionDigits: 6 }) + unitWord;
         const unitPriceStr = formatCurrencyNativeAmount(j.price, curr);
+        const avgCostStr = (!isBuy && Number(j.avgCost) > 0) ? formatCurrencyNativeAmount(j.avgCost, curr) : '';
+        const frozenFeeKrw = typeof j.snapshotFeeKrw === 'number'
+          ? Math.round(j.snapshotFeeKrw)
+          : Math.round(convertCurrencyToKrw(j.fee || 0, curr, state.exchangeRates));
 
         // Foreign stocks (US USD, Japan JPY, EUR): show Foreign Price × Qty in foreign currency + frozen entry-time KRW in parentheses!
         const totalAmountDisplay = curr !== 'KRW'
           ? (formatCurrencyNativeAmount(tradeAmt, curr) + ' (' + formatKrw(frozenKrw) + ')')
           : formatKrw(frozenKrw);
 
+        let feeInlineHtml = '';
+        if (Number(j.fee) > 0) {
+          const feeDisp = curr !== 'KRW'
+            ? (formatCurrencyNativeAmount(j.fee, curr) + ' (' + formatKrw(frozenFeeKrw) + ')')
+            : formatKrw(frozenFeeKrw);
+          feeInlineHtml = ' · 수수료·세금 : <strong class="font-semibold text-amber-700">' + escapeHtml(feeDisp) + '</strong>';
+        }
+
         let pnlInlineHtml = '';
-        if (!isBuy && Number(j.pnl)) {
+        if (!isBuy && (Number(j.pnl) || Number(j.avgCost) > 0)) {
           const pTone = frozenPnlKrw >= 0 ? 'text-emerald-600' : 'text-rose-600';
           const pnlText = curr !== 'KRW'
-            ? ((Number(j.pnl) >= 0 ? '+' : '') + formatCurrencyNativeAmount(j.pnl, curr) + ' (' + formatSignedKrw(frozenPnlKrw) + ')')
+            ? ((Number(j.pnl) >= 0 ? '+' : '') + formatCurrencyNativeAmount(j.pnl || 0, curr) + ' (' + formatSignedKrw(frozenPnlKrw) + ')')
             : formatSignedKrw(frozenPnlKrw);
           pnlInlineHtml = ' · <span class="font-extrabold ' + pTone + '">실현손익 : ' + escapeHtml(pnlText) + '</span>';
         }
@@ -8193,8 +8912,13 @@
               '매매일자 : <strong class="font-semibold text-slate-800">' + escapeHtml(j.date) + '</strong>, 전략 : <strong class="font-semibold text-slate-800">' + escapeHtml(j.setupTag || '-') + '</strong>' +
             '</p>' +
             '<p class="w-full text-xs text-slate-600 whitespace-nowrap overflow-x-auto no-scrollbar">' +
-              '단가 : <strong class="font-semibold text-slate-800">' + escapeHtml(unitPriceStr) + '</strong>, 수량 : <strong class="font-semibold text-slate-800">' + escapeHtml(qtyStr) + '</strong>' +
+              (isBuy
+                ? ('매수단가 : <strong class="font-semibold text-slate-800">' + escapeHtml(unitPriceStr) + '</strong>')
+                : ((avgCostStr ? ('보유평단가 : <strong class="font-semibold text-slate-700">' + escapeHtml(avgCostStr) + '</strong> → ') : '') +
+                   '매도단가 : <strong class="font-semibold text-slate-800">' + escapeHtml(unitPriceStr) + '</strong>')) +
+              ', 수량 : <strong class="font-semibold text-slate-800">' + escapeHtml(qtyStr) + '</strong>' +
               ' · 매매금액 : <strong class="font-extrabold text-slate-900">' + escapeHtml(totalAmountDisplay) + '</strong>' +
+              feeInlineHtml +
               pnlInlineHtml +
             '</p>' +
             '<p class="w-full text-xs text-slate-600 whitespace-nowrap overflow-x-auto no-scrollbar">' +
@@ -9532,6 +10256,7 @@
         const selEl = document.getElementById('txMethod');
         if (matchId && selEl) selEl.value = matchId;
       }
+      refreshTxAnomalyPreview();
     }
 
     function handleTxCurrencyChange(keepCustomRate) {
@@ -9596,6 +10321,7 @@
     }
 
     function updateTxFxPreview() {
+      refreshTxAnomalyPreview();
       const curr = (document.getElementById('txCurrency') && document.getElementById('txCurrency').value) || 'KRW';
       const readout = document.getElementById('txFxConvertedReadout');
       if (!readout || curr === 'KRW') return;
@@ -9637,6 +10363,209 @@
       }
       populateTxAssetDropdowns(true);
       handleTxCategoryChange();
+    }
+
+    function applyTxQuickCategoryFix(targetCat) {
+      const catEl = document.getElementById('txCategory');
+      if (catEl) {
+        catEl.value = targetCat;
+        handleTxCategoryChange();
+        refreshTxAnomalyPreview();
+      }
+    }
+
+    function applyTxSwitchToExpenseMode() {
+      const typeEl = document.getElementById('txType');
+      if (typeEl) {
+        typeEl.value = 'expense';
+        syncTxCategoryOptions();
+        refreshTxAnomalyPreview();
+      }
+    }
+
+    function applyTxDivideByTenFix(nextAmt) {
+      const amtEl = document.getElementById('txAmount');
+      if (amtEl) {
+        amtEl.value = nextAmt;
+        updateTxFxPreview();
+        refreshTxAnomalyPreview();
+      }
+    }
+
+    function updateTxLiveKoreanUnitLabel() {
+      const lbl = document.getElementById('txAmountLabel');
+      const currEl = document.getElementById('txCurrency');
+      const amtEl = document.getElementById('txAmount');
+      if (!lbl || !amtEl) return;
+      const curr = (currEl && currEl.value) || 'KRW';
+      const rawVal = Number(amtEl.value) || 0;
+      if (curr === 'KRW') {
+        lbl.textContent = rawVal >= 10000
+          ? ('금액 (원 · ' + formatKoreanUnitReadout(rawVal) + ')')
+          : '금액 (원)';
+      } else {
+        const baseText = curr === 'USD' ? '금액 ($ 달러)' : (curr === 'JPY' ? '금액 (¥ 엔)' : '금액 (€ 유로)');
+        lbl.textContent = rawVal > 0 ? (baseText + ' · ' + formatCurrencyNativeAmount(rawVal, curr)) : baseText;
+      }
+    }
+
+    function evaluateTxAnomalies() {
+      const warnings = [];
+      const editId = document.getElementById('txEditId') ? document.getElementById('txEditId').value : '';
+      const type = document.getElementById('txType') ? document.getElementById('txType').value : 'expense';
+      const txCurr = (document.getElementById('txCurrency') && document.getElementById('txCurrency').value) || 'KRW';
+      const rawInputAmt = Number(document.getElementById('txAmount') && document.getElementById('txAmount').value) || 0;
+      const dateVal = document.getElementById('txDate') ? document.getElementById('txDate').value : '';
+      const catVal = document.getElementById('txCategory') ? document.getElementById('txCategory').value : '';
+      const merchant = (document.getElementById('txMerchant') && document.getElementById('txMerchant').value || '').trim();
+      const memo = (document.getElementById('txMemo') && document.getElementById('txMemo').value || '').trim();
+      const assetId = document.getElementById('txMethod') ? document.getElementById('txMethod').value : '';
+      const toAssetId = type === 'transfer' && document.getElementById('txToAssetId') ? document.getElementById('txToAssetId').value : '';
+      const fromAsset = findAssetById(assetId);
+      const toAsset = findAssetById(toAssetId);
+
+      const appliedRate = txCurr === 'KRW'
+        ? 1
+        : (Number(document.getElementById('txCustomFxRate') && document.getElementById('txCustomFxRate').value) || getLiveFxBasisRateForCurrency(txCurr));
+      const frozenKrwAmt = rawInputAmt > 0
+        ? (txCurr === 'KRW' ? Math.round(rawInputAmt) : computeFrozenKrwFromTxCurrency(rawInputAmt, txCurr, appliedRate))
+        : 0;
+
+      // 1) Duplicate transaction check (same date + same type + same amount + same account)
+      if (dateVal && frozenKrwAmt > 0) {
+        const dupTx = (state.transactions || []).find(function (t) {
+          if (!t || t.id === editId || t.isReconcileAdjustment || t.isCardBillingSettlement || isDemoSampleId(t.id)) return false;
+          return t.date === dateVal &&
+            t.type === type &&
+            Math.round(Number(t.amount) || 0) === frozenKrwAmt &&
+            (t.assetId || '') === (assetId || '') &&
+            (t.toAssetId || '') === (toAssetId || '');
+        });
+        if (dupTx) {
+          warnings.push({
+            code: 'DUPLICATE_TX',
+            highRisk: true,
+            focusId: 'txAmount',
+            title: '동일 일자·계좌·금액 중복 입력 의심',
+            desc: dateVal + '에 동일한 계좌·금액으로 [' + (dupTx.merchant || '내역') + ' · ' + formatKrw(dupTx.amount) + '] 기록이 이미 저장되어 있습니다.',
+            actionLabel: '',
+            actionJs: ''
+          });
+        }
+      }
+
+      // 2) Extra-zero large amount check on everyday spending categories (>= 1,000,000 KRW) or huge entry (>= 20,000,000 KRW)
+      const dailySmallCats = ['식자재', '외식비', '교통', '생활용품 · 쇼핑', '구독'];
+      const isUnusuallyLargeDaily = type === 'expense' && dailySmallCats.indexOf(catVal) !== -1 && frozenKrwAmt >= 1000000;
+      const isVeryLargeAny = frozenKrwAmt >= 20000000;
+      if (isUnusuallyLargeDaily || isVeryLargeAny) {
+        const canDiv10 = txCurr === 'KRW' && rawInputAmt >= 100000 && (rawInputAmt % 10 === 0);
+        const div10Val = canDiv10 ? Math.round(rawInputAmt / 10) : 0;
+        warnings.push({
+          code: 'EXTRA_ZERO_AMOUNT',
+          highRisk: true,
+          focusId: 'txAmount',
+          title: '금액 자릿수 확인 (' + formatKoreanUnitReadout(frozenKrwAmt) + ')',
+          desc: '[' + (catVal || '선택 항목') + '] 금액으로 ' + formatKrw(frozenKrwAmt) + '(' + formatKoreanUnitReadout(frozenKrwAmt) + ')이 입력되었습니다. 숫자 0이 하나 더 붙지 않았는지 확인해 주세요.',
+          actionLabel: div10Val > 0 ? ('0 하나 줄이기 (' + formatKrw(div10Val) + ')') : '',
+          actionJs: div10Val > 0 ? ('applyTxDivideByTenFix(' + div10Val + ')') : ''
+        });
+      }
+
+      // 3) Negative bank / pay balance projection check
+      if ((type === 'expense' || type === 'transfer') && fromAsset && !isMultiHoldingAccount(fromAsset) && !isLiabilityCategory(fromAsset.category) && frozenKrwAmt > 0) {
+        if ((fromAsset.currency || 'KRW') === 'KRW' && ['입출금통장', '충전 페이류', '현금'].indexOf(fromAsset.category) !== -1) {
+          let baseBal = Number(fromAsset.amount) || 0;
+          if (editId) {
+            const oldT = (state.transactions || []).find(function (t) { return t && t.id === editId; });
+            if (oldT && !oldT.isReconcileAdjustment) {
+              baseBal -= computeSignedTxDeltaNativeForAsset(fromAsset, oldT, state.exchangeRates);
+            }
+          }
+          const projected = Math.round(baseBal - frozenKrwAmt);
+          if (projected < 0) {
+            warnings.push({
+              code: 'NEGATIVE_BANK_BAL',
+              highRisk: true,
+              focusId: 'txMethod',
+              title: '출금 후 [' + fromAsset.name + '] 잔액 마이너스(' + formatKrw(projected) + ') 경고',
+              desc: '현재 가용 잔액(' + formatKrw(baseBal) + ')보다 출금액(' + formatKrw(frozenKrwAmt) + ')이 큽니다. 출금 계좌 선택, 금액 오타, 또는 선행 입금·충전 누락 여부를 확인해 주세요.',
+              actionLabel: '',
+              actionJs: ''
+            });
+          }
+        }
+      }
+
+      // 4) Smart category mismatch hints (1-click inline helpers, non-blocking)
+      const combinedText = merchant + ' ' + memo;
+      if (type === 'income' && /(배당|이자|분배금)/.test(combinedText) && catVal === '급여·상여') {
+        warnings.push({
+          code: 'CAT_DIVIDEND_IN_SALARY',
+          highRisk: false,
+          focusId: 'txCategory',
+          title: '카테고리 자동 점검: 배당·이자 수입',
+          desc: '내용에 배당/이자가 포함되어 있으나 카테고리가 [급여·상여]로 되어 있어 근로소득에 합산됩니다.',
+          actionLabel: '[배당·이자]로 변경',
+          actionJs: "applyTxQuickCategoryFix('배당·이자')"
+        });
+      }
+      if (type === 'transfer') {
+        const looksLikeSavings = (toAsset && toAsset.category === '예금&적금') || /(적금|청약|정기예금)/.test(merchant + ' ' + (toAsset ? toAsset.name : ''));
+        if (looksLikeSavings && catVal !== '저축관련 이체') {
+          warnings.push({
+            code: 'CAT_SAVINGS_IN_OTHER',
+            highRisk: false,
+            focusId: 'txCategory',
+            title: '카테고리 자동 점검: 예·적금 납입 이체',
+            desc: '예·적금 계좌 이체인데 카테고리가 [' + catVal + ']로 선택되어 대시보드 이번 달 적금액 합산에서 빠집니다.',
+            actionLabel: '[저축관련 이체]로 변경',
+            actionJs: "applyTxQuickCategoryFix('저축관련 이체')"
+          });
+        }
+      }
+
+      // 5) Unlinked external transfer notice (spending excluded from monthly expense stats)
+      if (type === 'transfer' && !toAssetId && (merchant || frozenKrwAmt > 0)) {
+        warnings.push({
+          code: 'EXTERNAL_TRANSFER_HINT',
+          highRisk: false,
+          focusId: 'txToAssetId',
+          title: '입금 계좌 미선택 송금 안내',
+          desc: '받는 계좌 없는 [송금]은 통장 잔액만 차감되고 월 지출 통계에서는 제외됩니다. 내 계좌 이체라면 입금 계좌를 선택하시고, 축의금·회비·간식 등 소비라면 [지출]로 전환하세요.',
+          actionLabel: '[지출] 탭으로 전환',
+          actionJs: 'applyTxSwitchToExpenseMode()'
+        });
+      }
+
+      return warnings;
+    }
+
+    function refreshTxAnomalyPreview() {
+      updateTxLiveKoreanUnitLabel();
+      const box = document.getElementById('txAnomalyGuardBox');
+      if (!box) return;
+      const warnings = evaluateTxAnomalies();
+      if (!warnings.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = warnings.map(function (w) {
+        const icon = w.highRisk ? '⚠️ ' : '💡 ';
+        const btnCls = w.highRisk
+          ? 'bg-amber-600 hover:bg-amber-700 text-white'
+          : 'bg-slate-800 hover:bg-slate-900 text-white';
+        const btnHtml = (w.actionLabel && w.actionJs)
+          ? ('<button type="button" onclick="' + w.actionJs + '" class="mt-1 inline-flex items-center px-2.5 py-1 rounded-lg ' + btnCls + ' text-[11px] font-bold transition">' + escapeHtml(w.actionLabel) + '</button>')
+          : '';
+        return '<div class="flex flex-col gap-0.5">' +
+          '<p class="font-extrabold text-amber-950">' + icon + escapeHtml(w.title) + '</p>' +
+          '<p class="text-[11px] text-amber-900 leading-relaxed">' + escapeHtml(w.desc) + '</p>' +
+          (btnHtml ? ('<div>' + btnHtml + '</div>') : '') +
+        '</div>';
+      }).join('<div class="border-t border-amber-200/80 my-1"></div>');
     }
 
     function handleTxSubmit(e) {
@@ -9688,6 +10617,14 @@
       };
       if (!txObj.merchant || txObj.amount <= 0) return;
 
+      if (!bypassAnomalyGuardOnce) {
+        const txHighRisk = evaluateTxAnomalies().filter(function (w) { return w.highRisk; });
+        if (txHighRisk.length > 0) {
+          openAnomalyConfirmModal('tx', txHighRisk, txHighRisk[0].focusId);
+          return;
+        }
+      }
+
       let touchedBalance = false;
       if (editId) {
         const oldTx = state.transactions.find(function (t) { return t.id === editId; });
@@ -9715,6 +10652,7 @@
       if (txObj.date) state.selectedMonth = txObj.date.slice(0, 7);
       ensureLedgerFiltersShowNewTx(txObj);
       resetTxForm(true);
+      refreshTxAnomalyPreview();
       reconcileSimpleAssetBalancesWithLedger();
       saveState(true);
       renderAll();
@@ -9811,6 +10749,7 @@
       document.getElementById('txFormHeading').textContent = '지출·수입·송금 입력';
       document.getElementById('txSubmitBtn').textContent = '가계부에 저장';
       document.getElementById('cancelTxEditBtn').classList.add('hidden');
+      refreshTxAnomalyPreview();
     }
 
     function handleMonthChange() {
