@@ -1084,10 +1084,11 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="text-sm md:text-base font-bold text-slate-900">실시간 자동 클라우드 동기화</h2>
-              <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[11px] font-bold">v4.2</span>
+              <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[11px] font-bold">v4.5 · 잔액 무결성 보호</span>
               <span id="cloudAutoBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">자동 동기화 켜짐</span>
             </div>
           </div>
+          <button type="button" onclick="downloadLocalJsonBackup()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition shrink-0">백업(.json) 저장</button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -3372,6 +3373,26 @@
       if (savedCloudVault && typeof parsed.cloudAutoSync !== 'boolean' && typeof savedCloudVault.cloudAutoSync === 'boolean') {
         merged.cloudAutoSync = savedCloudVault.cloudAutoSync;
       }
+      const bootDelMap = merged.deletedIds || {};
+      const notTombstonedOnBoot = function (item) {
+        if (!item || !item.id) return false;
+        const dTs = Number(bootDelMap[item.id]) || 0;
+        if (!dTs) return true;
+        return dTs < (Number(item.updatedAt) || 0);
+      };
+      merged.assets = (merged.assets || []).filter(notTombstonedOnBoot);
+      merged.transactions = (merged.transactions || []).filter(notTombstonedOnBoot);
+      merged.goals = (merged.goals || []).filter(notTombstonedOnBoot);
+      merged.tradeLogs = (merged.tradeLogs || []).filter(notTombstonedOnBoot);
+
+      merged.assets = seedMissingLedgerAnchorsForPayload(merged.assets, merged.transactions, merged.exchangeRates);
+      const bootRec = reconcileSimpleAssetsArrayWithLedger(
+        merged.assets,
+        merged.transactions,
+        merged.exchangeRates,
+        merged.selectedMonth || '2026-12'
+      );
+      merged.assets = bootRec.assets;
       return merged;
     }
 
@@ -3421,9 +3442,14 @@
       return freshDemo;
     }
 
+    let isApplyingStorageEvent = false;
+
     function saveState(shouldSyncCloud) {
       if (!state) return;
       try {
+        if (!isApplyingStorageEvent) {
+          state.localSavedAt = Date.now();
+        }
         const serialized = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, serialized);
         if (state.isDemoMode === false) {
@@ -8991,6 +9017,185 @@
       return Math.round(deltaKrw);
     }
 
+    // ==========================================
+    // MULTI-DEVICE / MULTI-TAB LEDGER-ANCHOR BALANCE INTEGRITY ENGINE (v4.5)
+    // Guarantees simple account balances ALWAYS satisfy:
+    //   amount === ledgerBaseOffset + sum(active linked transactions)
+    // even across concurrent offline edits, multi-tab merges, or add-then-delete races.
+    // ==========================================
+    function computeSignedTxDeltaNativeForAsset(asset, tx, ratesObj) {
+      if (!asset || !asset.id || !tx || tx.isReconcileAdjustment) return 0;
+      const amtKrw = Math.round(Number(tx.amount) || 0);
+      const origCurr = (tx.originalCurrency && tx.originalCurrency !== 'KRW') ? tx.originalCurrency : '';
+      const origAmt = origCurr ? (Number(tx.originalAmount) || 0) : 0;
+      if (amtKrw <= 0 && origAmt <= 0) return 0;
+
+      let roleSign = 0;
+      if (tx.type === 'income') {
+        if (tx.assetId === asset.id) roleSign = 1;
+      } else if (tx.type === 'transfer') {
+        if (tx.assetId === asset.id && tx.toAssetId === asset.id) {
+          roleSign = 0;
+        } else if (tx.assetId === asset.id) {
+          roleSign = -1;
+        } else if (tx.toAssetId === asset.id) {
+          roleSign = 1;
+        }
+      } else {
+        if (tx.assetId === asset.id) roleSign = -1;
+      }
+      if (roleSign === 0) return 0;
+
+      const acctCurr = asset.currency || 'KRW';
+      let deltaNative = 0;
+      if (acctCurr === 'KRW') {
+        deltaNative = roleSign * amtKrw;
+      } else if (origCurr && acctCurr === origCurr && origAmt > 0) {
+        deltaNative = roleSign * origAmt;
+      } else if (Number(tx.appliedFxRate) > 0 && origCurr === acctCurr) {
+        deltaNative = roleSign * (amtKrw / Number(tx.appliedFxRate));
+      } else {
+        const fxRef = ratesObj || (state && state.exchangeRates) || DEFAULT_FX_RATES;
+        const krwPerUnit = acctCurr === 'JPY'
+          ? ((Number(fxRef.JPY100) || DEFAULT_FX_RATES.JPY100) / 100)
+          : (Number(fxRef[acctCurr]) || DEFAULT_FX_RATES[acctCurr] || 1);
+        deltaNative = krwPerUnit > 0 ? ((roleSign * amtKrw) / krwPerUnit) : (roleSign * amtKrw);
+      }
+
+      return isLiabilityCategory(asset.category) ? -deltaNative : deltaNative;
+    }
+
+    function computeTotalLedgerTxSumForAsset(asset, txList, ratesObj) {
+      if (!asset || !asset.id || !Array.isArray(txList)) return 0;
+      let total = 0;
+      for (let i = 0; i < txList.length; i++) {
+        const t = txList[i];
+        if (!t) continue;
+        if (t.assetId !== asset.id && t.toAssetId !== asset.id) continue;
+        total += computeSignedTxDeltaNativeForAsset(asset, t, ratesObj);
+      }
+      const curr = asset.currency || 'KRW';
+      return curr === 'KRW' ? Math.round(total) : (Math.round(total * 100) / 100);
+    }
+
+    function seedMissingLedgerAnchorsForPayload(assetsList, txList, ratesObj) {
+      if (!Array.isArray(assetsList)) return [];
+      const safeTx = Array.isArray(txList) ? txList : [];
+      return assetsList.map(function (a) {
+        if (!a || isMultiHoldingAccount(a)) return a;
+        if (typeof a.ledgerBaseOffset === 'number' && isFinite(a.ledgerBaseOffset)) return a;
+        const curr = a.currency || 'KRW';
+        const txSum = computeTotalLedgerTxSumForAsset(a, safeTx, ratesObj);
+        const rawBase = Number(a.amount || 0) - txSum;
+        const baseOffset = curr === 'KRW' ? Math.round(rawBase) : (Math.round(rawBase * 100) / 100);
+        return Object.assign({}, a, {
+          ledgerBaseOffset: baseOffset,
+          ledgerAnchorAt: 1
+        });
+      });
+    }
+
+    function stampSimpleAssetLedgerAnchorInState(assetId, anchorTs) {
+      if (!assetId || !state || !Array.isArray(state.assets)) return;
+      const ts = Number(anchorTs) > 1 ? Number(anchorTs) : Date.now();
+      state.assets = state.assets.map(function (a) {
+        if (!a || a.id !== assetId || isMultiHoldingAccount(a)) return a;
+        const curr = a.currency || 'KRW';
+        const txSum = computeTotalLedgerTxSumForAsset(a, state.transactions, state.exchangeRates);
+        const rawBase = Number(a.amount || 0) - txSum;
+        const baseOffset = curr === 'KRW' ? Math.round(rawBase) : (Math.round(rawBase * 100) / 100);
+        return Object.assign({}, a, {
+          ledgerBaseOffset: baseOffset,
+          ledgerAnchorAt: ts
+        });
+      });
+    }
+
+    function reconcileSimpleAssetsArrayWithLedger(assetsList, txList, ratesObj, fallbackMonth) {
+      if (!Array.isArray(assetsList)) return { assets: [], healedCount: 0 };
+      const safeTx = Array.isArray(txList) ? txList : [];
+      const fxRef = ratesObj || (state && state.exchangeRates) || DEFAULT_FX_RATES;
+      let healedCount = 0;
+
+      const nextAssets = assetsList.map(function (a) {
+        if (!a || isMultiHoldingAccount(a)) return a;
+        let working = a;
+        if (typeof working.ledgerBaseOffset !== 'number' || !isFinite(working.ledgerBaseOffset)) {
+          working = seedMissingLedgerAnchorsForPayload([working], safeTx, fxRef)[0];
+        }
+        const curr = working.currency || 'KRW';
+        const tol = curr === 'KRW' ? 0.5 : 0.005;
+        const txSum = computeTotalLedgerTxSumForAsset(working, safeTx, fxRef);
+        const expectedRaw = Number(working.ledgerBaseOffset) + txSum;
+        const expectedAmt = curr === 'KRW' ? Math.round(expectedRaw) : (Math.round(expectedRaw * 100) / 100);
+        const curAmt = Number(working.amount || 0);
+        const amtChanged = Math.abs(curAmt - expectedAmt) >= tol;
+
+        const nextHist = Object.assign({}, working.history || {});
+        const sortedM = Object.keys(nextHist).sort();
+        const latestM = sortedM.length ? sortedM[sortedM.length - 1] : (fallbackMonth || getLocalTodayStr().slice(0, 7));
+        const latestEntry = nextHist[latestM];
+        const histChanged = !latestEntry || Math.abs(Number(latestEntry.amount || 0) - expectedAmt) >= tol;
+
+        if (!amtChanged && !histChanged) {
+          return working;
+        }
+        if (amtChanged) {
+          healedCount++;
+        }
+        const curKrwBefore = Math.round(convertCurrencyToKrw(curAmt, curr, fxRef));
+        const preservedOpen = resolveAccountOpeningBaselineKrw(working, latestM, curKrwBefore);
+        nextHist[latestM] = Object.assign({}, latestEntry || {}, {
+          amount: expectedAmt,
+          currency: curr,
+          krw: Math.round(convertCurrencyToKrw(expectedAmt, curr, fxRef)),
+          openingKrw: preservedOpen
+        });
+        return Object.assign({}, working, {
+          amount: expectedAmt,
+          history: nextHist,
+          updatedAt: amtChanged ? Math.max(Date.now(), (Number(working.updatedAt) || 0) + 1) : working.updatedAt
+        });
+      });
+
+      return { assets: nextAssets, healedCount: healedCount };
+    }
+
+    function reconcileSimpleAssetBalancesWithLedger() {
+      if (!state || !Array.isArray(state.assets)) return false;
+      const res = reconcileSimpleAssetsArrayWithLedger(
+        state.assets,
+        state.transactions,
+        state.exchangeRates,
+        state.selectedMonth
+      );
+      state.assets = res.assets;
+      return res.healedCount > 0;
+    }
+
+    function applySingleMultiHoldingTxDelta(multiAssetId, tx) {
+      if (!multiAssetId || !tx || tx.isReconcileAdjustment) return false;
+      const target = findAssetById(multiAssetId);
+      if (!target || !isMultiHoldingAccount(target)) return false;
+      const amt = Math.round(Number(tx.amount) || 0);
+      const origCurr = (tx.originalCurrency && tx.originalCurrency !== 'KRW') ? tx.originalCurrency : '';
+      const origAmt = origCurr ? (Number(tx.originalAmount) || 0) : 0;
+      if (amt <= 0 && origAmt <= 0) return false;
+      const txMonth = (tx.date && tx.date.slice(0, 7)) || state.selectedMonth;
+
+      let sign = 0;
+      if (tx.type === 'income') {
+        if (tx.assetId === multiAssetId) sign = 1;
+      } else if (tx.type === 'transfer') {
+        if (tx.assetId === multiAssetId && tx.toAssetId !== multiAssetId) sign = -1;
+        else if (tx.toAssetId === multiAssetId && tx.assetId !== multiAssetId) sign = 1;
+      } else {
+        if (tx.assetId === multiAssetId) sign = -1;
+      }
+      if (sign === 0) return false;
+      return adjustSingleAssetByKrw(multiAssetId, amt * sign, txMonth, origCurr, origAmt * sign);
+    }
+
     function adjustSingleAssetByKrw(assetId, signedDeltaKrw, txMonth, nativeCurr, signedDeltaNative) {
       if (!assetId || (!signedDeltaKrw && !signedDeltaNative)) return false;
       let changed = false;
@@ -9266,6 +9471,7 @@
       ensureLedgerFiltersShowNewTx(null);
       const count = parsedSmsDrafts.length;
       clearSmsInput();
+      reconcileSimpleAssetBalancesWithLedger();
       saveState(true);
       renderAll();
       showToast(count + '건 가계부 등록 완료' + (linkedCount ? ' (계좌·카드 누적액 자동 반영)' : '') + '!');
@@ -9509,6 +9715,7 @@
       if (txObj.date) state.selectedMonth = txObj.date.slice(0, 7);
       ensureLedgerFiltersShowNewTx(txObj);
       resetTxForm(true);
+      reconcileSimpleAssetBalancesWithLedger();
       saveState(true);
       renderAll();
     }
@@ -10154,6 +10361,7 @@
       });
 
       if (anySettled) {
+        reconcileSimpleAssetBalancesWithLedger();
         saveState(true);
         if (!silentToast && settledSummaries.length) {
           showToast('신용카드 결제일 출금 완료: ' + settledSummaries.join(', '));
@@ -10303,6 +10511,7 @@
       expandedCardPurchaseMap[card.id] = true;
 
       closeQuickCardExpenseModal();
+      reconcileSimpleAssetBalancesWithLedger();
       saveState(true);
       renderAll();
       const sched = getScheduledWithdrawalForSwipeDate(card, dateVal);
@@ -10355,6 +10564,8 @@
         });
       });
 
+      stampSimpleAssetLedgerAnchorInState(card.id, Date.now());
+      reconcileSimpleAssetBalancesWithLedger();
       closeCardSettleModal();
       saveState(true);
       renderAll();
@@ -11156,6 +11367,9 @@
           const newKrw = Math.round(convertCurrencyToKrw(amount, currency, state.exchangeRates));
           recTx = createReconcileTransactionIfNeeded(updatedObj, prevKrw, newKrw, recDate);
         }
+        if (!isMulti && updatedObj) {
+          stampSimpleAssetLedgerAnchorInState(updatedObj.id, updatedObj.updatedAt);
+        }
 
         if (recTx) {
           const kindKor = recTx.type === 'income' ? '수입' : '지출';
@@ -11175,8 +11389,9 @@
           krw: initKrwVal,
           openingKrw: initKrwVal
         };
+        const createdAssetTs = Date.now();
         state.assets.push(Object.assign({
-          id: 'ast_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          id: 'ast_' + createdAssetTs + '_' + Math.random().toString(36).slice(2, 6),
           owner: document.getElementById('assetOwner').value,
           category: cat,
           subType: selectedSubType,
@@ -11192,8 +11407,11 @@
           sortOrder: state.assets.length,
           location: document.getElementById('assetLocation').value.trim(),
           history: hist,
-          updatedAt: Date.now()
-        }, ccExtra, isCard ? {
+          updatedAt: createdAssetTs
+        }, !isMulti ? {
+          ledgerBaseOffset: amount,
+          ledgerAnchorAt: createdAssetTs
+        } : {}, ccExtra, isCard ? {
           createdCycleYm: curYmForCard,
           lastSettledCycle: (curCardWin && todayIsoForCard > curCardWin.actualBillingIso) ? curYmForCard : ''
         } : {}));
@@ -11535,6 +11753,9 @@
       if (shouldReconcile && updatedAsset && prevAsset) {
         const newKrw = Math.round(convertCurrencyToKrw(amt, updatedAsset.currency, state.exchangeRates));
         recTx = createReconcileTransactionIfNeeded(updatedAsset, prevKrw, newKrw, recDate);
+      }
+      if (!isMulti && updatedAsset) {
+        stampSimpleAssetLedgerAnchorInState(updatedAsset.id, updatedAsset.updatedAt);
       }
 
       state.isDemoMode = false;
@@ -12233,6 +12454,7 @@
         const reverted = targetTx ? applyTxBalanceEffect(targetTx, -1) : false;
         markItemDeleted(pendingConfirm.targetId);
         state.transactions = state.transactions.filter(function (t) { return t.id !== pendingConfirm.targetId; });
+        reconcileSimpleAssetBalancesWithLedger();
         shouldPush = true;
         showToast(reverted ? '내역이 삭제되고 연동 계좌 잔액이 복구되었습니다.' : '내역이 삭제되었습니다.');
       } else if (pendingConfirm.actionType === 'deleteAsset') {
@@ -12555,7 +12777,7 @@
         const localWasReal = !state.isDemoMode;
         const localCountBefore = (state.assets.length || 0) + (state.transactions.length || 0) + ((state.tradeLogs && state.tradeLogs.length) || 0);
 
-        mergeOrReplacePayload(data, 'merge', true);
+        const healedDuringPull = Boolean(mergeOrReplacePayload(data, 'merge', true));
 
         const afterSig = JSON.stringify({
           dm: state.isDemoMode,
@@ -12588,7 +12810,7 @@
         // If this device had unpushed local real entries not yet in cloud, push the merged superset back once
         const remoteCount = ((data.assets && data.assets.length) || 0) + ((data.transactions && data.transactions.length) || 0) + ((data.tradeLogs && data.tradeLogs.length) || 0);
         const mergedCount = (state.assets.length || 0) + (state.transactions.length || 0) + ((state.tradeLogs && state.tradeLogs.length) || 0);
-        if (localWasReal && localCountBefore > 0 && mergedCount > remoteCount) {
+        if (localWasReal && ((localCountBefore > 0 && mergedCount > remoteCount) || healedDuringPull)) {
           isCloudSyncInFlight = false;
           runAutoCloudPushCycle();
           return;
@@ -12789,7 +13011,7 @@
       const nowTs = Date.now();
       lastSeenRemoteUpdatedAt = nowTs;
       const payload = {
-        v: 6,
+        v: 7,
         isDemoMode: Boolean(state.isDemoMode),
         exportedAt: new Date().toISOString(),
         updatedAt: nowTs,
@@ -12831,8 +13053,26 @@
           mergedHist[mk] = Object.assign({}, nRec || oRec);
         }
       });
+      const localAnchorTs = Number(existingAsset.ledgerAnchorAt) || 0;
+      const remoteAnchorTs = Number(incomingAsset.ledgerAnchorAt) || 0;
+      let anchorFields = {};
+      if (!isMultiHoldingAccount(newer)) {
+        let chosenAnchorObj = newer;
+        if (remoteAnchorTs > localAnchorTs && typeof incomingAsset.ledgerBaseOffset === 'number') {
+          chosenAnchorObj = incomingAsset;
+        } else if (localAnchorTs > remoteAnchorTs && typeof existingAsset.ledgerBaseOffset === 'number') {
+          chosenAnchorObj = existingAsset;
+        }
+        if (typeof chosenAnchorObj.ledgerBaseOffset === 'number' && isFinite(chosenAnchorObj.ledgerBaseOffset)) {
+          anchorFields = {
+            ledgerBaseOffset: chosenAnchorObj.ledgerBaseOffset,
+            ledgerAnchorAt: Number(chosenAnchorObj.ledgerAnchorAt) || 1
+          };
+        }
+      }
+
       return ensureAssetHistory(
-        Object.assign({}, older, newer, { history: mergedHist, amount: newer.amount }),
+        Object.assign({}, older, newer, anchorFields, { history: mergedHist, amount: newer.amount }),
         state.exchangeRates,
         state.selectedMonth
       );
@@ -12925,21 +13165,78 @@
           })
         : (state.tradeLogs || [])).filter(filterReal);
 
+      let didHealOrReplayInMerge = false;
+      const seededIncomingAssets = seedMissingLedgerAnchorsForPayload(normAssets, normTx, state.exchangeRates);
+
       if (mode === 'replace') {
-        state.assets = normAssets;
+        state.assets = seededIncomingAssets;
         state.transactions = normTx;
         state.goals = normGoals;
         state.tradeLogs = normLogs;
+        if (reconcileSimpleAssetBalancesWithLedger()) {
+          didHealOrReplayInMerge = true;
+        }
         if (!silentMode) showToast('전달받은 데이터로 전체 덮어쓰기 완료!');
       } else {
         if (Array.isArray(incoming.assetCategoryOrder) && Number(incoming.assetOrderUpdatedAt || 0) >= Number(state.assetOrderUpdatedAt || 0)) {
           state.assetCategoryOrder = incoming.assetCategoryOrder;
           state.assetOrderUpdatedAt = Number(incoming.assetOrderUpdatedAt || 0);
         }
+
+        const localRealAssets = seedMissingLedgerAnchorsForPayload(
+          state.assets.filter(filterReal),
+          state.transactions.filter(filterReal),
+          state.exchangeRates
+        );
+        const localRealTxs = state.transactions.filter(filterReal);
+        const localRealLogs = (state.tradeLogs || []).filter(filterReal);
+
+        const localTxIdSet = {};
+        localRealTxs.forEach(function (t) { localTxIdSet[t.id] = true; });
+        const remoteTxIdSet = {};
+        normTx.forEach(function (t) { remoteTxIdSet[t.id] = true; });
+
+        const localLogIdSet = {};
+        localRealLogs.forEach(function (j) { localLogIdSet[j.id] = true; });
+        const remoteLogIdSet = {};
+        normLogs.forEach(function (j) { remoteLogIdSet[j.id] = true; });
+
+        // Track multi-holding accounts present on both devices so concurrent dividends/trades on the non-winning side are replayed cleanly
+        const multiReplayPlan = [];
+        const localAssetLookup = {};
+        localRealAssets.forEach(function (a) { localAssetLookup[a.id] = a; });
+
         const assetMap = {};
-        state.assets.filter(filterReal).forEach(function (a) { assetMap[a.id] = a; });
-        normAssets.forEach(function (a) {
-          assetMap[a.id] = mergeAssetHistories(assetMap[a.id], a);
+        localRealAssets.forEach(function (a) { assetMap[a.id] = a; });
+        seededIncomingAssets.forEach(function (remoteA) {
+          const localA = localAssetLookup[remoteA.id];
+          const mergedA = mergeAssetHistories(localA, remoteA);
+          assetMap[remoteA.id] = mergedA;
+          if (localA && remoteA && isMultiHoldingAccount(mergedA)) {
+            const lTs = Number(localA.updatedAt) || 0;
+            const rTs = Number(remoteA.updatedAt) || 0;
+            if (rTs >= lTs) {
+              const missingLocalTxs = localRealTxs.filter(function (t) {
+                return !remoteTxIdSet[t.id] && (t.assetId === mergedA.id || t.toAssetId === mergedA.id);
+              });
+              const missingLocalLogs = localRealLogs.filter(function (j) {
+                return !remoteLogIdSet[j.id] && j.assetId === mergedA.id && !isDemoSampleId(j.id);
+              });
+              if (missingLocalTxs.length || missingLocalLogs.length) {
+                multiReplayPlan.push({ assetId: mergedA.id, txs: missingLocalTxs, logs: missingLocalLogs });
+              }
+            } else {
+              const missingRemoteTxs = normTx.filter(function (t) {
+                return !localTxIdSet[t.id] && (t.assetId === mergedA.id || t.toAssetId === mergedA.id);
+              });
+              const missingRemoteLogs = normLogs.filter(function (j) {
+                return !localLogIdSet[j.id] && j.assetId === mergedA.id && !isDemoSampleId(j.id);
+              });
+              if (missingRemoteTxs.length || missingRemoteLogs.length) {
+                multiReplayPlan.push({ assetId: mergedA.id, txs: missingRemoteTxs, logs: missingRemoteLogs });
+              }
+            }
+          }
         });
         state.assets = Object.values(assetMap).sort(function (x, y) {
           const sx = typeof x.sortOrder === 'number' ? x.sortOrder : 999999;
@@ -12948,7 +13245,7 @@
         });
 
         const txMap = {};
-        state.transactions.filter(filterReal).forEach(function (t) { txMap[t.id] = t; });
+        localRealTxs.forEach(function (t) { txMap[t.id] = t; });
         normTx.forEach(function (t) {
           txMap[t.id] = pickNewerRecord(txMap[t.id], t);
         });
@@ -12962,11 +13259,31 @@
         state.goals = Object.values(goalMap);
 
         const logMap = {};
-        (state.tradeLogs || []).filter(filterReal).forEach(function (j) { logMap[j.id] = j; });
+        localRealLogs.forEach(function (j) { logMap[j.id] = j; });
         normLogs.forEach(function (j) {
           logMap[j.id] = pickNewerRecord(logMap[j.id], j);
         });
         state.tradeLogs = Object.values(logMap);
+
+        if (multiReplayPlan.length > 0) {
+          multiReplayPlan.forEach(function (plan) {
+            plan.txs.forEach(function (t) {
+              if (applySingleMultiHoldingTxDelta(plan.assetId, t)) {
+                didHealOrReplayInMerge = true;
+              }
+            });
+            plan.logs.forEach(function (j) {
+              if (applyTradeBalanceEffect(j, 1)) {
+                didHealOrReplayInMerge = true;
+              }
+            });
+          });
+        }
+
+        // Deterministically enforce simple account balances === ledgerBaseOffset + sum(merged transactions)
+        if (reconcileSimpleAssetBalancesWithLedger()) {
+          didHealOrReplayInMerge = true;
+        }
 
         if (!silentMode) showToast('자산·가계부·매매일지가 최신 상태로 동기화되었습니다!');
       }
@@ -12978,6 +13295,7 @@
       } else {
         saveState(false);
       }
+      return didHealOrReplayInMerge;
     }
 
 
@@ -13091,12 +13409,44 @@
         }
       });
 
+      window.addEventListener('storage', function (ev) {
+        try {
+          if (!ev || ev.key !== STORAGE_KEY || !ev.newValue) return;
+          const incomingTabState = JSON.parse(ev.newValue);
+          if (!incomingTabState || !Array.isArray(incomingTabState.assets)) return;
+          const incomingSavedAt = Number(incomingTabState.localSavedAt) || 0;
+          const currentSavedAt = Number(state && state.localSavedAt) || 0;
+          if (incomingSavedAt > 0 && incomingSavedAt <= currentSavedAt) return;
+
+          isApplyingStorageEvent = true;
+          try {
+            mergeOrReplacePayload(incomingTabState, 'merge', true);
+            state.localSavedAt = Math.max(incomingSavedAt, Date.now());
+          } finally {
+            isApplyingStorageEvent = false;
+          }
+          renderAll();
+        } catch (ignoreStorageSyncErr) {}
+      });
+
       window.addEventListener('pagehide', function () {
         try {
           if (state && !state.isDemoMode) {
-            const snap = JSON.stringify(state);
-            localStorage.setItem(STORAGE_KEY, snap);
-            localStorage.setItem(REAL_BACKUP_STORAGE_KEY, snap);
+            let skipStaleOverwrite = false;
+            try {
+              const existingRaw = localStorage.getItem(STORAGE_KEY);
+              if (existingRaw) {
+                const existingObj = JSON.parse(existingRaw);
+                if (existingObj && Number(existingObj.localSavedAt || 0) > Number(state.localSavedAt || 0)) {
+                  skipStaleOverwrite = true;
+                }
+              }
+            } catch (ignoreParse) {}
+            if (!skipStaleOverwrite) {
+              const snap = JSON.stringify(state);
+              localStorage.setItem(STORAGE_KEY, snap);
+              localStorage.setItem(REAL_BACKUP_STORAGE_KEY, snap);
+            }
           }
           if (state && state.cloudConfig && state.cloudConfig.url) {
             persistCloudConfigToVault(state.cloudConfig.url, state.cloudConfig.room, state.cloudAutoSync, false);
